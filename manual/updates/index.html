@@ -46,8 +46,31 @@
 <li><a href="/manual/keep-as-script/">Keep as Script</a></li>
 <li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
 </ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
 <h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
 <li><a href="/manual/updates/" aria-current="page">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
 </ul>
 <h2>Help</h2><ul>
 <li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
@@ -64,13 +87,18 @@ inside vir6il.</p>
 <p><strong>Applications › Updates</strong>. Under <strong>This system</strong> it shows Fedora and vir6il, each up to date or with what an update
 would bring; below them, the apps that have a newer build.</p>
 <ul>
-<li><strong>Fedora's update</strong> is downloaded and laid in, then applied when the computer restarts: <strong>Restart</strong> the computer
-  there when it suits you. Every open window closes.</li>
-<li><strong>vir6il's update</strong> comes with the apps built for it, and takes effect when vir6il restarts: <strong>Restart</strong> vir6il
-  there.</li>
-<li><strong>An app's update</strong> takes effect the next time the app starts.</li>
+<li><strong>Fedora's update</strong>: <strong>Update</strong> downloads it, and it is applied when the computer next starts; the row then says
+  <em>Ready: applied when the computer restarts</em>. <strong>Restart Computer…</strong> does that when it suits you: every open window
+  closes.</li>
+<li><strong>vir6il's update</strong> comes with the apps built for it. <strong>Update</strong> lays it in beside the vir6il that runs, which is kept
+  to go back to; <strong>Restart vir6il…</strong> then starts the new one. Every open window closes, and the computer keeps running.</li>
+<li><strong>An app's update</strong> is installed at once. An app that was running goes on in its old version: <em>Updated while
+  running</em> lists it, with <strong>Restart</strong>, or <strong>Restart All</strong>. Closing Applications while one waits asks whether to keep the
+  old version running.</li>
 </ul>
-<p>What runs long shows its progress as it goes, and says how it ended.</p>
+<p>Updating Fedora and vir6il are acts as root: a sheet asks you to prove them, as <a href="/manual/people/#root-acts">People</a> shows.
+<strong>Update all</strong>, beside the count, takes every update at once. What runs long shows its progress as it goes, and says how
+it ended.</p>
 <p>Fedora's row also says until when this Fedora gets updates. When that day has passed, it says so: the machine then
 needs the next Fedora.</p>
 <h2 id="in-the-terminal">In the terminal</h2>
@@ -94,10 +122,10 @@ needs the next Fedora.</p>
 </table>
 <h2 id="security-updates-by-themselves">Security updates by themselves</h2>
 <p>On a <a href="/manual/sealing/">sealed</a> machine, nobody has a shell to update Fedora by hand. Sealing offers to apply Fedora's
-security updates by themselves every morning, without restarting the machine. <strong>Applications › Updates</strong> shows what
-they did.</p>
+security updates by themselves every morning, without restarting the machine. What they did is in the machine's log:
+<strong>Inspector › Logs</strong> with <em>This machine</em>, or <code>vir6il/logs updates</code> in the terminal (<a href="/manual/what-happened/">What happened</a>).</p>
 </article>
-<p class="steps"><a class="prev" href="/manual/terminal-over-ssh/"><span>Before</span>Over ssh and at a console</a><a class="next" href="/manual/when-something-goes-wrong/"><span>Next</span>When something goes wrong</a></p>
+<p class="steps"><a class="prev" href="/manual/the-machine/"><span>Before</span>The machine</a><a class="next" href="/manual/what-happened/"><span>Next</span>What happened</a></p>
 <footer>This manual describes vir6il 0.2.19, a beta.
 Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
 </main>

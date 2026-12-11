@@ -46,8 +46,31 @@
 <li><a href="/manual/keep-as-script/">Keep as Script</a></li>
 <li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
 </ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
 <h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
 <li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
 </ul>
 <h2>Help</h2><ul>
 <li><a href="/manual/when-something-goes-wrong/" aria-current="page">When something goes wrong</a></li>
@@ -68,6 +91,22 @@
   (<a href="/manual/entering/">Entering</a>). If they already did, log out and in once.</li>
 <li><strong>vir6il does not run</strong>: on a machine that is not sealed, <code>journalctl -u vir6il</code> says why, and
   <code>sudo systemctl start vir6il</code> starts it again.</li>
+</ul>
+<h2 id="the-screen-stays-black">The screen stays black</h2>
+<p>After the computer starts, or vir6il restarts, the login screen or your desktop comes within a minute. If the screen
+stays black, reach the machine from another computer with <code>ssh</code>, and run <code>vir6il status</code> there, as above. If vir6il
+does not run, <code>sudo systemctl start vir6il</code> brings the screen back; <code>journalctl -u vir6il -b</code> says what stopped it, and
+belongs in a <a href="/manual/reporting-a-problem/">report</a>.</p>
+<p><strong>After an update</strong>, vir6il takes care of one case by itself: if the new version fails to start twice, the third start
+is the version before the update.</p>
+<h2 id="no-sound">No sound</h2>
+<p><strong>Settings › Sound</strong> says what it sees:</p>
+<ul>
+<li><strong>Mute</strong> on, or the volume at nothing: the volume keys, or the slider, bring it back.</li>
+<li>Several outputs: sound goes to the one marked <em>Sound goes here</em>; choose another under <strong>Output</strong>.</li>
+<li>A monitor's loudspeakers show under <strong>Devices</strong> once the monitor is connected, and may need <strong>Turn on</strong>.</li>
+<li><em>No sound — PipeWire, which plays this machine's sound, does not answer</em>: the machine's sound service is not running.
+  <a href="/manual/reporting-a-problem/">Report it</a>, with what Inspector's Logs say.</li>
 </ul>
 <h2 id="the-installer-stopped">The installer stopped</h2>
 <p>It stops with a sentence that says why, and changes nothing more. The common ones:</p>
@@ -106,9 +145,9 @@
 </tbody>
 </table>
 <h2 id="nothing-comes-from-the-catalog">Nothing comes from the catalog</h2>
-<p><strong>Applications</strong> says when vir6il's releases could not be reached. Check that the computer is on the network, then
-try again. <strong>Applications › Sources</strong> says when GitHub itself refused, in GitHub's words: it limits how often one
-address may ask, and the limit passes within the hour.</p>
+<p><strong>Applications</strong> says when its sources could not be read, in place of what it lists, or beside what it read before.
+Check that the computer is on the network, then press <strong>Read the sources again</strong> in the titlebar. GitHub limits how often one
+address may ask: Applications then says until when the limit lasts.</p>
 <h2 id="reading-what-happened">Reading what happened</h2>
 <ul>
 <li><strong>Inspector › Logs</strong>, on the desktop: what vir6il and your apps wrote, with search. An administrator
@@ -119,7 +158,7 @@ address may ask, and the limit passes within the hour.</p>
 <h2 id="nobody-can-get-in">Nobody can get in</h2>
 <p>On a sealed machine, if no administrator can sign in any more: <a href="/manual/when-nobody-can-get-in/">When nobody can get in</a>.</p>
 </article>
-<p class="steps"><a class="prev" href="/manual/updates/"><span>Before</span>Updates</a><a class="next" href="/manual/when-nobody-can-get-in/"><span>Next</span>When nobody can get in</a></p>
+<p class="steps"><a class="prev" href="/manual/running-with-nobody-there/"><span>Before</span>Running with nobody there</a><a class="next" href="/manual/when-nobody-can-get-in/"><span>Next</span>When nobody can get in</a></p>
 <footer>This manual describes vir6il 0.2.19, a beta.
 Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
 </main>

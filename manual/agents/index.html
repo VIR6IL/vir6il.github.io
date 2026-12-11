@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="An agent is an AI model that speaks to your apps the way you do at the terminal, within a scope you give it, and asks you before it changes anything. Agents is where you make them; you talk to them in">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/" aria-current="page">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="agents">Agents</h1>
+<p>An <strong>agent</strong> is an AI model that speaks to your apps the way you do at the terminal, within a scope you give it, and asks
+you before it changes anything. <strong>Agents</strong> is where you make them; you talk to them in <a href="/manual/chat/">Chat</a> or at the
+terminal, as <code>agents/&lt;name&gt;</code>.</p>
+<p>Its pages: <strong>Agents</strong>, <strong>Providers</strong> and <strong>Local Models</strong>.</p>
+<h2 id="providers">Providers</h2>
+<p>An agent runs on a provider: a service with your key, or a model on this machine. <strong>Providers</strong> adds one:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Anthropic</strong></td>
+<td>Anthropic's API for Claude, with your key</td>
+</tr>
+<tr>
+<td><strong>OpenAI</strong></td>
+<td>OpenAI's own, which keeps each thread at OpenAI for 30 days</td>
+</tr>
+<tr>
+<td><strong>OpenAI-compatible</strong></td>
+<td>most other services, at their address</td>
+</tr>
+<tr>
+<td><strong>Local Models, on this machine</strong></td>
+<td>a model downloaded here; nothing leaves the machine</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Your key</strong> is kept by Agents for you alone, and never shown again. <strong>Forget</strong> takes it away. <strong>Try it</strong> asks a model
+to say hello, and says how long it took.</p>
+<h2 id="local-models">Local Models</h2>
+<p>Models that run on the machine itself, downloaded on this page.</p>
+<ul>
+<li><strong>Suggested</strong>: two small models, each about 2.5 GB, with <strong>Download</strong>: <em>Qwen3 4B Instruct</em>, and <em>Qwen3-VL 4B
+  Instruct</em>, which also reads the pictures you paste into a thread.</li>
+<li><strong>Download a model</strong>: any GGUF file of an instruction model that calls tools, 3 to 8 billion parameters, 4-bit, by
+  its address; and its image reader, if it has one.</li>
+</ul>
+<p>A model is loaded at its first turn, which takes a while; one at a time. It runs on the graphics card where there is
+one, and else on the processor.</p>
+<p>Local Models is an app of its own, with no window: install it in Applications first.</p>
+<h2 id="making-an-agent">Making an agent</h2>
+<p><strong>Make an agent</strong>: its <strong>Name</strong>, how it is spoken to, <code>agents/&lt;name&gt;</code>; its <strong>Provider</strong> and <strong>Model</strong>; <strong>Make</strong>.</p>
+<p>An agent's page:</p>
+<ul>
+<li><strong>Talk to it</strong>: how, at the terminal.</li>
+<li><strong>Runs on</strong>: its provider and model.</li>
+<li><strong>Instructions</strong>: what the model is told before every turn; <strong>Reset to Default</strong> brings the first back.</li>
+<li><strong>May use</strong>: its scope, a path at a time, for every installed app. A request marked as a change is asked of you before
+  it runs; the others only read, and run at once.</li>
+</ul>
+<p><strong>Save</strong> keeps the changes. <strong>Remove Agent…</strong> removes it; whatever spoke to it is refused from then on.</p>
+<h2 id="being-asked">Being asked</h2>
+<p>When an agent wants to change something, a sheet comes over the window you talk to it in: <em>helper wants to change
+something</em>, what the change does, and the exact line it would run.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Allow Once</strong></td>
+<td>this change</td>
+</tr>
+<tr>
+<td><strong>Allow All in This Session</strong></td>
+<td>this kind of change, at this path, until the conversation ends</td>
+</tr>
+<tr>
+<td><strong>Don’t Allow</strong></td>
+<td>not this; Escape says the same</td>
+</tr>
+</tbody>
+</table>
+<p>The first time an agent reaches an app, the app's own <a href="/manual/permissions/">permission</a> is asked too.</p>
+<p>An agent's turn goes on while its thread's window is closed, as long as Chat has a window open; what it asks then comes
+over a Chat window opened at its thread.</p>
+<h2 id="permissions-it-offers">Permissions it offers</h2>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>What it allows</th>
+<th>Who decides</th>
+<th>For how long</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your agents</td>
+<td>Talk to your agents, have them answer, and have them act within their scope.</td>
+<td>you</td>
+<td>while in use, or all the time</td>
+</tr>
+</tbody>
+</table>
+</article>
+<p class="steps"><a class="prev" href="/manual/scripts/"><span>Before</span>Scripts</a><a class="next" href="/manual/chat/"><span>Next</span>Chat</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

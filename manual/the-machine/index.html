@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The machine — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What is the machine&#x27;s, not one person&#x27;s: its network, its name, its time zone, its disks. Most of it is in Settings; changing it is an administrator&#x27;s.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/" aria-current="page">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="the-machine">The machine</h1>
+<p>What is the machine's, not one person's: its network, its name, its time zone, its disks. Most of it is in
+<strong>Settings</strong>; changing it is an administrator's.</p>
+<h2 id="wi-fi">Wi-Fi</h2>
+<p><strong>Settings › Network › Wi-Fi</strong>: on or off, the network joined and how strong it is, <strong>Networks in reach</strong> with
+<strong>Join</strong>, and <strong>Remembered networks</strong>. A locked network asks for its password in its own row. <strong>This network</strong> shows
+the machine's address there, its router and name servers.</p>
+<p>Anyone at the machine's own screen may join or forget a network; over ssh, only an administrator.</p>
+<p>vir6il does not join a network that asks for an account (802.1X), nor one locked with WEP, which is no longer safe.</p>
+<h2 id="addresses">Addresses</h2>
+<p><strong>Settings › Network › Addresses</strong> lists each network device: wired or Wi-Fi, <em>Automatic</em> or <em>Fixed</em>, its addresses,
+router and name servers.</p>
+<p>An administrator changes them with <strong>Change…</strong>: <strong>Automatic</strong>, or <strong>Fixed</strong> with an <strong>Address</strong> with its prefix
+(<code>192.168.1.20/24</code>), a <strong>Router</strong> and <strong>Name servers</strong>.</p>
+<p>A changed address can cut you off, above all over ssh. So a change is <strong>kept only once confirmed</strong>: after it, <em>A change
+waits to be confirmed</em> says where the machine is reached now, and counts down two minutes. <strong>Confirm</strong> keeps it.
+Without it, the old settings come back by themselves, even if vir6il is not running.</p>
+<h2 id="outbound-connections">Outbound connections</h2>
+<p><strong>Settings › Network › Outbound connections</strong>: how vir6il and its apps reach the network.</p>
+<ul>
+<li><strong>Directly</strong>, <strong>From the environment</strong>, or <strong>Through a proxy</strong>: SOCKS5 or HTTP, its server and port, a user name and
+  password, and the hosts to reach directly all the same.</li>
+<li><strong>Test</strong> tries an address, and says how it was answered.</li>
+<li><strong>Limits</strong>: how long a request may take, and how many redirects are followed.</li>
+</ul>
+<p>Changes apply to connections opened after <strong>Apply</strong>. Only an administrator changes this; everyone can <strong>Test</strong>.</p>
+<h2 id="its-name">Its name</h2>
+<p><strong>Settings › Machine</strong>, <strong>Name</strong>: what the machine is called on the network. An administrator changes it with
+<strong>Rename…</strong>.</p>
+<h2 id="its-time-zone">Its time zone</h2>
+<p><strong>Settings › Date &amp; Time</strong>, <strong>Time zone</strong>: an administrator's, since every app, the clock and every script's time run
+by it.</p>
+<h2 id="disks">Disks</h2>
+<p><strong>Settings › Machine › Disks</strong> lists each disk with its free space, and says <em>nearly full</em> where 90 % or more of it is
+used.</p>
+<p>An administrator is told without looking:</p>
+<ul>
+<li>the <strong>Settings</strong> glance shows an amber triangle, and its panel says <em>Disk nearly full</em>, with the disk;</li>
+<li>the terminal says it on entering, above the prompt: <code>/boot is 93% full: 70.0 MB free of 1.1 GB</code>.</li>
+</ul>
+<h2 id="services">Services</h2>
+<p><strong>Settings › Services</strong>: how soon a service nobody speaks to is stopped, and how long apps get to finish when the
+computer turns off. An administrator's.</p>
+<h2 id="the-desktop">The desktop</h2>
+<p>A machine installed without the desktop gets it later from the terminal, by an administrator:</p>
+<pre><code>machine/desktop check
+machine/desktop install
+</code></pre>
+<p><code>check</code> says what installing would do; <code>install</code> does it, naming each step as root and asking you to prove it. See
+<a href="/manual/install/">Installing</a> for what the desktop adds.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/people/"><span>Before</span>People</a><a class="next" href="/manual/updates/"><span>Next</span>Updates</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

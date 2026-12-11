@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspector — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Inspector shows what apps write, and lets you look inside their pages and services with WebKit&#x27;s own Web Inspector. It comes with the desktop, for everyone.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/" aria-current="page">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="inspector">Inspector</h1>
+<p><strong>Inspector</strong> shows what apps write, and lets you look inside their pages and services with WebKit's own Web Inspector.
+It comes with the desktop, for everyone.</p>
+<h2 id="what-can-be-inspected">What can be inspected</h2>
+<p>Its tabs: <strong>All</strong>, <strong>Pages</strong>, <strong>Services</strong>, <strong>Desktop</strong> and <strong>Logs</strong>, with <strong>Filter</strong>. The list is by app, each thing in
+it with its kind, its title and where it runs. A press on one opens the Web Inspector on it.</p>
+<p>Each window's menu has <strong>Show Inspector</strong>, which opens Inspector on that window's page, and <strong>Show Its Log</strong>, which opens
+<strong>Logs</strong> at its app.</p>
+<h2 id="logs">Logs</h2>
+<p>What vir6il and its apps wrote, the last 500 lines and new ones as they come:</p>
+<ul>
+<li>the app, <strong>Every app</strong> at first;</li>
+<li>how much: <strong>Errors</strong>, <strong>Warnings and errors</strong>, <strong>Information and worse</strong> (at first), or <strong>Everything</strong>;</li>
+<li><strong>Search the lines</strong>.</li>
+</ul>
+<p>A line with a trace unfolds to show it. The copy button copies the lines you picked, or all those shown.</p>
+<p>An administrator also chooses whose lines, <strong>Everyone</strong> or one person, and the source: <strong>vir6il and its apps</strong>, or
+<strong>This machine</strong>, Fedora's own log (<a href="/manual/what-happened/">What happened</a>).</p>
+<h2 id="whose">Whose</h2>
+<p>You inspect and read your own apps. An administrator inspects and reads everyone's and the system's; looking into
+another person's is <a href="/manual/what-happened/#an-administrator-and-another-persons-things">recorded</a>.</p>
+<h2 id="at-the-terminal">At the terminal</h2>
+<p><code>vir6il/inspect</code> lists the same things and reads their consoles; <code>vir6il/logs</code> reads the logs.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/activity/"><span>Before</span>Activity</a><a class="next" href="/manual/pixels/"><span>Next</span>Pixels</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

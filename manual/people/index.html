@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Each person who may enter vir6il has their own Linux account on the machine, their own apps&#x27; instances and their own things. vir6il keeps no accounts of its own.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/" aria-current="page">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="people">People</h1>
+<p>Each person who may enter vir6il has their own Linux account on the machine, their own apps' instances and their own
+things. vir6il keeps no accounts of its own.</p>
+<h2 id="who-may-enter">Who may enter</h2>
+<p>Two Linux groups decide it:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vir6il-users</code></td>
+<td>may enter vir6il</td>
+</tr>
+<tr>
+<td><code>vir6il-admins</code></td>
+<td>administers it: lets people in, installs, updates, acts as root</td>
+</tr>
+</tbody>
+</table>
+<p>An administrator is in both. The installer makes the person who installs vir6il its first administrator.</p>
+<h2 id="your-own-settings-people">Your own: Settings › People</h2>
+<p>Everyone sees themselves here: their name, their Linux account, and how they sign in.</p>
+<h3 id="your-password">Your password</h3>
+<p><strong>Change Password…</strong> asks over the Settings window, never in it: your current password, then the new one twice. The
+third field shows a checkmark once the two are the same, and <strong>Change it</strong> waits until they are.</p>
+<p>A wrong current password is said, <em>The current password is wrong. Your password was not changed.</em>, and asked again.
+Fedora's own rules for a password are said in plain words: <em>The new password is too short</em>, or that it needs three
+kinds of characters, or that it is one you had before.</p>
+<p>The password is the one you come in with, at the screen and over ssh.</p>
+<h3 id="your-ssh-keys">Your ssh keys</h3>
+<p>To come in over ssh with a key instead of the password: paste the key's <strong>public</strong> half, the one line its <code>.pub</code> file
+holds, into <strong>Add an ssh key</strong>, and press <strong>Add</strong>. Never the key itself.</p>
+<p>Each key is listed with its comment and fingerprint, and <strong>Remove</strong>. Removing the key you are connected with, or your
+last one, asks first, in its row.</p>
+<h2 id="for-an-administrator">For an administrator</h2>
+<h3 id="people-on-this-machine">People on this machine</h3>
+<p>Everyone who may enter or administers, everyone who is in now, and everyone vir6il still keeps something for, each
+with what they may do. <strong>Show</strong> opens a person's page.</p>
+<h3 id="adding-a-person">Adding a person</h3>
+<p><strong>Add a person</strong> takes their <strong>Account</strong> (its Linux name: small letters, digits, <code>_</code> and <code>-</code>), their <strong>Name</strong>, and a
+<strong>First ssh key</strong>. vir6il makes the Linux account, lets it enter, and puts the key in place, in one root act.</p>
+<p>Their password stays locked until you give them one: on their page, <strong>New Password…</strong>. Tell them the password, and they
+change it once they are in.</p>
+<h3 id="a-persons-page">A person's page</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>May enter vir6il</strong></td>
+<td>at the screen and over ssh</td>
+</tr>
+<tr>
+<td><strong>Administers this machine</strong></td>
+<td>lets people in, installs, and acts as root</td>
+</tr>
+<tr>
+<td><strong>May restart and turn off this computer</strong></td>
+<td>from its screen, when they are signed in at it</td>
+</tr>
+<tr>
+<td><strong>May run things with nobody there</strong></td>
+<td>a trigger of their scripts runs while they are signed out</td>
+</tr>
+<tr>
+<td><strong>In now</strong></td>
+<td>at the desktop, over ssh or in a terminal, since when</td>
+</tr>
+<tr>
+<td><strong>New Password…</strong></td>
+<td>for someone who lost theirs</td>
+</tr>
+</tbody>
+</table>
+<p>Below: their ssh keys, with <strong>Remove</strong> for a lost laptop; and <strong>What vir6il keeps</strong> for them, with its size.</p>
+<p>An administrator always may restart, turn off, and run things with nobody there.</p>
+<h3 id="removing-a-person">Removing a person</h3>
+<p>vir6il never deletes a Linux account. To remove someone:</p>
+<ol>
+<li>Untick <strong>May enter vir6il</strong>. They can no longer come in.</li>
+<li>Once they are not in, <strong>Forget…</strong> under <em>What vir6il keeps</em> deletes everything vir6il keeps for them. It asks
+   first, and it is not undone.</li>
+</ol>
+<p>The Linux account itself is Fedora's, and stays until you remove it there.</p>
+<p>The last administrator cannot be taken out: make another one first.</p>
+<h2 id="root-acts">Root acts</h2>
+<p>Whatever an administrator does as root is proved each time, and recorded (<a href="/manual/what-happened/">What happened</a>). At the
+desktop, a sheet asks over the app that wants it:</p>
+<blockquote>
+<p><strong>Let Settings do this as root?</strong> What it is, such as <em>Let Ben (ben) enter vir6il</em>. Proved by you, as an
+administrator of this machine.</p>
+</blockquote>
+<p>Type <strong>Your password</strong>, and press <strong>Do it as root</strong>. A wrong password does nothing, and says so.</p>
+<p>These ask for proof: letting someone in or out, making or unmaking an administrator, adding a person, a new password
+for someone, removing another's ssh key, how root acts are proved, keys for root acts, sealing and unsealing. Ticking
+who may restart or run things with nobody there, and forgetting a person, do not.</p>
+<h3 id="security-keys-and-this-devices-key">Security keys and this device's key</h3>
+<p>Instead of the password, a root act can be proved with a key. Under <strong>Proving root acts</strong>:</p>
+<ul>
+<li><strong>Root acts are proved with</strong> <em>A password</em>, <em>A key</em>, or <em>Either</em>, for every administrator.</li>
+<li><strong>Add a Security Key…</strong>: a key touched to prove; give it a name first, such as <em>The blue one</em>.</li>
+<li><strong>Add This Device's Key…</strong>: a PIN the machine's TPM checks.</li>
+</ul>
+<p>Keys are added, and touched, only at the machine's own screen. A root act then offers <strong>Password</strong>, <strong>Security key</strong>
+or <strong>Device PIN</strong>.</p>
+<h3 id="in-the-terminal">In the terminal</h3>
+<p><code>vir6il/people</code> takes the same requests: <code>admit</code>, <code>withdraw</code>, <code>add</code>, <code>set-password</code>, <code>add-ssh-key</code>, <code>forget</code> and the
+rest; <code>help</code> lists them. A root act there lists its steps, and asks:</p>
+<pre><code>Password for ana, to allow it (Enter alone: don't):
+</code></pre>
+<p>Only a password proves a root act in the terminal. Where root acts are proved with a key, do it at the desktop.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/chat/"><span>Before</span>Chat</a><a class="next" href="/manual/the-machine/"><span>Next</span>The machine</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

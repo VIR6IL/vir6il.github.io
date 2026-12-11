@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The Terminal app is the terminal on the desktop: the same lines, the same answers, the same apps. Each window is one session. What differs:">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/" aria-current="page">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="terminal">Terminal</h1>
+<p>The <strong>Terminal</strong> app is <a href="/manual/the-terminal/">the terminal</a> on the desktop: the same lines, the same answers, the same
+apps. Each window is one session. What differs:</p>
+<h2 id="how-answers-are-shown">How answers are shown</h2>
+<p>The window's menu chooses, for this window and the next you open:</p>
+<ul>
+<li><strong>Text</strong>: everything shown, always dark.</li>
+<li><strong>Document</strong>: follows the desktop's appearance; a long answer is folded to its first five rows, and opens with its
+  chevron.</li>
+<li><strong>Plain</strong>: fixed-width lines, copied as the characters they are.</li>
+</ul>
+<p>A picture an app answers with is drawn in the window, up to 1 MiB.</p>
+<h2 id="questions">Questions</h2>
+<p>Before a change, the question offers <strong>Allow at this focus</strong> (or <strong>Allow once</strong>) and <strong>Don't</strong>: press <strong>a</strong>, <strong>d</strong>, or
+Escape for Don't. Enter never answers.</p>
+<h2 id="copying">Copying</h2>
+<p>Select with the mouse, and copy with Ctrl+C or the right-click menu. Ctrl+C with nothing selected stops what runs. A
+line's <code>copy</code> step copies its answer.</p>
+<p><code>@clipboard</code> in a line is what you copied: a text, a picture, a table, a link.</p>
+<h2 id="long-work">Long work</h2>
+<p>While work runs, a bar over the line says what it is and how far, <em>Running 2 of 3</em>. An end is said with <strong>OK</strong>: <em>Done</em>,
+<em>Failed</em>, or <em>Done while you were away</em>.</p>
+<h2 id="keep-as-script">Keep as Script</h2>
+<p>Press at a block's left edge to choose it, with Shift for a range, then <strong>Keep as Script…</strong> in the window's menu: see
+<a href="/manual/keep-as-script/">Keep as Script</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/library/"><span>Before</span>Library</a><a class="next" href="/manual/settings/"><span>Next</span>Settings</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

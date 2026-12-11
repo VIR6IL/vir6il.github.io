@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A printing calculator: what you type is printed on a tape, with its result. The keyboard is its pad.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/" aria-current="page">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="calculator">Calculator</h1>
+<p>A printing calculator: what you type is printed on a tape, with its result. The keyboard is its pad.</p>
+<h2 id="the-window">The window</h2>
+<ul>
+<li><strong>The tape</strong>: the newest line just above the field, older ones above it. Each shows what was typed, and its result
+  under it; a result below zero is printed in red. A press on a line puts it back into the field.</li>
+<li><strong>The field</strong>, at the bottom, has the keyboard as soon as the window opens. <strong>Enter</strong> calculates; <strong>↑</strong> and <strong>↓</strong> go
+  back through what you typed before.</li>
+<li><strong>Variables</strong> and <strong>Functions</strong>, beside the field, show the register: what you set and defined, each with its value.
+  A press on one puts its name into the field; its <strong>x</strong> removes it.</li>
+<li><strong>Clear</strong> empties the tape. Variables and functions stay.</li>
+</ul>
+<h2 id="what-a-line-may-say">What a line may say</h2>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>12.5 * 3</code></td>
+<td>a calculation</td>
+</tr>
+<tr>
+<td><code>x = 4</code></td>
+<td>sets the variable <code>x</code></td>
+</tr>
+<tr>
+<td><code>f(x) = x^2 + 1</code></td>
+<td>defines the function <code>f</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Operators</strong>: <code>+ - * / ^</code> and parentheses. <code>^</code> is taken from the right: <code>2^3^2</code> is <code>2^9</code>, and <code>-2^2</code> is <code>-4</code>.
+  <code>×</code>, <code>·</code>, <code>÷</code> and <code>−</code> are taken too.</li>
+<li><strong>Numbers</strong>: <code>42</code>, <code>2.5</code>, <code>1.5e3</code>.</li>
+<li><strong>Names</strong>: <code>pi</code>, <code>e</code>, and <code>ans</code>, the last result.</li>
+<li><strong>Functions</strong>: <code>sqrt</code>, <code>abs</code>, <code>round(x)</code> or <code>round(x, places)</code>, <code>floor</code>, <code>ceil</code>, <code>min(…)</code>, <code>max(…)</code>, <code>ln</code>, <code>log</code>
+  (base 10), <code>exp</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code> (in radians), and <code>deg</code> and <code>rad</code> to turn radians into
+  degrees and back.</li>
+</ul>
+<p>Calculator counts to 34 digits and shows 16, so <code>0.1 + 0.2</code> is <code>0.3</code>.</p>
+<p>A line it cannot calculate stays in the field, with what is wrong under it, <em>a division by zero</em> or <em><code>x</code> is not set</em>,
+and the cursor where it is.</p>
+<h2 id="at-the-terminal">At the terminal</h2>
+<p>The same tape is spoken to at the terminal, and what is typed there shows in the window:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calculator/tape</code></td>
+<td>The tape: what was calculated, and calculating more</td>
+<td><a href="/reference/protocols/calculator/"><code>vir6il:calculator/tape</code></a></td>
+</tr>
+</tbody>
+</table>
+</article>
+<p class="steps"><a class="prev" href="/manual/notes/"><span>Before</span>Notes</a><a class="next" href="/manual/clock/"><span>Next</span>Clock</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

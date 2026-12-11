@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Applications finds, installs, updates and removes apps, and updates vir6il and Fedora. Everyone can look; installing, updating and removing are an administrator&#x27;s. Anyone else who presses such a butto">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/" aria-current="page">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="applications">Applications</h1>
+<p><strong>Applications</strong> finds, installs, updates and removes apps, and updates vir6il and Fedora. Everyone can look; installing,
+updating and removing are an administrator's. Anyone else who presses such a button is told so.</p>
+<p>Its pages: <strong>Available</strong>, <strong>Updates</strong>, <strong>Installed</strong> and <strong>Sources</strong>. <strong>Search</strong>, in the titlebar, finds an app on the
+page shown; <strong>Read the sources again</strong>, beside it, asks the catalog anew, and looks again for vir6il's and Fedora's
+updates.</p>
+<h2 id="available">Available</h2>
+<p>Every app the catalog offers, <strong>All</strong> or only those <strong>Not installed</strong>. Each card has <strong>Install</strong>, <strong>Update</strong>, or <strong>Open</strong>
+for one that is installed. An app that cannot be installed here says why, under its button.</p>
+<h2 id="installing">Installing</h2>
+<p><strong>Install</strong> starts at once. The button shows how far it is, and a strip at the foot of the side panel says what it does:
+<em>Reading the sources</em>, <em>Downloading</em>, <em>Checking</em>, <em>Installing</em>, with <strong>Cancel</strong>. What else the app needs is installed with
+it.</p>
+<p>An app that needs something of Fedora that the machine does not have says so on its page: <strong>Install what it needs</strong>
+installs it, as root, and asks you to prove it (<a href="/manual/people/#root-acts">People</a>).</p>
+<p>An app built for the next vir6il waits for it: it is installed with vir6il's update.</p>
+<h2 id="an-apps-page">An app's page</h2>
+<p>A press on an app opens its page: what it is, its build, where it comes from, and:</p>
+<ul>
+<li><strong>Install</strong>, <strong>Update to</strong> a newer build, <strong>Open</strong>, <strong>Uninstall</strong>. Uninstalling asks first, and removes the app's data
+  and window settings with it. vir6il's own parts, and an app another app needs, cannot be uninstalled; the page says
+  why.</li>
+<li><strong>Needs</strong> and <strong>Needed by</strong>: the apps it rests on, and those resting on it.</li>
+<li><strong>Start with the system</strong>: the app starts with vir6il, before any window opens.</li>
+<li><strong>Woken by the system</strong>: the times it asked to be started at, with <strong>Remove</strong>.</li>
+<li><strong>Kept by this app</strong>: its package, its data, and its window settings, with <strong>Reset</strong>.</li>
+</ul>
+<h2 id="installed">Installed</h2>
+<p>What is installed, <strong>Largest first</strong> or <strong>By name</strong>, with each app's build, where it came from, and how much it and its
+data take.</p>
+<h2 id="updates">Updates</h2>
+<p>vir6il, Fedora, and the apps that have a newer build: see <a href="/manual/updates/">Updates</a>.</p>
+<h2 id="sources">Sources</h2>
+<p>Where apps come from. At first that is vir6il's own catalog, <strong>vir6il — VIR6IL/catalog</strong>, with how many apps it offers
+and when it was read.</p>
+<h2 id="at-the-terminal">At the terminal</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>applications/apps</code></td>
+<td>The apps on this computer: find, install, update and remove them</td>
+<td><a href="/reference/protocols/applications/"><code>vir6il:applications/apps</code></a></td>
+</tr>
+</tbody>
+</table>
+</article>
+<p class="steps"><a class="prev" href="/manual/settings/"><span>Before</span>Settings</a><a class="next" href="/manual/activity/"><span>Next</span>Activity</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

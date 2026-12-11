@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Drawings in SVG, in layers, that an agent can work in with you. Every change is kept as you make it: there is no Save.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/" aria-current="page">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="vectors">Vectors</h1>
+<p>Drawings in SVG, in layers, that an agent can work in with you. Every change is kept as you make it: there is no Save.</p>
+<h2 id="the-window">The window</h2>
+<p>As in <a href="/manual/pixels/">Pixels</a>: the side panel lists your drawings, and an open one shows its layers and their shapes; the
+titlebar holds the tools and the zoom; over the drawing, the <strong>Fill</strong> and <strong>Stroke</strong> and the tool's settings.</p>
+<p><strong>New Drawing…</strong>, at the foot of the list, asks a name, a size and a background. The drawing's <strong>···</strong> has
+<strong>Rename…</strong>, <strong>Categories…</strong> and <strong>Delete Drawing…</strong>.</p>
+<h2 id="tools">Tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Select</td>
+<td>V</td>
+<td>a press selects, Shift adds, a drag selects a region; handles scale (Shift keeps the proportions, Alt from the centre); beyond a corner it rotates</td>
+</tr>
+<tr>
+<td>Direct Select</td>
+<td>A</td>
+<td>moves the points of a path and their handles; a double press on an outline adds a point</td>
+</tr>
+<tr>
+<td>Pen</td>
+<td>P</td>
+<td>a press adds a point, a drag curves it; a press on the first point closes the path</td>
+</tr>
+<tr>
+<td>Pencil</td>
+<td>N</td>
+<td>draws freehand, smoothed</td>
+</tr>
+<tr>
+<td>Rectangle, Ellipse</td>
+<td>R, E</td>
+<td>Shift for a square or a circle, Alt from the centre</td>
+</tr>
+<tr>
+<td>Polygon, Star</td>
+<td>Y, S</td>
+<td>drawn from the centre; how many sides or points</td>
+</tr>
+<tr>
+<td>Line</td>
+<td>L</td>
+<td>Shift for 45° steps</td>
+</tr>
+<tr>
+<td>Text</td>
+<td>T</td>
+<td>a press places text, or edits the text pressed</td>
+</tr>
+<tr>
+<td>Gradient</td>
+<td>G</td>
+<td>drag across a selected shape</td>
+</tr>
+<tr>
+<td>Eyedropper</td>
+<td>I</td>
+<td>takes a shape's fill and stroke</td>
+</tr>
+<tr>
+<td>Hand</td>
+<td>H</td>
+<td>moves the view</td>
+</tr>
+</tbody>
+</table>
+<p>A double press with Select enters a group, or edits a text. Escape deselects, then leaves the group.</p>
+<h2 id="fill-and-stroke">Fill and stroke</h2>
+<p>Each is <strong>None</strong>, a <strong>Colour</strong>, or a <strong>Linear</strong> or <strong>Radial</strong> gradient. The stroke also has its width, its caps and
+joins, and dashes. With shapes selected, a change paints them; with none, it is what new shapes get.</p>
+<h2 id="the-windows-menu">The window's menu</h2>
+<ul>
+<li><strong>Edit</strong>: Cut, Copy, Paste, <strong>Duplicate</strong> (Ctrl+D).</li>
+<li><strong>Arrange</strong>: <strong>Group</strong> (Ctrl+G), <strong>Ungroup</strong>, forward and backward, align and distribute.</li>
+<li><strong>Path</strong>: <strong>Unite</strong>, <strong>Subtract</strong>, <strong>Intersect</strong>, <strong>Exclude</strong>, <strong>Divide</strong>, <strong>Offset Path…</strong>, <strong>Convert to Path</strong>.</li>
+<li><strong>Place Picture…</strong>: a picture from another app into the selected layer; an SVG comes in as shapes.</li>
+<li><strong>Image Size…</strong>, <strong>Canvas Size…</strong>, <strong>Crop to Selection</strong>, and <strong>Share…</strong>, which sends the drawing as SVG, PNG, JPEG
+  or PDF.</li>
+</ul>
+<p>Fonts come in as in Pixels: <strong>Import Fonts…</strong> in the text tool's font menu.</p>
+<h2 id="layers">Layers</h2>
+<p>As in Pixels, with masks and effects; a layer opened lists its shapes and groups, each with its eye. Its effects include
+blur, shadows, glow, colour adjustments, grain and more, and <strong>Custom…</strong> for SVG filter primitives of your own.</p>
+<h2 id="history">History</h2>
+<p>As in <a href="/manual/notes/#history">Notes</a>.</p>
+<h2 id="at-the-terminal">At the terminal</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+<th>Protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vectors/documents</code></td>
+<td>Your drawings in Vectors: read them, and change them as you would in its window</td>
+<td><a href="/reference/protocols/vectors/"><code>vir6il:vectors/documents</code></a></td>
+</tr>
+<tr>
+<td><code>vectors/library</code></td>
+<td>Your drawings in Vectors, as the Library finds and takes them</td>
+<td><a href="/reference/protocols/exchange/"><code>vir6il:exchange/library</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="permissions-it-offers">Permissions it offers</h2>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>What it allows</th>
+<th>Who decides</th>
+<th>For how long</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your drawings, to find and take</td>
+<td>Find your drawings in Vectors and take them, as the Library does.</td>
+<td>you</td>
+<td>while in use, or all the time</td>
+</tr>
+<tr>
+<td>Your drawings</td>
+<td>Read your drawings in Vectors, and change them as you would in its window.</td>
+<td>you</td>
+<td>while in use, or all the time</td>
+</tr>
+</tbody>
+</table>
+</article>
+<p class="steps"><a class="prev" href="/manual/pixels/"><span>Before</span>Pixels</a><a class="next" href="/manual/scripts/"><span>Next</span>Scripts</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>
