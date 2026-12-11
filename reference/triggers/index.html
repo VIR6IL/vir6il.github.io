@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triggers and nobody there — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A trigger runs a deployed script by itself: at a time, again and again, or at a moment of the computer&#x27;s or of its person&#x27;s. Each trigger is a wake that Scripts sets for it. The Manual shows the same ">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/" aria-current="page">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="triggers-and-nobody-there">Triggers and nobody there</h1>
+<p>A trigger runs a deployed script by itself: at a time, again and again, or at a moment of the computer's or of its
+person's. Each trigger is a <a href="/reference/wakes-and-told/#wakes">wake</a> that Scripts sets for it. The Manual shows the same in
+Scripts' window: <a href="/manual/scripts/">Scripts</a> and <a href="/manual/running-with-nobody-there/">Running with nobody there</a>.</p>
+<h2 id="a-trigger">A trigger</h2>
+<p><code>scripts/all</code> sets one with <code>trigger</code>, in <a href="/reference/protocols/scripts/">vir6il:scripts</a>:</p>
+<pre><code class="language-wit">record trigger {
+    script: string,
+    name: string,          // lower-case letters, digits and `-`; at most 32; unique in the script
+    at: when,
+    request: string,       // the request the script runs with, as JSON
+    unattended: bool,      // also while nobody is signed in
+}
+
+variant when { time(schedule), started, stopping, signed-in }
+
+record schedule {
+    start: string,         // 2026-12-12T07:00 on this computer's clock, or an instant
+    every: option&lt;string&gt;, // P1D, PT10M; at least a minute; none: once
+    until: option&lt;string&gt;,
+}
+</code></pre>
+<p>At the terminal:</p>
+<pre><code>scripts/all trigger script=say-when name=morning at=time({ start: &quot;2026-12-12T07:00&quot;, every: &quot;P1D&quot; }) request=&quot;{}&quot; unattended=false
+scripts/all triggers say-when
+scripts/all untrigger script=say-when name=morning
+</code></pre>
+<ul>
+<li>A date and a time are written with a <code>T</code>: "a date and a time of day are written <code>2026-12-01T07:00</code>".</li>
+<li>The request must fit the script's: "its request does not fit the script's: …". In the JSON, an <code>option</code> left out
+  is none.</li>
+<li>A script that takes a shape cannot have one: "This script needs a picture given to it, and a trigger has none to
+  give. It runs when one is shared to it, or given at Try."</li>
+<li>A trigger is set as a wake only while its script is deployed; deploying checks each trigger again.</li>
+</ul>
+<h2 id="when-it-runs">When it runs</h2>
+<table>
+<thead>
+<tr>
+<th><code>at</code></th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>time</code></td>
+<td>at <code>start</code>, then every <code>every</code> until <code>until</code>, by the computer's clock</td>
+</tr>
+<tr>
+<td><code>started</code></td>
+<td>when the computer comes on. Nobody is signed in then: it must be <code>unattended</code></td>
+</tr>
+<tr>
+<td><code>stopping</code></td>
+<td>as the computer goes off: 10 seconds to finish, or what an administrator set, from 1 to 60</td>
+</tr>
+<tr>
+<td><code>signed-in</code></td>
+<td>when its person comes to the screen</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Late</strong>: a trigger that could not run when it was due runs once, when it can. <code>run.due</code> is its latest due time;
+  the ones it missed are counted.</li>
+<li><strong>One at a time</strong>: a trigger that comes due while its last run goes on is counted, not run twice.</li>
+<li><strong>A failed run</strong> is kept with its reason, on Scripts' glance and in Runs, and the trigger waits for its next due
+  time. The reason is cut at 400 characters.</li>
+</ul>
+<h2 id="allowed-all-the-time">Allowed all the time</h2>
+<p>A trigger runs when no window of Scripts is open, so the person cannot be asked then. Before a trigger is set, Scripts
+asks the system to have everything the script reaches allowed all the time, and the system asks the person once, over
+Scripts' window, for what is not allowed so already:</p>
+<blockquote>
+<p><strong>Allow Scripts to open Notes’ your notes all the time?</strong></p>
+</blockquote>
+<p>A no, or no window of Scripts open, sets no trigger. Other scripts a script asks need nothing more: they run by their
+own approval.</p>
+<h2 id="nobody-there">Nobody there</h2>
+<p>A trigger with <code>unattended</code> set runs while its person is signed out, too. Two things must hold:</p>
+<ul>
+<li><strong>The person may run things with nobody there</strong>: they administer vir6il, or an administrator let them,
+  <code>vir6il/people let-unattended ben</code>.</li>
+<li><strong>The script was allowed it</strong>: the first such trigger on a script asks, in Scripts' window, <em>Let say-when run with
+  nobody there? It will run at this trigger's times while you are signed out too.</em> <strong>Allow</strong>.</li>
+</ul>
+<p>A run with nobody there has <code>run.attended</code> false, and is in the trail as begun and ended. A trigger the script is not
+allowed for is refused when it comes due: "This trigger runs with nobody there, and the script is not allowed that:
+remove the trigger and add it again."</p>
+<h2 id="time-limits">Time limits</h2>
+<ul>
+<li><strong>The system waits ten minutes</strong> for a trigger's run to be answered.</li>
+<li><strong>A run that sends Scripts nothing</strong> for ten minutes, while it is not waiting on an app's answer, is stopped:
+  "stopped as hung: nothing from it for ten minutes".</li>
+</ul>
+</article>
+<p class="steps"><a class="prev" href="/reference/scripts/"><span>Before</span>A script</a><a class="next" href="/reference/keep-as-script/"><span>Next</span>Keep as Script</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

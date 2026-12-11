@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooms — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Every app that keeps things keeps them in a room of its own, and answers for them at &lt;app&gt;/library, in the library interface of vir6il:exchange. The Library shows every room through it, Pick takes fro">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/" aria-current="page">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="rooms">Rooms</h1>
+<p>Every app that keeps things keeps them in a room of its own, and answers for them at <code>&lt;app&gt;/library</code>, in the <code>library</code>
+interface of <a href="/reference/protocols/exchange/">vir6il:exchange</a>. The Library shows every room through it, Pick takes from it,
+Share puts into it, and the terminal, scripts and agents find and take things the same way.</p>
+<p>Notes, Pixels, Vectors, Recorder, Scripts and the Browser each have a room; the Browser has one for each website.</p>
+<h2 id="a-rooms-things">A room's things</h2>
+<p>An <strong>item</strong> is one thing a room keeps: a note, a picture, a recording. A <strong>category</strong> is a label assigned to it;
+an item has any number of them, and is in no category the way a file is in a folder.</p>
+<pre><code class="language-wit">record item {
+    id: string,              // the room's own, the same for as long as the item exists
+    name: string,            // as a file would be named, with its extension
+    modified: option&lt;string&gt;,// ISO 8601, in UTC
+    categories: list&lt;assigned&gt;,
+    forms: list&lt;form&gt;,       // what it can be taken as, most faithful first
+    held: bool,              // a website holds a handle to it
+    opens: bool,             // the app can open it in a window
+}
+</code></pre>
+<p>A <strong>form</strong> is one way of taking the item: its index, its media type, and its size where known. A note is
+<code>text/markdown</code> first, then <code>text/plain</code>, <code>text/html</code>, and <code>text/csv</code> where it has a table.</p>
+<h2 id="requests">Requests</h2>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rooms</code></td>
+<td>the app's rooms: <code>{ id, title, kept }</code> each</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td>one level of a room's categories, or what a search finds below one</td>
+</tr>
+<tr>
+<td><code>items</code></td>
+<td>a room's items, narrowed by categories, a search, and media types</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>how many distinct items have any of the categories given</td>
+</tr>
+<tr>
+<td><code>take</code></td>
+<td>an item, in one of its forms, as bytes in chunks</td>
+</tr>
+<tr>
+<td><code>opens</code></td>
+<td>the path of the app's window that opens the item</td>
+</tr>
+<tr>
+<td><code>contents</code></td>
+<td>what is inside an item that is an archive, in chunks</td>
+</tr>
+<tr>
+<td><code>share</code></td>
+<td>the item shared to another app, without a sheet; asked about first</td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>the item's name or categories changed</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>the item removed</td>
+</tr>
+<tr>
+<td><code>make-category</code></td>
+<td>a category of the room's own</td>
+</tr>
+<tr>
+<td><code>put</code></td>
+<td>something new kept: see <a href="#putting-something-in">Putting something in</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>deleted</code>, <code>hand-over</code> and <code>handed-over</code> are the Library's alone. Any request may be answered <code>failed</code>: <code>not-found</code>,
+<code>invalid</code>, <code>refused</code> or <code>unavailable</code>, each with a sentence.</p>
+<h3 id="which-items">Which items</h3>
+<pre><code class="language-wit">record item-query {
+    room: string,
+    categories: list&lt;string&gt;,
+    below: bool,
+    search: option&lt;string&gt;,
+    accepts: list&lt;string&gt;,
+}
+</code></pre>
+<ul>
+<li><strong>With categories</strong>: the items that have all of them. With <code>below</code>, an item assigned a category below one counts
+  too.</li>
+<li><strong>No categories and no search</strong>: the items that have no category, the room's top level.</li>
+<li><strong>A search and no categories</strong>: the whole room.</li>
+<li><strong><code>accepts</code></strong>: media types, <code>image/*</code> for any picture. Empty: anything.</li>
+</ul>
+<h3 id="taking">Taking</h3>
+<pre><code class="language-wit">record taking {
+    room: string,
+    item: string,
+    form: u32,                    // an index into the item's forms
+    longest: option&lt;u32&gt;,         // a picture, as a PNG no longer than this
+    inside: option&lt;string&gt;,       // one file of an archive, by its path from `contents`
+    wanted: option&lt;picture-as&gt;,   // a picture or a drawing as PNG, JPEG, PDF or SVG, at a size
+}
+</code></pre>
+<p>The answer is <code>taken</code>: the media type, the size where known, and the bytes, in chunks. A drawing asked with
+<code>longest</code> is given as it is; anything that is not a picture is refused: "<code>text/markdown</code> is no picture made smaller:
+take it without a longest side". A picture made for <code>wanted</code> has at most 40 million pixels.</p>
+<h3 id="categories">Categories</h3>
+<p>A room's own categories have a title and a colour. Categories shared between rooms are answered by their id alone,
+in <code>shared</code> and with an empty <code>path</code>; their names are the Library's to tell.</p>
+<h2 id="at-the-terminal">At the terminal</h2>
+<p>Reads are not asked about. <code>room</code> is always needed: a room's id is its app's id, or <code>sites/&lt;site&gt;</code> for a website's.</p>
+<pre><code>notes/library
+rooms none
+items room=notes search=taxes
+take room=notes item=&quot;note:&lt;id&gt;&quot; form=0
+take room=notes item=&quot;img:&lt;hash&gt;&quot; form=0 longest=64
+opens room=notes item=&quot;note:&lt;id&gt;&quot;
+</code></pre>
+<p><code>&lt;id&gt;</code> and <code>&lt;hash&gt;</code> stand for an id as <code>items</code> answered it. A taken text is shown as text; other bytes as their
+length and the first part.</p>
+<h2 id="in-a-script">In a script</h2>
+<p>A script that finds the first note with a word, and says how long it is. Its protocol:</p>
+<pre><code class="language-wit">/// Finds the first note with a word, and says how long it is.
+record request {
+    /// The word to look for.
+    word: string,
+}
+
+variant response {
+    done(string),
+    refused(string),
+}
+</code></pre>
+<p>Its code:</p>
+<pre><code class="language-ts">import { items, take } from 'spoken:notes/library';
+import type { Request, Response } from 'script:protocol';
+
+export default async (request: Request): Promise&lt;Response&gt; =&gt; {
+  const found = await items({ room: 'notes', categories: [], below: false, search: request.word, accepts: [] });
+  if (found.case !== 'items') return { case: 'refused', value: `notes answered ${found.case}` };
+  const first = found.value.items[0];
+  if (first === undefined) return { case: 'refused', value: `no note has ${request.word}` };
+  const taken = await take({ room: 'notes', item: first.id, form: 1, longest: null, inside: null, wanted: null });
+  if (taken.case !== 'taken') return { case: 'refused', value: `notes answered ${taken.case}` };
+  return { case: 'done', value: `${first.name}: ${taken.value.size ?? 'unknown'} bytes` };
+};
+</code></pre>
+<p>Form 1 of a note is its plain text. Awaited, <code>take</code> gives all of its chunks joined; the bytes themselves come as
+base64.</p>
+<h2 id="who-may">Who may</h2>
+<ul>
+<li><strong>The Library</strong> reaches every room, and the window system takes from one when a person picks something there: the
+  person's press is the consent.</li>
+<li><strong>Any other app</strong> reaches a room through the room's own offer, such as Notes' <em>Your notes, to find and take</em>. vir6il's
+  apps give theirs to the terminal from the start (<a href="/reference/permissions/">Permissions from the asker's side</a>).</li>
+</ul>
+<h2 id="putting-something-in">Putting something in</h2>
+<p><code>put</code> takes a ticket from blob storage, which only an app's backend holds. The terminal, a script or an agent puts
+nothing into a room directly: things come in through <strong>Share</strong>.</p>
+<ul>
+<li><strong>Share into a room</strong>: the person chooses the room on the Share sheet, and the Library puts what is shared into it,
+  as a copy.</li>
+<li><strong>Share to an app</strong>: a room's <code>share</code> hands an item to another app's window, which shows what it made of it; the
+  answer says what that is.</li>
+</ul>
+<p>An app says in its manifest what it accepts from a share, and what its room offers to Pick.</p>
+</article>
+<p class="steps"><a class="prev" href="/reference/permissions/"><span>Before</span>Permissions from the asker&#x27;s side</a><a class="next" href="/reference/wakes-and-told/"><span>Next</span>Wakes and told paths</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

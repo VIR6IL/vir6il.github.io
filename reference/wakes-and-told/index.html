@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wakes and told paths — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Two things an app says to the system that are not about any one conversation: when it wants to be started and told so (a wake), and what protocol a path of its own speaks when that was not known as it">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/" aria-current="page">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="wakes-and-told-paths">Wakes and told paths</h1>
+<p>Two things an app says to the system that are not about any one conversation: when it wants to be started and told so
+(a <strong>wake</strong>), and what protocol a path of its own speaks when that was not known as it was packaged (<strong><code>told</code></strong>).</p>
+<h2 id="wakes">Wakes</h2>
+<p>An app asks <code>vir6il/wakes</code> to start it at a time, again and again, or at a moment, and tell it so at a path of its
+own. Scripts' triggers are wakes (<a href="/reference/triggers/">Triggers and nobody there</a>). Every app may set its own; Applications
+lists and removes everyone's. The terminal does not speak to <code>vir6il/wakes</code>.</p>
+<p>The protocol is <a href="/reference/protocols/wakes/">vir6il:wakes</a>.</p>
+<h3 id="setting-one">Setting one</h3>
+<pre><code class="language-wit">record wake { name: string, when: when, path: string, unattended: bool }
+
+variant when { time(schedule), started, stopping, signed-in }
+
+record schedule {
+    start: string,           // 2026-12-01T06:00:00Z, or 2026-12-01T07:00 on this computer's clock
+    every: option&lt;string&gt;,   // P1D, PT10M, P1M; none: once
+    until: option&lt;string&gt;,   // a time, or a duration from start; none: until removed
+    days: option&lt;weekdays&gt;,  // only on these days
+}
+</code></pre>
+<ul>
+<li><strong><code>name</code></strong>: lower-case letters, digits, <code>-</code> and <code>.</code>, at most 64. Setting a wake by a name the app has replaces it.</li>
+<li><strong><code>path</code></strong>: a path of the app's own that its <code>speaks</code> gives the protocol <code>vir6il:wakes/wake</code>.</li>
+<li><strong><code>unattended</code></strong>: also while its person is not signed in (<a href="#nobody-there">Nobody there</a>).</li>
+<li>An app holds at most 256 wakes for each person.</li>
+</ul>
+<p>What is refused, in the system's words:</p>
+<ul>
+<li>"<code>my wake</code> is no name for a wake: lower-case letters, digits, <code>-</code> and <code>.</code>, at most 64"</li>
+<li>"<code>scripts/run</code> is not spoken as <code>vir6il:wakes/wake</code>: a wake names a path of the app's own that its manifest's
+  <code>speaks</code> gives that protocol"</li>
+<li>"its <code>until</code> is before its <code>start</code>"</li>
+<li>"a <code>started</code> wake is <code>unattended</code>: nobody is signed in when the computer comes on"</li>
+</ul>
+<h3 id="time">Time</h3>
+<ul>
+<li>A time on this computer's clock follows the clock: when the time zone changes, the wake is due at the same hour on
+  the new clock, and is not late for it.</li>
+<li>Each due time is counted from <code>start</code>, not from the one before.</li>
+<li>A clock time that does not exist that day, in the hour skipped for summer time, is due at the first moment after
+  it; one that comes twice, the first time.</li>
+<li>A wake set once for a time already past is late, not over: it is told at once.</li>
+</ul>
+<h3 id="the-three-moments">The three moments</h3>
+<table>
+<thead>
+<tr>
+<th>Moment</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>started</code></td>
+<td>the computer came on. vir6il restarted alone is not the computer coming on</td>
+</tr>
+<tr>
+<td><code>signed-in</code></td>
+<td>the person came to the screen. Unlocking is not coming</td>
+</tr>
+<tr>
+<td><code>stopping</code></td>
+<td>the computer is going off, from the launcher, the terminal or the system. All such wakes are told at once, and given 10 seconds, or what an administrator set, from 1 to 60 (<code>vir6il/system set-stopping-deadline 30</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="being-told">Being told</h3>
+<p>The app answers its wake path in <code>vir6il:wakes/wake</code>:</p>
+<pre><code class="language-wit">record request {
+    name: string,
+    due: string,                // when it was due, as an instant
+    missed: option&lt;missed&gt;,     // due times before it the app was not told of
+    within: u32,                // milliseconds to finish and answer
+}
+variant response { done, failed(string) }
+</code></pre>
+<ul>
+<li><strong>One at a time for each wake.</strong> What comes due while the app is still answering is counted in the next one's
+  <code>missed</code>.</li>
+<li><strong>Late</strong>: a wake not told when it was due, because the computer was off or nobody was there, is told once, with
+  <code>due</code> the latest due time and the ones before it in <code>missed</code>.</li>
+<li><strong><code>within</code></strong> is ten minutes.</li>
+<li><strong><code>failed</code></strong>, no answer, or an app that would not start: the reason is kept, and the wake waits for its next due
+  time. Applications shows when each wake last answered and why it failed.</li>
+<li>A once-wake answered <code>done</code> is removed.</li>
+</ul>
+<h3 id="nobody-there">Nobody there</h3>
+<p>A wake is told when its person is at the screen. One set <code>unattended</code> is told when they are not, too, under a session
+of its own, if the person may run things with nobody there:</p>
+<ul>
+<li>an administrator allowed the app <code>vir6il/wakes/unattended</code> for the machine, or</li>
+<li>the person administers vir6il, or an administrator let them: <code>vir6il/people let-unattended ben</code>.</li>
+</ul>
+<p>Taking that away leaves the wakes as they are; they are just not told while nobody is there. Each run with nobody
+there is in the trail, begun and ended, under <code>vir6il/wakes/&lt;app&gt;/&lt;name&gt;</code>. The Manual says the same for people:
+<a href="/manual/running-with-nobody-there/">Running with nobody there</a>.</p>
+<h3 id="allowed-all-the-time">Allowed all the time</h3>
+<p>What a wake's work opens must be allowed all the time, since no window of the app is open to ask over when it runs.
+<code>allow-always</code> takes the paths it will open, and asks the person once, over a window of the app, for those not
+allowed so already:</p>
+<blockquote>
+<p><strong>Allow Scripts to open Notes’ your notes all the time?</strong> Notes: Your notes. Scripts asks this for what it does when
+none of its windows is open: at a time you set, or when you sign in. You can take it back in Settings › Permissions.</p>
+</blockquote>
+<p>It is answered <code>allowed</code>, or <code>refused</code> where the person said no or no window was open.</p>
+<h3 id="the-wake-path-cannot-be-asked-by-anyone-else">The wake path cannot be asked by anyone else</h3>
+<p>A path that speaks <code>vir6il:wakes/wake</code> is told by the system alone: "<code>courier</code> may not request <code>scripts/wake</code>: a wake
+is told by the system alone". The terminal does not list it.</p>
+<h2 id="told"><code>told</code></h2>
+<p>Some paths' protocols are not known when their app is packaged: each of Scripts' scripts is a protocol of its own. The
+app says in its manifest which path tells them:</p>
+<pre><code class="language-json5">speaks: [
+  { path: &quot;told&quot;, protocol: &quot;vir6il:told/told@1.0.0&quot;,
+    about: &quot;What a script takes and answers, for the apps that speak to it&quot;,
+    reads: [&quot;protocol&quot;, &quot;model&quot;, &quot;paths&quot;] },
+  { path: &quot;*&quot;, told: &quot;told&quot;, log: &quot;runs/log&quot;,
+    about: &quot;A script: asked with its parameters, it runs and answers&quot; },
+],
+</code></pre>
+<p>The protocol is <a href="/reference/protocols/told/">vir6il:told</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>protocol(name)</code></td>
+<td>what the path does, whether it only reads, a <code>version</code>, the path of its log, and its interface</td>
+</tr>
+<tr>
+<td><code>model(name)</code></td>
+<td>the protocol's layout, in chunks</td>
+</tr>
+<tr>
+<td><code>paths</code></td>
+<td>every path it tells of, each with what it does, in chunks</td>
+</tr>
+</tbody>
+</table>
+<p>The terminal and Agents ask <code>protocol</code> before they speak to such a path, and fetch <code>model</code> again only when <code>version</code>
+changed. At the terminal, <code>help</code> at <code>/</code> lists the path as <code>told at scripts/told</code>.</p>
+<p>What Scripts tells:</p>
+<ul>
+<li>only the asker's own scripts, and only deployed ones: "<code>say-when</code> is not deployed: try it and deploy it in
+  Scripts";</li>
+<li>that a script only reads where every path it reaches only reads;</li>
+<li>its log, <code>runs/log</code>, which the terminal follows beside the call (<a href="/reference/when-a-script-fails/">When a script fails</a>).</li>
+</ul>
+</article>
+<p class="steps"><a class="prev" href="/reference/rooms/"><span>Before</span>Rooms</a><a class="next" href="/reference/protocols/"><span>Next</span>Every protocol</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

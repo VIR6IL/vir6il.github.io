@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="An agent is a model, where it runs, its instructions, and the paths it may use: its scope. Each path in the scope becomes tools the model can call, and each call is a request like any other. The Manua">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/" aria-current="page">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="agents">Agents</h1>
+<p>An agent is a model, where it runs, its instructions, and the paths it may use: its <strong>scope</strong>. Each path in the scope
+becomes tools the model can call, and each call is a request like any other. The Manual shows Agents' window and Chat:
+<a href="/manual/agents/">Agents</a>, <a href="/manual/chat/">Chat</a>.</p>
+<h2 id="from-a-path-to-tools">From a path to tools</h2>
+<p>For each path in the scope, one tool for each case of its <code>request</code>, but <code>next</code> and <code>stop</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Name</strong></td>
+<td><code>&lt;app&gt;_&lt;path&gt;_&lt;case&gt;</code>: <code>calculator_tape_evaluate</code>. Other characters become <code>_</code>, <code>*</code> becomes <code>any</code></td>
+</tr>
+<tr>
+<td><strong>Description</strong></td>
+<td>the path's <code>about</code> from its app's manifest, and the case's doc comment, then <em>It changes nothing.</em> or <em>It changes something: the person is asked first.</em>, then the same request at the terminal</td>
+</tr>
+<tr>
+<td><strong>Input</strong></td>
+<td><code>{ "value": … }</code>, the case's payload as a JSON Schema, each type's, field's and case's doc comment its description; and <code>path</code>, where the scope names a pattern</td>
+</tr>
+</tbody>
+</table>
+<p>The calculator's <code>evaluate</code>, as it is sent to Anthropic:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;calculator_tape_evaluate&quot;,
+  &quot;description&quot;: &quot;The tape: what was calculated, and calculating more — One line calculated and printed on the tape: … It changes something: the person is asked first. At the terminal: `calculator/tape evaluate`.&quot;,
+  &quot;input_schema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: { &quot;value&quot;: { &quot;type&quot;: &quot;string&quot; } },
+    &quot;required&quot;: [&quot;value&quot;],
+    &quot;additionalProperties&quot;: false
+  }
+}
+</code></pre>
+<ul>
+<li><strong>A path's doc comment</strong> in its <code>.wit</code> is not given; the manifest's <code>about</code> stands for it. Write both well.</li>
+<li><strong>A script</strong> in the scope, or <code>scripts/*</code>, is one tool for each deployed script whose request is a record: its
+  input is the record, and its description the first line of the request's doc comment.</li>
+<li><strong>Agents' own tools</strong>: <code>more</code>, for the next part of a long answer, and <code>split</code> and <code>show</code>, where an app in the
+  scope has windows to show beside Chat.</li>
+</ul>
+<h2 id="what-the-model-is-given-back">What the model is given back</h2>
+<ul>
+<li><strong>As much of the answer as the agent's budget holds</strong>: 8192 bytes unless the agent says otherwise, at least 256.
+  The rest is held for the turn, and the model told: "[More is there. <code>more</code> with {"call": "toolu_1"} gives the next
+  part.]" (<a href="/reference/conversations/#an-agent">A conversation</a>).</li>
+<li><strong>Bytes</strong> are given as text where they are UTF-8; a picture as an image, up to 5 MiB; anything else as its length
+  and kind.</li>
+<li><strong>A refusal</strong> is given as it is, in the app's or the system's words.</li>
+<li>A turn makes at most 32 calls.</li>
+</ul>
+<h2 id="reads-and-changes">Reads and changes</h2>
+<p>A case in its path's <code>reads</code> changes nothing, and runs. Every other case is shown to the person first, over the
+window that asked the agent:</p>
+<blockquote>
+<p><strong>helper wants to change something</strong>
+the case's doc comment, and the line at the terminal that does the same</p>
+<p><strong>Don’t Allow</strong> · <strong>Allow All in This Session</strong> · <strong>Allow Once</strong></p>
+</blockquote>
+<ul>
+<li><strong>Allow All in This Session</strong> lets every change at that path through, whatever its case and whatever it carries,
+  until the conversation with the agent closes.</li>
+<li><strong>Don’t Allow</strong>, or Escape: the call does not run, and the model is told "the person did not allow it: it did not
+  run".</li>
+<li><strong>No window to ask over</strong>: "nobody could be asked to allow it, so it did not run: …".</li>
+</ul>
+<p>The first time an agent reaches an app, that app's own permission is asked too, as for any app
+(<a href="/reference/permissions/">Permissions from the asker's side</a>). An agent asks for the person who asked it, and reaches
+their instances. Of vir6il's own paths, an agent reaches none.</p>
+<h2 id="asking-an-agent">Asking an agent</h2>
+<p>Every agent is a path, <code>agents/&lt;name&gt;</code>, in <a href="/reference/protocols/agents/">vir6il:agents</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>about</code></td>
+<td>the agent: its model, where it runs, what it may use</td>
+</tr>
+<tr>
+<td><code>respond(turn)</code></td>
+<td>one turn: the newest message, and the thread before it. Answered in chunks of events until the turn ends</td>
+</tr>
+<tr>
+<td><code>next(id)</code></td>
+<td>the next chunk of events; answered within half a second, empty when nothing happened</td>
+</tr>
+<tr>
+<td><code>stop(id)</code></td>
+<td>the turn ended early; nothing more runs</td>
+</tr>
+<tr>
+<td><code>forget(hashes)</code></td>
+<td>images no thread holds any more, deleted where they were uploaded</td>
+</tr>
+</tbody>
+</table>
+<p>A turn's events are <code>text</code>, <code>called</code>, <code>answered</code>, <code>asking</code>, <code>declined</code>, and <code>ended</code> with what the turn used. One turn
+at a time in a conversation; the thread is kept while the conversation lasts.</p>
+<p>At the terminal:</p>
+<pre><code>agents/helper
+respond &quot;What is 2 to the 20th?&quot;
+</code></pre>
+<h2 id="what-leaves-the-machine">What leaves the machine</h2>
+<p>To the provider the agent names, with each step of a turn: its instructions, the thread, the tools' names,
+descriptions and schemas, what the calls answered within the budget, and the key.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic</td>
+<td>the Messages API; the whole thread at each step, marked for caching. Images uploaded to its Files API, deleted when no thread holds them</td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>the Responses API, stored there, so that after the first step only what is new is sent. Images sent with the message</td>
+</tr>
+<tr>
+<td>OpenAI-compatible</td>
+<td>the Chat Completions API; the whole thread at each step</td>
+</tr>
+<tr>
+<td>Local Models</td>
+<td>nothing leaves: the model runs on this machine, in a process that reaches no network</td>
+</tr>
+</tbody>
+</table>
+<p>Local Models runs a model with llama.cpp, in a confined process with no network; only Agents may ask it.</p>
+</article>
+<p class="steps"><a class="prev" href="/reference/when-a-script-fails/"><span>Before</span>When a script fails</a><a class="next" href="/reference/how-vir6il-is-built/"><span>Next</span>How vir6il is built</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

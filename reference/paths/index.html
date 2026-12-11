@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A resource and its path — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Everything an app answers is a resource, named by a path: calculator/tape, notes/library, scripts/say-when. The terminal, a script, an agent and another app all reach it by that path, and all of them ">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/" aria-current="page">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="a-resource-and-its-path">A resource and its path</h1>
+<p>Everything an app answers is a resource, named by a path: <code>calculator/tape</code>, <code>notes/library</code>, <code>scripts/say-when</code>.
+The terminal, a script, an agent and another app all reach it by that path, and all of them make the same request.</p>
+<h2 id="the-address">The address</h2>
+<pre><code>&lt;app&gt;/&lt;path&gt;
+</code></pre>
+<ul>
+<li><strong>The app</strong> is the app's id: lower-case letters, digits and <code>-</code>, starting with a letter, at most 64 characters.</li>
+<li><strong>The path</strong> is everything after the first <code>/</code>: one or more segments, none empty, none <code>.</code> or <code>..</code>, at most 1024
+  bytes in all.</li>
+<li>An app alone is no address: <code>calculator</code> is refused, "<code>calculator</code> names an app, not a resource; a request is about
+  a resource path".</li>
+<li><strong><code>vir6il/…</code> is the system itself.</strong> No app can have the id <code>vir6il</code>. Its paths are listed
+  <a href="#the-systems-own-paths">below</a>.</li>
+</ul>
+<p>No address names a person, a version or a machine. Which instance answers, and in which version, is said below.</p>
+<h2 id="what-an-app-says-it-answers">What an app says it answers</h2>
+<p>An app's manifest lists the paths that may be spoken to, by the terminal, by scripts and by agents, under <code>speaks</code>.
+The calculator's:</p>
+<pre><code class="language-json5">speaks: [
+  { path: &quot;tape&quot;,
+    protocol: &quot;vir6il:calculator/tape@2.0.0&quot;,
+    about: &quot;The tape: what was calculated, and calculating more&quot;,
+    reads: [&quot;lines&quot;, &quot;variables&quot;, &quot;functions&quot;] },
+],
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code></td>
+<td>the path, after the app's id; it may be a pattern</td>
+</tr>
+<tr>
+<td><code>protocol</code></td>
+<td>the protocol spoken there: <code>&lt;namespace&gt;:&lt;package&gt;/&lt;interface&gt;@&lt;version&gt;</code></td>
+</tr>
+<tr>
+<td><code>told</code></td>
+<td>instead of <code>protocol</code>: a path of the app's own that tells the protocol, for paths not known when the app was packaged (<a href="/reference/wakes-and-told/#told">Wakes and told paths</a>)</td>
+</tr>
+<tr>
+<td><code>log</code></td>
+<td>a path where what a conversation does while it runs can be followed</td>
+</tr>
+<tr>
+<td><code>about</code></td>
+<td>one sentence: what the path is. <code>help</code> shows it, and an agent is given it</td>
+</tr>
+<tr>
+<td><code>reads</code></td>
+<td>the requests that change nothing. Every other request is taken to change something, and is asked about first</td>
+</tr>
+<tr>
+<td><code>asksEach</code></td>
+<td>changes asked about every time, not once</td>
+</tr>
+</tbody>
+</table>
+<p>When the app is packaged, each entry is checked against its protocol: the package and version must be in the app,
+the interface must have a <code>request</code> and a <code>response</code>, and every name in <code>reads</code> and <code>asksEach</code> must be one of the
+request's cases.</p>
+<p><code>speaks</code> gives the app nothing: it says what others may say to it. An app answers other paths too, to its own
+windows and to vir6il itself, that nobody speaks to.</p>
+<h3 id="patterns">Patterns</h3>
+<p>A path in <code>speaks</code> may hold <code>*</code>, for exactly one segment, and <code>**</code> as its last segment, for the rest. Agents' agents
+are <code>agents/*</code>: <code>agents/helper</code> is one of them. The first entry that covers a path is what the path is.</p>
+<h2 id="one-request-four-ways-in">One request, four ways in</h2>
+<table>
+<thead>
+<tr>
+<th>Who asks</th>
+<th>What they write</th>
+<th>What is asked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The terminal</td>
+<td><code>calculator/tape evaluate "2 * 21"</code></td>
+<td>the case <code>evaluate("2 * 21")</code> of <code>vir6il:calculator/tape@2.0.0</code></td>
+</tr>
+<tr>
+<td>A script</td>
+<td><code>import { evaluate } from 'spoken:calculator/tape'</code>, then <code>await evaluate('2 * 21')</code></td>
+<td>the same case</td>
+</tr>
+<tr>
+<td>An agent</td>
+<td>the tool <code>calculator_tape_evaluate</code>, with <code>{"value": "2 * 21"}</code></td>
+<td>the same case</td>
+</tr>
+<tr>
+<td>Another app</td>
+<td><code>vir6il.request('calculator/tape')</code>, and the case written into the conversation</td>
+<td>the same case</td>
+</tr>
+</tbody>
+</table>
+<p>Each is one conversation, opened by the asker's backend and decided by the same rules. They differ in what may be
+asked without a question:</p>
+<ul>
+<li><strong>The terminal, Scripts and Agents</strong> may ask any path that an app speaks. The terminal reaches such a path by that
+  rule alone; for a script and an agent, a person allows it first. Where the app offers the path under a permission,
+  that permission decides, as for any app, and most of vir6il's apps give theirs to the terminal from the start.</li>
+<li><strong>Any other app</strong> asks only for what its manifest says it asks for, under <code>permissions.asks</code>, and only what the app
+  that answers offers under a permission: <a href="/reference/permissions/">Permissions from the asker's side</a>.</li>
+</ul>
+<p>A request is one of the cases of the protocol's <code>request</code>; at the terminal, <code>help</code> lists them. In a script, a case
+named in kebab case is written in camel case: <code>restart-vir6il</code> is <code>restartVir6il</code>. An agent's tool is named
+<code>&lt;app&gt;_&lt;path&gt;_&lt;case&gt;</code>.</p>
+<h2 id="whose-instance-answers">Whose instance answers</h2>
+<p>The asker's own. A request never names a person: the system opens the instance of the app that belongs to the
+person the asker runs for. Ana's terminal reaches Ana's calculator, and Ben's script Ben's.</p>
+<ul>
+<li><strong>The system's apps are one for everyone:</strong> Machine, the login screen, and the services that hold nobody's data,
+  such as the window system and the network.</li>
+<li><strong>An administrator</strong> reaches another person's instance at the terminal through <code>&lt;app&gt;/home/&lt;account&gt;/&lt;path&gt;</code>,
+  <code>notes/home/ben/library</code> for Ben's notes. Each such reach is in the trail.</li>
+</ul>
+<h2 id="which-version">Which version</h2>
+<p>The address carries no version, and the system does not compare protocols when it opens a conversation.</p>
+<ul>
+<li><strong>The terminal, Agents and Scripts' editor</strong> read the protocol from the app that answers, as it is installed now.
+  They speak its current version.</li>
+<li><strong>A deployed script</strong> keeps the exact protocol of each path it was approved to reach. When the app now speaks
+  another version, the call is refused: "<code>calculator/tape</code> speaks <code>vir6il:calculator/tape@3.0.0</code> now, not
+  <code>vir6il:calculator/tape@2.0.0</code> as when it was approved: try the script and deploy it again".</li>
+<li><strong>vir6il's own apps</strong> move to a new version together, in one release.</li>
+</ul>
+<h2 id="the-systems-own-paths">The system's own paths</h2>
+<p>What the system answers itself, under <code>vir6il/</code>. The terminal may speak to these; Scripts only to <code>vir6il/system</code>;
+Agents to none.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is, in its own words</th>
+<th>Reads</th>
+<th>Asked every time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vir6il/activity</code></td>
+<td>What runs, what it holds and what it costs, and ending it</td>
+<td><code>services</code>, <code>storage</code>, <code>paths</code>, <code>processes</code>, <code>resources</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>vir6il/inspect</code></td>
+<td>Your apps' consoles and exceptions, and an expression run in one</td>
+<td><code>targets</code>, <code>console</code>, <code>exceptions</code></td>
+<td><code>evaluate</code></td>
+</tr>
+<tr>
+<td><code>vir6il/logs</code></td>
+<td>What vir6il and its apps wrote; for an administrator, the machine's journal</td>
+<td>all of it</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>vir6il/people</code></td>
+<td>Who may enter vir6il and who administers it, who is in now, the proofs a root act is taken by, and your own ssh keys</td>
+<td><code>list</code>, <code>ssh-keys</code>, <code>ssh-keys-of</code></td>
+<td>every change</td>
+</tr>
+<tr>
+<td><code>vir6il/permits</code></td>
+<td>What each app may do for each person, and the review; for an administrator</td>
+<td><code>list</code>, <code>review</code></td>
+<td>every change</td>
+</tr>
+<tr>
+<td><code>vir6il/seal</code></td>
+<td>Whether this machine is sealed and since when; what sealing or unsealing it would do; its seal and its unseal, for an administrator</td>
+<td><code>get</code>, <code>plan</code></td>
+<td><code>seal</code>, <code>unseal</code></td>
+</tr>
+<tr>
+<td><code>vir6il/system</code></td>
+<td>The session and the computer: lock, sign out, sleep, restart, turn off; the idle timeout and the time zone</td>
+<td><code>idle-timeout</code>, <code>time-zone</code>, <code>stopping-deadline</code></td>
+<td><code>restart</code>, <code>restart-vir6il</code>, <code>turn-off</code>, <code>set-time-zone</code></td>
+</tr>
+<tr>
+<td><code>vir6il/trail</code></td>
+<td>Who decided what each app may do, and whether that record holds; for an administrator</td>
+<td>all of it</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><code>vir6il/people</code>, <code>vir6il/logs</code>, <code>vir6il/system</code> and <code>vir6il/seal</code> answer everyone, and do some things for an
+administrator alone. <code>vir6il/permits</code> and <code>vir6il/trail</code> answer an administrator only.</p>
+<p>Each one's protocol is in <a href="/reference/protocols/">every protocol</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/reference/"><span>Before</span>The Reference</a><a class="next" href="/reference/conversations/"><span>Next</span>A conversation</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

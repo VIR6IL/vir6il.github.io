@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How vir6il is built — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="For those deciding on vir6il: what runs, what keeps apps apart, how a person gets in, and how it is installed and updated. This release runs on Fedora 45, x8664, Server or Workstation.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/" aria-current="page">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="how-vir6il-is-built">How vir6il is built</h1>
+<p>For those deciding on vir6il: what runs, what keeps apps apart, how a person gets in, and how it is installed and
+updated. This release runs on Fedora 45, x86_64, Server or Workstation.</p>
+<h2 id="one-service">One service</h2>
+<p>vir6il is one system service, <code>vir6il.service</code>, running as its own account, <code>vir6il</code>. In it run:</p>
+<ul>
+<li><strong>the runtime</strong>: it starts and stops apps, and opens every conversation between them, by the policy;</li>
+<li><strong>the policy, the permissions and the trail</strong>: what each app may reach, who decided it, and the record of it;</li>
+<li><strong>the window system</strong>, which draws the desktop;</li>
+<li><strong>the system's own services</strong>: the stores apps keep things in, the network, the package store.</li>
+</ul>
+<p>Installed, it is <code>/opt/vir6il/&lt;version&gt;/</code>, with <code>current</code> pointing at the one in use and <code>/usr/bin/vir6il</code> the one
+command people type. What it keeps is under <code>/var/lib/vir6il/</code>. Two Linux groups say who is who: <code>vir6il-users</code> may
+enter, <code>vir6il-admins</code> administers.</p>
+<p>Under its unit, the service restarts itself when it fails, and a new version that fails to start twice is replaced by
+the one before on the third start.</p>
+<h2 id="apps-and-how-far-each-is-kept-apart">Apps, and how far each is kept apart</h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>How it runs</th>
+<th>What keeps it apart</th>
+<th>Apps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WebAssembly</strong></td>
+<td>compiled with Wasmtime, a thread of the runtime</td>
+<td>Wasmtime's bounds. It has no files, no sockets and no system interface: twelve calls into vir6il, and the memory of the conversations it was granted. A runaway module is stopped</td>
+<td>Recorder; the services that draw the desktop's surfaces, convert what is copied, and read protocols</td>
+</tr>
+<tr>
+<td><strong>Python</strong></td>
+<td>CPython 3.14, in a process of its own for each app</td>
+<td>a confined process: no network, no files to write, a narrow set of system calls (Landlock and seccomp), and only the memory of its conversations</td>
+<td>Calculator</td>
+</tr>
+<tr>
+<td><strong>Local Models</strong></td>
+<td>llama.cpp, in a process of its own</td>
+<td>the same confinement, with the GPU</td>
+<td>Local Models</td>
+</tr>
+<tr>
+<td><strong>TypeScript</strong></td>
+<td>its backend a page without a window in WebKit, its windows pages of their own; each in a process of its own</td>
+<td>WebKit's process sandbox. Its windows load nothing but the app's own pages; a website is a view of its own, through vir6il's network service</td>
+<td>Notes, Browser, Terminal, Scripts, Agents, Chat, Pixels, Vectors, Settings, Applications and the rest</td>
+</tr>
+<tr>
+<td><strong>Native</strong></td>
+<td>Rust, loaded into the runtime</td>
+<td>nothing beyond Rust and where it came from: native code is installed only from vir6il's own catalog</td>
+<td>the system's own parts: storage, the network, the window system, WebKit's host, Machine, the login screen</td>
+</tr>
+</tbody>
+</table>
+<p>Whatever its kind, an app reaches only what the policy grants it: its own stores, its own package, and what other
+apps offer it under a permission. No protocol carries a handle that grants anything.</p>
+<p><strong>Each person has their own instances.</strong> An app runs once for each person who uses it, with that person's data, and
+is not told whose it is. A person's instances end when their session ends.</p>
+<h2 id="conversations-in-memory">Conversations in memory</h2>
+<p>Every conversation is a piece of memory the two sides share, from 64 KiB to 16 MiB, cut from one reserved area of
+512 MiB. A message is laid out in place and read in place: nothing is encoded, decoded or copied on the way.</p>
+<ul>
+<li>Between WebAssembly apps, a turn is handed over without the runtime.</li>
+<li>To another process, the memory is shared once, and each turn rings a doorbell. Nothing goes through WebKit's own
+  channels.</li>
+<li>A WebAssembly app reaches a conversation's memory only through a reference the runtime granted it, which it cannot
+  forge, and which is taken back when the conversation ends.</li>
+</ul>
+<p><a href="/reference/conversations/">A conversation</a> is the same seen from a protocol.</p>
+<h2 id="the-window-system">The window system</h2>
+<p>vir6il draws its own desktop: a Wayland compositor built on smithay, inside the runtime.</p>
+<ul>
+<li><strong>On a GPU</strong>, the screen is drawn with OpenGL ES, and WebKit's pages arrive as GPU buffers, never copied through the
+  processor. Video is decoded on the GPU through VA-API where the GPU and Fedora's drivers do it.</li>
+<li><strong>Without one</strong>, or on Mesa's software renderer, it draws in software.</li>
+<li><strong>An app's window is its own page</strong>, titlebar included, in its own process. A website shown in an app is a view of
+  its own, in a process of its own.</li>
+<li>Capture and sound go through PipeWire.</li>
+</ul>
+<h2 id="webkit">WebKit</h2>
+<p>vir6il carries its own build of WPE WebKit 2.54.3, with patches of its own: capture of the screen and the camera
+through PipeWire, recording, calls, a clipboard that never stops a window, and its inspector on a socket only vir6il
+can open. It ships inside vir6il, from its catalog.</p>
+<h2 id="getting-in">Getting in</h2>
+<ul>
+<li><strong>The entry socket</strong>, <code>/run/vir6il/entry.sock</code>, is open to <code>vir6il-users</code>. vir6il knows who connects from the
+  socket itself, and only from within a login session.</li>
+<li><strong><code>vir6il terminal</code></strong> is vir6il's terminal in a text console or over ssh.</li>
+<li><strong><code>vir6il desktop</code></strong> runs as the person in their own session: it takes the screen and the input devices and hands
+  them to the window system.</li>
+<li><strong>The login screen</strong> is GDM's <em>vir6il</em> session where GDM is installed, and vir6il's own login screen where it is
+  not. Passwords are checked by PAM, the system's own.</li>
+</ul>
+<h3 id="acts-as-root">Acts as root</h3>
+<p>What vir6il does as root — installing a package Fedora has, setting up the desktop, sealing — is a plan run by a
+helper of its own, started for it and gone after five idle minutes.</p>
+<ul>
+<li>The runtime names the plan; the administrator's own session shows its steps and the plan's digest.</li>
+<li>The administrator's password goes from their own session to the helper, never through the runtime. The helper
+  checks it with PAM, checks that they are in <code>vir6il-admins</code> now, and runs that one plan, once, within a minute.</li>
+<li>On its own, the runtime's account may change the network, the Wi-Fi, the machine's name and its time zone, and
+  nothing else as root.</li>
+</ul>
+<h2 id="sealing">Sealing</h2>
+<p><code>sudo vir6il seal</code> makes vir6il the only way in:</p>
+<ol>
+<li>vir6il becomes every admitted person's login shell; every other account loses its login.</li>
+<li>root's password is locked, and nobody admitted keeps <code>sudo</code>.</li>
+<li>ssh runs vir6il and nothing else: no root, no forwarding, no tunnels.</li>
+<li>Other ways in are turned off: Cockpit, remote desktop, telnet.</li>
+<li>With a desktop, the login screen offers vir6il alone.</li>
+<li>Fedora's security updates are applied by themselves.</li>
+</ol>
+<p>What it changed is written down first, and a seal that fails part-way is undone. Unsealing puts back what sealing
+changed. A machine nobody can get into is opened from the boot menu, as root, without vir6il
+(<a href="/manual/when-nobody-can-get-in/">When nobody can get in</a>).</p>
+<h2 id="apps-kept-by-their-hash">Apps, kept by their hash</h2>
+<p>vir6il keeps apps in a store of its own, where everything is named by the SHA-256 of what it holds.</p>
+<ul>
+<li><strong>A file is a blob</strong>, named by the hash of its bytes and read-only once it is in place.</li>
+<li><strong>A folder is a tree</strong>: its entries' names and the hashes of what they hold, always encoded the same way, and named
+  by the hash of that encoding. An app's whole package is one hash, its tree's, and that hash changes if one byte
+  anywhere in it does.</li>
+<li><strong>Each blob is kept once.</strong> A file two apps share, or two versions of one app, is one blob; an update downloads only
+  the files that changed, and the rest are already there.</li>
+<li><strong>What nothing names any more</strong> — no installed app, no running instance — is collected.</li>
+</ul>
+<h3 id="installing">Installing</h3>
+<p>Apps are releases of vir6il's public catalog on GitHub, <a href="https://github.com/VIR6IL/catalog">VIR6IL/catalog</a>,
+downloaded over HTTPS. Each file of a release is an asset named by its SHA-256:</p>
+<ol>
+<li>GitHub's own digest of the asset must be its name;</li>
+<li>each file is hashed again as it is written into the store;</li>
+<li>the trees rebuilt from them must come to the release's tree hash.</li>
+</ol>
+<p>An install is one transaction: it happens whole, or the store is as it was.</p>
+<h3 id="loading">Loading</h3>
+<p>An installed app is its name, pointing at a tree hash. An instance that starts <strong>pins</strong> that tree: an update installs
+the new tree beside it, and the running instance goes on with its own until it starts again. Nothing a running app
+reads changes under it.</p>
+<ul>
+<li><strong>WebAssembly</strong>: the module's blob is mapped read-only and compiled; the compiled code is kept by the module's hash,
+  for the next start.</li>
+<li><strong>A native library</strong> is opened, hashed through the same descriptor it is then loaded from, and loaded only if it is
+  what its name says, so nothing can be swapped in between the check and the load. A file changed outside vir6il is
+  refused: "does not match its hash; the store is damaged or was modified outside vir6il".</li>
+<li><strong>Pages, scripts and Python</strong> are read from the app's tree, path by path, through the store.</li>
+</ul>
+<h3 id="updating-vir6il-itself">Updating vir6il itself</h3>
+<p>vir6il is a release of <a href="https://github.com/VIR6IL/vir6il">VIR6IL/vir6il</a>, downloaded over HTTPS, checked against
+SHA-256 sums, unpacked beside the version in use and switched to in one step. Until it has started, the one before
+stays.</p>
+<p>What Fedora provides — libraries, GStreamer's plugins, fonts — is checked when an app is installed, and installed by
+Fedora's <code>dnf</code> as an administrator's act.</p>
+<h2 id="where-data-lives">Where data lives</h2>
+<ul>
+<li>Each app's data is in stores of its own: one of keys and values, one of SQLite, and one of large things by their
+  hash. An app reaches its own stores and nothing else's.</li>
+<li>A person's is under <code>/var/lib/vir6il/home/&lt;account&gt;/</code>, the system's under <code>/var/lib/vir6il/data/</code>.</li>
+<li><strong>Encrypting each person's data is planned</strong>, with Linux's own encryption of a directory (fscrypt): each person's
+  directory under its own key, unlocked when they sign in. The kernel encrypts and decrypts each file as it is written
+  and read, with the processor's AES instructions, so apps notice nothing and the machine stays quick. Until then,
+  encrypt the disk when installing Fedora.</li>
+</ul>
+<h2 id="built-with">Built with</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebAssembly</td>
+<td>Wasmtime 48, with an extension of vir6il's own for shared memory</td>
+</tr>
+<tr>
+<td>Window system</td>
+<td>smithay 0.7</td>
+</tr>
+<tr>
+<td>Web</td>
+<td>WPE WebKit 2.54.3, with libwebrtc</td>
+</tr>
+<tr>
+<td>Media</td>
+<td>GStreamer 1.28, PipeWire</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>CPython 3.14</td>
+</tr>
+<tr>
+<td>Local models</td>
+<td>llama.cpp, on Vulkan</td>
+</tr>
+<tr>
+<td>Stores</td>
+<td>redb, SQLite</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>hyper, rustls</td>
+</tr>
+</tbody>
+</table>
+</article>
+<p class="steps"><a class="prev" href="/reference/agents/"><span>Before</span>Agents</a><a class="next" href="/reference/builder/"><span>Next</span>Coming with Builder</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

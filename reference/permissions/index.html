@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permissions from the asker&#x27;s side — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What decides whether a request is let through, what the asker is told when it is not, and where it is written down. The Manual shows the same from the person&#x27;s side: Permissions.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/" aria-current="page">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="permissions-from-the-askers-side">Permissions from the asker's side</h1>
+<p>What decides whether a request is let through, what the asker is told when it is not, and where it is written down.
+The Manual shows the same from the person's side: <a href="/manual/permissions/">Permissions</a>.</p>
+<h2 id="offers">Offers</h2>
+<p>An app that lets others reach a path offers it, in its manifest. Notes' library:</p>
+<pre><code class="language-json5">permissions: {
+  offers: [
+    { path: &quot;library&quot;, label: &quot;Your notes, to find and take&quot;,
+      description: &quot;Find your notes and their pictures in Notes and take them, as the Library does.&quot;,
+      decides: &quot;person&quot;, lasts: [&quot;while-in-use&quot;, &quot;always&quot;], given: [&quot;terminal&quot;] },
+  ],
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code></td>
+<td>the path offered, after the app's id; it may be a pattern</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>what it is, in a few words: the question and Settings › Permissions show it</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>a sentence more</td>
+</tr>
+<tr>
+<td><code>decides</code></td>
+<td>who decides it, below</td>
+</tr>
+<tr>
+<td><code>lasts</code></td>
+<td>how long a yes may last, below</td>
+</tr>
+<tr>
+<td><code>given</code></td>
+<td>apps that have it from the start</td>
+</tr>
+</tbody>
+</table>
+<h3 id="decides"><code>decides</code></h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Who decides</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>person</code></td>
+<td>the person the asker runs for</td>
+<td>asked when the asker is on screen</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>the person</td>
+<td>in Settings, or a menu of the app's; never by a question</td>
+</tr>
+<tr>
+<td><code>operator</code></td>
+<td>an administrator, for the whole machine</td>
+<td>in Settings › Permissions or at the terminal; nobody is asked</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lasts"><code>lasts</code></h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>A yes lasts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>once</code></td>
+<td>until the app's last window closes, and is then forgotten</td>
+</tr>
+<tr>
+<td><code>while-in-use</code></td>
+<td>while a window of the app is open; it ends ten seconds after the last one closes</td>
+</tr>
+<tr>
+<td><code>always</code></td>
+<td>until it is taken back; set in Settings, never offered in a question</td>
+</tr>
+</tbody>
+</table>
+<p>An offer a person decides lasts <code>while-in-use</code> or <code>once</code> at least, so that a question can be answered. One decided
+in Settings or by an administrator never lasts <code>once</code>.</p>
+<h3 id="given"><code>given</code></h3>
+<p>An app named in <code>given</code> has the permission without being asked, when both apps came from the same source. A no in
+Settings ends it. vir6il's apps give theirs to the terminal: what a person may do in an app's window, they may do at
+the terminal.</p>
+<h2 id="asking">Asking</h2>
+<p>An app says what it will ask for, and why, in its manifest:</p>
+<pre><code class="language-json5">permissions: {
+  asks: [{ url: &quot;scripts/*&quot;, why: &quot;To use your scripts that take a picture and give one as filters, under Effects.&quot; }],
+}
+</code></pre>
+<ul>
+<li><code>url</code> names one app's paths: literal segments, <code>*</code> for one, <code>**</code> last for the rest.</li>
+<li><code>why</code> is shown in the question, in quotes: <em>Pixels says: “To use your scripts that take a picture and give one as
+  filters, under Effects.”</em></li>
+<li>A request outside an app's <code>asks</code> is refused before anyone is asked.</li>
+</ul>
+<p>The terminal, Scripts and Agents need no <code>asks</code> for the paths apps speak: <a href="/reference/paths/">A resource and its path</a>.</p>
+<h3 id="the-systems-own-permissions">The system's own permissions</h3>
+<p>Some permissions are vir6il's own, offered to every app that asks for them:</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Paths</th>
+<th>Decided by</th>
+<th>Lasts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Location</td>
+<td><code>location/approximate</code>, <code>location/precise</code></td>
+<td>person</td>
+<td>once, while in use, always</td>
+</tr>
+<tr>
+<td>Camera, Microphone</td>
+<td><code>camera/capture</code>, <code>microphone/capture</code></td>
+<td>person</td>
+<td>once, while in use</td>
+</tr>
+<tr>
+<td>Contacts, Calendar</td>
+<td><code>contacts/read</code>, <code>contacts/write</code>, <code>calendar/read</code>, <code>calendar/write</code></td>
+<td>person</td>
+<td>once, while in use, always</td>
+</tr>
+<tr>
+<td>Photos and videos, Music and audio</td>
+<td><code>media/images</code>, <code>media/video</code>, <code>media/audio</code></td>
+<td>person</td>
+<td>once, while in use, always</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td><code>desktop/notifications</code></td>
+<td>person</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Glance</td>
+<td><code>desktop/glance</code></td>
+<td>Settings</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Display over other apps</td>
+<td><code>desktop/overlay</code></td>
+<td>Settings</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Screen capture</td>
+<td><code>desktop/screen-capture</code></td>
+<td>person</td>
+<td>once</td>
+</tr>
+<tr>
+<td>Split session</td>
+<td><code>desktop/split</code></td>
+<td>person</td>
+<td>while in use, always</td>
+</tr>
+<tr>
+<td>Nearby devices</td>
+<td><code>nearby/bluetooth</code>, <code>nearby/wifi</code>, <code>nearby/uwb</code></td>
+<td>person</td>
+<td>once, while in use, always</td>
+</tr>
+<tr>
+<td>Physical activity, Phone, SMS, Health</td>
+<td><code>sensors/activity</code>, <code>phone/…</code>, <code>messages/sms</code>, <code>health/*/read</code>, <code>health/*/write</code></td>
+<td>person</td>
+<td>while in use, always</td>
+</tr>
+<tr>
+<td>Body sensors</td>
+<td><code>sensors/body</code></td>
+<td>person</td>
+<td>once, while in use</td>
+</tr>
+<tr>
+<td>Woken by the system: <em>While nobody is signed in</em></td>
+<td><code>vir6il/wakes/unattended</code></td>
+<td>administrator</td>
+<td>always</td>
+</tr>
+</tbody>
+</table>
+<p>A manifest's glance asks for <code>desktop/glance</code> by itself.</p>
+<h2 id="how-a-request-is-decided">How a request is decided</h2>
+<p>In this order:</p>
+<ol>
+<li><strong>An administrator's path</strong> (<code>vir6il/permits</code>, <code>vir6il/trail</code>, another person's <code>home/…</code>) needs a session that
+   holds an administrator's rights over it.</li>
+<li><strong>Rules</strong> come next: an app always reaches its own storage, its own package and its own network routes; a script's
+   run asks through Scripts alone; a <a href="/reference/wakes-and-told/">wake path</a> is told by the system alone.</li>
+<li><strong>An offer</strong> must cover the path, or the request is refused: "<code>courier</code> may not request <code>greeter/demo</code>: no grant
+   policy covers <code>greeter</code>".</li>
+<li><strong>The asker's <code>asks</code></strong> must cover it: "<code>courier</code> does not ask for <code>notes/library</code> in <code>permissions.asks</code>".</li>
+<li><strong>The offer decides:</strong>
+   * a yes that holds lets it through. One that lasts <code>while-in-use</code> or <code>once</code> only while the asker has a window open;
+   * an app in <code>given</code>, from the same source, with no row of the person's, is let through;
+   * after two noes, or for an offer decided in Settings, it is refused without a question;
+   * otherwise the person is asked, over the asker's window, and the request waits for the answer.</li>
+</ol>
+<h2 id="what-the-asker-is-told">What the asker is told</h2>
+<p>A refusal by the system is no response of the protocol: the conversation does not open. A script's call fails with
+the sentence; in an app's backend, <code>vir6il.request(url)</code> rejects with it; at the terminal it is a block that begins
+with <code>!</code>.</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>The sentence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not in <code>asks</code></td>
+<td>"<code>courier</code> does not ask for <code>notes/library</code> in <code>permissions.asks</code>"</td>
+</tr>
+<tr>
+<td>Refused twice before, or decided in Settings</td>
+<td>"<code>courier</code> was not allowed <code>notes/library</code>; a person allows it in Settings › Permissions › Your notes, to find and take"</td>
+</tr>
+<tr>
+<td>The person said no</td>
+<td>"<code>courier</code> was not allowed <code>notes/library</code>"</td>
+</tr>
+<tr>
+<td>The question was closed, or Escape pressed</td>
+<td>"the question was not answered"</td>
+</tr>
+<tr>
+<td>No window of the asker is open</td>
+<td>"<code>courier</code> asks for <code>notes/library</code> only while it is on screen; allow it in Settings › Permissions › …"</td>
+</tr>
+<tr>
+<td>Nobody is signed in</td>
+<td>"nobody is signed in: <code>courier</code> is allowed <code>notes/library</code> by a person"</td>
+</tr>
+<tr>
+<td>An administrator's to allow</td>
+<td>"<code>courier</code> was not allowed <code>vir6il/wakes/unattended</code>: an administrator allows it in Permissions, or …"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-trail">The trail</h2>
+<p>Every decision is written into the trail, which keeps them for 400 days and can show that nothing in it was changed.
+An administrator reads it at the terminal:</p>
+<pre><code>vir6il/trail entries app=courier verb=allow
+vir6il/trail verify
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>Verb</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A yes to a question</td>
+<td><code>allow</code></td>
+<td><code>person local/ben</code></td>
+</tr>
+<tr>
+<td>A no</td>
+<td><code>refuse</code></td>
+<td><code>person local/ben</code></td>
+</tr>
+<tr>
+<td>A yes that lasted once, ended</td>
+<td><code>lapse</code></td>
+<td><code>system (no longer in use)</code></td>
+</tr>
+<tr>
+<td>Taken back in Settings</td>
+<td><code>withdraw</code></td>
+<td>the person, or <code>administrator local/ann</code></td>
+</tr>
+<tr>
+<td>Taken back by the review of unused permissions</td>
+<td><code>withdraw</code></td>
+<td><code>review</code></td>
+</tr>
+<tr>
+<td>The app removed</td>
+<td><code>withdraw</code></td>
+<td><code>system (uninstall)</code></td>
+</tr>
+</tbody>
+</table>
+<p>A permission an app has by <code>given</code> is no row and no trail entry until the person changes it.</p>
+<h2 id="permissions-at-the-terminal">Permissions at the terminal</h2>
+<p>An administrator sets and takes back what each app may do at <code>vir6il/permits</code>. Each change is asked about every
+time.</p>
+<pre><code>vir6il/permits list app=courier
+vir6il/permits permit subject=&quot;local/ben&quot; app=&quot;courier&quot; pattern=&quot;notes/library&quot; state=&quot;always&quot;
+vir6il/permits permit subject=&quot;system&quot; app=&quot;scripts&quot; pattern=&quot;vir6il/wakes/unattended&quot; state=&quot;always&quot;
+vir6il/permits withdraw subject=&quot;local/ben&quot; app=&quot;courier&quot; pattern=&quot;notes/library&quot;
+vir6il/permits review
+</code></pre>
+<ul>
+<li><code>subject</code> is whose it is: <code>local/&lt;account&gt;</code>, or <code>system</code> for what an administrator decides for the machine. Left
+  out, it is your own.</li>
+<li><code>state</code> is <code>always</code>, <code>while-in-use</code> or <code>not-allowed</code>; it must be one the offer's <code>lasts</code> holds. <code>once</code> is refused:
+  "<code>once</code> is an answer to a question, and not a setting".</li>
+<li>Unused permissions are taken back after 90 days unless kept: <code>vir6il/permits keep app=scripts kept=true</code>;
+  <code>vir6il/permits set-review days=30</code> changes the time.</li>
+</ul>
+</article>
+<p class="steps"><a class="prev" href="/reference/reading-a-protocol/"><span>Before</span>Reading a protocol</a><a class="next" href="/reference/rooms/"><span>Next</span>Rooms</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a protocol — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A protocol is written in WIT, the WebAssembly Interface Type language, and every page under every protocol shows the .wit file as it is. This page is enough to read one.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/" aria-current="page">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="reading-a-protocol">Reading a protocol</h1>
+<p>A protocol is written in WIT, the WebAssembly Interface Type language, and every page under
+<a href="/reference/protocols/">every protocol</a> shows the <code>.wit</code> file as it is. This page is enough to read one.</p>
+<h2 id="an-example-from-the-top">An example, from the top</h2>
+<pre><code class="language-wit">package vir6il:calculator@2.0.0;
+
+/// `calculator/tape`: the calculator's tape, spoken to.
+interface tape {
+    variant request {
+        /// One line calculated and printed on the tape.
+        evaluate(string),
+        /// The tape's lines, the newest first.
+        lines,
+        variables,
+        functions,
+        next(u64),
+        stop(u64),
+    }
+
+    variant response {
+        /// The line as it was printed.
+        printed(line),
+        lines(line-batch),
+        variables(list&lt;variable&gt;),
+        functions(list&lt;function&gt;),
+        /// A line that cannot be calculated: nothing was printed.
+        failed(mistake),
+        refused(string),
+        stopped,
+    }
+
+    record line-batch { items: list&lt;line&gt;, more: bool, %stream: u64 }
+
+    record line {
+        seq: u64,
+        input: string,
+        kind: line-kind,
+        name: option&lt;string&gt;,
+        value: option&lt;string&gt;,
+    }
+
+    enum line-kind { value, variable, function }
+}
+</code></pre>
+<ul>
+<li><strong>The package</strong> and its version: <code>vir6il:calculator@2.0.0</code>. A package holds one interface or several.</li>
+<li><strong>The interface</strong> is what one path speaks. The calculator's <code>speaks</code> names it <code>vir6il:calculator/tape@2.0.0</code>.</li>
+<li><strong><code>request</code></strong> is what may be asked, one case for each thing. <code>evaluate</code> carries a <code>string</code>; <code>lines</code> carries nothing.</li>
+<li><strong><code>response</code></strong> is what comes back, one case for each kind of answer.</li>
+<li><strong>The other types</strong> are what the two are made of.</li>
+<li><strong><code>///</code></strong> is a doc comment: the terminal's <code>help</code> shows it, an agent is given it, and Scripts' editor shows it as
+  you type. A plain <code>//</code> comment goes nowhere.</li>
+</ul>
+<h2 id="request-and-response"><code>request</code> and <code>response</code></h2>
+<ul>
+<li>A <strong>variant</strong> <code>request</code> is asked by its cases: one request at the terminal, one function in a script, one tool for
+  an agent.</li>
+<li>A <strong>record</strong> <code>request</code> is asked whole, with its fields. Every script's request is one.</li>
+<li><strong><code>next(u64)</code> and <code>stop(u64)</code></strong> are kept for answers in chunks, and carry the stream's id and nothing else
+  (<a href="/reference/conversations/#more-an-answer-in-chunks">A conversation</a>).</li>
+<li><strong><code>refused</code></strong> or <strong><code>failed</code></strong> is how an app says it could not answer. A script's own <code>response</code> must have
+  <code>refused(string)</code>.</li>
+</ul>
+<h3 id="patterns-a-protocol-follows">Patterns a protocol follows</h3>
+<p>When an app is packaged its protocols are checked for these:</p>
+<ul>
+<li>A chunk is a record with <code>more: bool</code>, <code>stream: u64</code>, and exactly one of <code>items</code> (a list) or <code>bytes</code> (a
+  <code>list&lt;u8&gt;</code>). A protocol with chunks has a <code>next</code> case.</li>
+<li>A <code>stop</code> request has a <code>stopped</code> response.</li>
+<li>A wait's <code>after: u64</code> is answered with a <code>last: u64</code>; <code>wait-ms</code> is a <code>u32</code> beside an <code>after</code>.</li>
+</ul>
+<h2 id="the-types">The types</h2>
+<table>
+<thead>
+<tr>
+<th>WIT</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bool</code></td>
+<td>yes or no</td>
+</tr>
+<tr>
+<td><code>u8</code> … <code>u64</code>, <code>s8</code> … <code>s64</code></td>
+<td>whole numbers, unsigned and signed, by their bits</td>
+</tr>
+<tr>
+<td><code>f32</code>, <code>f64</code></td>
+<td>numbers with a fraction</td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>one character</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>text, in UTF-8</td>
+</tr>
+<tr>
+<td><code>list&lt;T&gt;</code></td>
+<td>any number of <code>T</code>; <code>list&lt;u8&gt;</code> is bytes</td>
+</tr>
+<tr>
+<td><code>list&lt;T, N&gt;</code></td>
+<td>exactly <code>N</code> of <code>T</code></td>
+</tr>
+<tr>
+<td><code>tuple&lt;A, B&gt;</code></td>
+<td>an <code>A</code> and a <code>B</code>, in that order, without names</td>
+</tr>
+<tr>
+<td><code>record</code></td>
+<td>named fields</td>
+</tr>
+<tr>
+<td><code>variant</code></td>
+<td>one of several cases, each with what it carries or nothing</td>
+</tr>
+<tr>
+<td><code>enum</code></td>
+<td>one of several names, carrying nothing</td>
+</tr>
+<tr>
+<td><code>option&lt;T&gt;</code></td>
+<td>a <code>T</code>, or none</td>
+</tr>
+<tr>
+<td><code>result&lt;T, E&gt;</code></td>
+<td>an <code>ok</code> with a <code>T</code>, or an <code>error</code> with an <code>E</code>; either may be left out: <code>result&lt;_, string&gt;</code></td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>any of up to 32 names at once</td>
+</tr>
+<tr>
+<td><code>type a = b;</code></td>
+<td>another name for a type</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-a-protocol-never-holds">What a protocol never holds</h3>
+<p>Each of these is refused when an app is packaged:</p>
+<ul>
+<li><strong>A function.</strong> "A conversation carries data and turns, never calls."</li>
+<li><strong>A <code>resource</code>, <code>own</code> or <code>borrow</code>.</strong> "A handle is authority, and authority is granted, never written into a region."</li>
+<li><strong><code>future</code>, <code>stream</code>, <code>error-context</code></strong> and <strong><code>world</code></strong>.</li>
+<li><strong><code>map&lt;K, V&gt;</code></strong>: written <code>list&lt;tuple&lt;K, V&gt;&gt;</code>.</li>
+<li>An empty <code>record</code> or <code>tuple</code>, a <code>list&lt;T, 0&gt;</code>, <code>flags</code> with no names or more than 32.</li>
+</ul>
+<h3 id="use"><code>use</code></h3>
+<pre><code class="language-wit">use vir6il:shapes/types@1.0.0.{progress-piece};
+</code></pre>
+<p>brings types from another package, with its version. Within one package, <code>use description.{column};</code> is enough.</p>
+<h3 id="names-written-with">Names written with <code>%</code></h3>
+<p>A name that is also a WIT word is written with <code>%</code> before it: <code>%stream</code>, <code>%list</code>, <code>%from</code>, <code>%record</code>. The <code>%</code> is
+dropped everywhere else: at the terminal <code>agents/all list</code>, in a script <code>text.from</code>.</p>
+<h2 id="how-a-value-is-written">How a value is written</h2>
+<p>The same value, as each one writes it:</p>
+<table>
+<thead>
+<tr>
+<th>WIT</th>
+<th>At the terminal</th>
+<th>In a script, and to an agent, as JSON</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bool</code></td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>true</code>, <code>false</code></td>
+</tr>
+<tr>
+<td><code>u8</code> … <code>u32</code>, <code>s8</code> … <code>s32</code></td>
+<td><code>42</code>, <code>-3</code>, <code>0x2a</code>; out of range is refused: "it is from 0 to 255"</td>
+<td>a number</td>
+</tr>
+<tr>
+<td><code>u64</code>, <code>s64</code></td>
+<td>as above</td>
+<td>a string: <code>"18446744073709551615"</code>; a number is taken where it is a safe integer</td>
+</tr>
+<tr>
+<td><code>f32</code>, <code>f64</code></td>
+<td><code>2.5</code>, <code>-1</code>, <code>1e3</code></td>
+<td>a number</td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>one character</td>
+<td>a string of one character</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>a word, or <code>"in quotes"</code>, with <code>\n \t \r \0 \" \\ \u{e9}</code></td>
+<td>a string</td>
+</tr>
+<tr>
+<td><code>list&lt;u8&gt;</code></td>
+<td>text (its UTF-8), <code>0x48656c6c6f</code>, or <code>[72, 105]</code></td>
+<td>base64: <code>"SGk="</code></td>
+</tr>
+<tr>
+<td><code>list&lt;T&gt;</code></td>
+<td><code>[a, b]</code>, <code>[]</code></td>
+<td>an array</td>
+</tr>
+<tr>
+<td><code>tuple</code></td>
+<td><code>(a, b)</code></td>
+<td>an array</td>
+</tr>
+<tr>
+<td><code>record</code></td>
+<td><code>{ name: "x", weight: 3 }</code>; at the top of a line, <code>name="x" weight=3</code> in any order, or the values in their order</td>
+<td>an object, the field names as the WIT writes them: <code>{"wait-ms": 0}</code></td>
+</tr>
+<tr>
+<td><code>variant</code></td>
+<td><code>right</code>, <code>error(bad)</code></td>
+<td><code>{"case": "error", "value": "bad"}</code>, or <code>{"case": "right"}</code></td>
+</tr>
+<tr>
+<td><code>enum</code></td>
+<td><code>value</code></td>
+<td><code>"value"</code></td>
+</tr>
+<tr>
+<td><code>option&lt;T&gt;</code></td>
+<td>the value, <code>some(x)</code>, or <code>none</code></td>
+<td>the value, or <code>null</code></td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td><code>ok(x)</code>, <code>error(e)</code></td>
+<td><code>{"ok": x}</code>, <code>{"error": e}</code></td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td><code>[mon, fri]</code></td>
+<td><code>["mon", "fri"]</code></td>
+</tr>
+<tr>
+<td>a name the terminal holds</td>
+<td><code>$s</code>, <code>$s[0].name</code>, <code>$_</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Left out</strong>: a field not written takes its zero value: <code>0</code>, <code>false</code>, <code>none</code>, an empty text or list, the first case.
+In JSON, an <code>option</code> left out is <code>null</code>.</p>
+<h2 id="what-a-version-says">What a version says</h2>
+<p>The version is the package's, and every interface in it shares it.</p>
+<ul>
+<li><strong>A new major version</strong> is any change that breaks what was written against the old one: a field added, removed or
+  moved, a case changed, a type changed. Values are laid out in place, so adding a field moves every field after it.</li>
+<li><strong>A new minor version</strong> adds cases at the end of a variant, which leaves the earlier ones where they were.
+  <code>vir6il:logs</code> went from 1.0.0 to 1.1.0 this way.</li>
+<li>In this beta nothing is kept backwards compatible: an app and what speaks to it move to a new major version
+  together.</li>
+<li><strong>A deployed script</strong> stops at any change, minor or major, until it is tried and deployed again
+  (<a href="/reference/paths/#which-version">A resource and its path</a>).</li>
+</ul>
+<p><a href="/reference/protocols/">Every protocol</a> shows the version that ships with this release.</p>
+</article>
+<p class="steps"><a class="prev" href="/reference/conversations/"><span>Before</span>A conversation</a><a class="next" href="/reference/permissions/"><span>Next</span>Permissions from the asker&#x27;s side</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

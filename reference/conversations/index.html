@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A conversation — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A request opens a conversation with the app that answers. It lasts until either side closes it, and everything that is said in it is said in turns.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/" aria-current="page">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="a-conversation">A conversation</h1>
+<p>A request opens a conversation with the app that answers. It lasts until either side closes it, and everything that
+is said in it is said in turns.</p>
+<h2 id="turns">Turns</h2>
+<p>A conversation is one piece of memory the two sides share, 64 KiB unless the asker wanted more: a power of two up
+to 16 MiB. It is split into two areas, one for each side.</p>
+<ol>
+<li>The asker writes its <code>request</code> into its area and hands over the turn.</li>
+<li>The answerer reads the request where it lies, writes its <code>response</code> into its own area, and hands the turn back.</li>
+<li>The asker reads the response, and asks again, or closes the conversation.</li>
+</ol>
+<p>A message is one value of the protocol's types, laid out in place: reading a field is reading memory at a known
+place, with nothing decoded or copied first. Every place and length is checked against the area before it is read,
+and a message that does not fit is refused with the field that did not. A default area holds 32,764 bytes.</p>
+<p>An app holds at most 64 MiB of conversations at once.</p>
+<h2 id="three-ways-a-conversation-goes-on">Three ways a conversation goes on</h2>
+<h3 id="ask">Ask</h3>
+<p>One request, one response. Most requests are this.</p>
+<h3 id="more-an-answer-in-chunks">More: an answer in chunks</h3>
+<p>An answer that does not fit one turn comes in chunks. A chunk is a record with:</p>
+<ul>
+<li><strong><code>items</code></strong>, a list, or <strong><code>bytes</code></strong>: the part of the answer this chunk carries. Other fields may stand beside it,
+  and the last chunk's stand.</li>
+<li><strong><code>more</code></strong>: whether another chunk follows.</li>
+<li><strong><code>stream</code></strong>: the stream's id, given by the sender with its first chunk. Zero means the answer came whole.</li>
+</ul>
+<p>Whoever reads it writes <strong><code>next(id)</code></strong> for the next chunk, or <strong><code>stop(id)</code></strong> to end it early. <code>stop</code> is answered
+<code>stopped</code>, whether or not the stream was still open.</p>
+<ul>
+<li>Ids count up from 1 in each conversation, and none is used twice. A <code>next</code> for a stream that ended is refused in the
+  protocol's own words, never answered with another stream's chunk.</li>
+<li>A sender holds at most 64 streams of one conversation, unless its protocol says fewer, and refuses one more.</li>
+<li>Another request in the same conversation leaves a stream as it is: several streams can be read side by side.</li>
+<li>An id is not a handle. It means something only in its conversation, carries no authority, and needs no secrecy.</li>
+</ul>
+<p>The calculator's tape, 306 lines long:</p>
+<pre><code>→ lines
+← lines({ items: [200 lines], more: true, stream: 1 })
+→ next(1)
+← lines({ items: [106 lines], more: false, stream: 1 })
+→ next(1)
+← refused(&quot;no stream 1 of this conversation is open: it was read to its end, stopped, or never begun&quot;)
+</code></pre>
+<p>A request can come in chunks too, the other way round: the asker sends them, and the answerer writes <code>next</code>.</p>
+<h3 id="wait-until-something-happens">Wait: until something happens</h3>
+<p>A request with <strong><code>after</code></strong> is answered once there is something newer than <code>after</code>, and the answer's <strong><code>last</code></strong> is
+what to say as <code>after</code> next time. Where the request also has <strong><code>wait-ms</code></strong>, the answer comes when the time runs out,
+with nothing new and <code>last</code> equal to <code>after</code>; <code>wait-ms</code> 0 asks for the state as it is.</p>
+<p><code>runs/log follow</code> is one: a run's log, entry by entry, as the run writes it.</p>
+<p>Some answers in chunks never run out: their <code>next</code> waits for what comes next. <code>vir6il/logs follow</code> is one, and
+Applications' and Machine's <code>progress</code>.</p>
+<h2 id="refusals">Refusals</h2>
+<p>An app that cannot answer says so in its protocol, by a case of its <code>response</code> named <code>refused</code> or <code>failed</code>, with a
+sentence that says why. The terminal also counts the <code>error</code> of a <code>result</code> as one.</p>
+<p>Three other refusals come from elsewhere:</p>
+<ul>
+<li><strong>The system</strong>, before the conversation opens, when the asker may not ask: "<code>courier</code> does not ask for
+  <code>notes/library</code> in <code>permissions.asks</code>" (<a href="/reference/permissions/">Permissions from the asker's side</a>).</li>
+<li><strong>The asking side</strong>, before anything is sent: a line at the terminal that does not fit the protocol, a script's
+  call it was not approved to make.</li>
+<li><strong>A stream</strong>, ended by a refusal in place of its next chunk.</li>
+</ul>
+<h2 id="large-content">Large content</h2>
+<p>Large content goes as chunks in the same conversation, not as a ticket or a handle to fetch it elsewhere: a WIT
+<code>resource</code> is refused, since "a handle is authority, and authority is granted, never written into a region". The one
+ticket left is blob storage's, by which an app puts something new into a room (<a href="/reference/rooms/#putting-something-in">Rooms</a>).</p>
+<p>A text, a table or a picture between apps is one of the shapes, <code>vir6il:shapes</code>: its first part inline, the rest in
+<code>bytes</code> or <code>rows</code> chunks (<a href="/reference/protocols/shapes/">vir6il:shapes</a>).</p>
+<h2 id="what-each-one-does-with-it">What each one does with it</h2>
+<h3 id="the-terminal">The terminal</h3>
+<ul>
+<li>A long answer is read to its end, chunk by chunk, as one block that grows. Its name holds all of it.</li>
+<li><strong>Ctrl+C</strong> while chunks come writes <code>stop</code>; the block says "stopped: what had come of it is shown". Ctrl+C on
+  anything else closes the conversation.</li>
+<li>A wait is a block that stays, asked again with <code>after</code> set to <code>last</code>.</li>
+<li>A <code>progress</code> is a bar. Ctrl+C stops following it; the work goes on.</li>
+<li>An answer that takes longer than a second and a half says <code>running…</code> until it comes.</li>
+<li>Bytes are shown as their length and the first 4 KiB; a shape is read to its end up to 16 MiB.</li>
+</ul>
+<h3 id="a-script">A script</h3>
+<ul>
+<li><code>await evaluate(…)</code> gives the answer whole: one in chunks is read to its end, up to 200 KiB. Past that, it is
+  stopped, and the call fails: "<code>notes/library</code> answers more than a script is given at once (200 KiB): ask it for
+  less".</li>
+<li><code>for await (const part of lines())</code> gives one chunk at a time, each an answer of its own; <code>break</code> writes <code>stop</code>.</li>
+</ul>
+<pre><code class="language-ts">import { lines } from 'spoken:calculator/tape';
+
+let n = 0;
+for await (const part of lines()) {
+  n += part.value.items.length;
+  if (n &gt;= 400) break;
+}
+</code></pre>
+<h3 id="an-agent">An agent</h3>
+<p>An agent is given as much of an answer as its budget holds, 8192 bytes unless the agent says otherwise. The rest is
+held for the turn, and the agent is told: "[More is there. <code>more</code> with {"call": "toolu_1"} gives the next part.]".
+Chunks are read no further than a part needs. At the end of the turn what is held is stopped.</p>
+<h2 id="limits">Limits</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A conversation's memory</td>
+<td>64 KiB unless asked for more, up to 16 MiB</td>
+</tr>
+<tr>
+<td>All of one app's conversations</td>
+<td>64 MiB at once</td>
+</tr>
+<tr>
+<td>Streams of one conversation</td>
+<td>64 a sender, unless its protocol says fewer</td>
+</tr>
+<tr>
+<td>An answer a script awaits whole</td>
+<td>200 KiB</td>
+</tr>
+<tr>
+<td>Scripts asking scripts</td>
+<td>8 deep</td>
+</tr>
+<tr>
+<td>What an agent is given at once</td>
+<td>its budget: 8192 bytes unless set, at least 256</td>
+</tr>
+<tr>
+<td>The terminal's <code>running…</code></td>
+<td>after 1.5 s</td>
+</tr>
+</tbody>
+</table>
+<p>The system sets no time limit on an answer. A script that sends nothing for ten minutes while it is not waiting on
+an app is stopped (<a href="/reference/when-a-script-fails/">When a script fails</a>).</p>
+</article>
+<p class="steps"><a class="prev" href="/reference/paths/"><span>Before</span>A resource and its path</a><a class="next" href="/reference/reading-a-protocol/"><span>Next</span>Reading a protocol</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

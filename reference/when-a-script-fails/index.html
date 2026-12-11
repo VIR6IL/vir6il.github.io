@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When a script fails — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Every run is kept in a log for seven days: what it wrote, what it asked, what was answered, and how it ended. Scripts&#x27; window shows it under Try and in Deploy › Runs; the terminal and any app its pers">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/" aria-current="page">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="when-a-script-fails">When a script fails</h1>
+<p>Every run is kept in a log for seven days: what it wrote, what it asked, what was answered, and how it ended. Scripts'
+window shows it under Try and in Deploy › Runs; the terminal and any app its person allowed read it at <code>runs/log</code>, in
+<a href="/reference/protocols/runs/">vir6il:runs</a>.</p>
+<h2 id="how-a-run-ends">How a run ends</h2>
+<table>
+<thead>
+<tr>
+<th>What happened</th>
+<th>The run's log</th>
+<th>Try and Runs show</th>
+<th>What the asker gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It returned a <code>response</code></td>
+<td><code>returned</code></td>
+<td>the answer</td>
+<td>the response</td>
+</tr>
+<tr>
+<td>It returned something else</td>
+<td><code>refused</code></td>
+<td><em>Not answered</em></td>
+<td><code>refused</code>, "its answer is not a <code>response</code>: …"</td>
+</tr>
+<tr>
+<td>It threw</td>
+<td><code>threw</code>, with its line</td>
+<td><em>Threw</em></td>
+<td><code>refused</code>, "no such note (line 7)"</td>
+</tr>
+<tr>
+<td>It was stopped, or sent nothing for ten minutes</td>
+<td><code>stopped</code></td>
+<td><em>Stopped</em></td>
+<td><code>refused</code>, with why it stopped</td>
+</tr>
+<tr>
+<td>A call it made was refused by Scripts or the system</td>
+<td><code>refused</code>, at that step</td>
+<td>as the script went on</td>
+<td>—</td>
+</tr>
+<tr>
+<td>An app answered its own <code>refused</code></td>
+<td><code>answered</code></td>
+<td>as the script went on</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>A call Scripts refuses throws in the script, where it can be caught; uncaught, the run ends as <em>Threw</em>. An app's own
+<code>refused</code> is an answer like any other, and the script decides what follows.</p>
+<p>What a run started by a trigger failed with is also counted on Scripts' glance.</p>
+<h2 id="stopping-a-run">Stopping a run</h2>
+<ul>
+<li><strong>Stop</strong> in Try, or on a run in Deploy › Runs.</li>
+<li><strong>Ctrl+C</strong> at the terminal, on the line that asked it.</li>
+</ul>
+<h2 id="reading-the-log">Reading the log</h2>
+<pre><code>runs/log runs say-when
+runs/log follow script=say-when after=0
+</code></pre>
+<ul>
+<li><strong><code>runs</code></strong> lists the kept runs of a script, or of all with <code>runs none</code>, newest first: its id, the script, how it
+  started, when it began and ended, and how it ended.</li>
+<li><strong><code>follow</code></strong> gives a run's entries after <code>after</code>, and waits until there are more or the run has ended. Without a
+  run named, it is the run going now, or the next to begin. The terminal follows it by itself beside a call to a
+  script.</li>
+</ul>
+<p>Each entry has a time, a kind and a text:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>said</code></td>
+<td>a line the script wrote with <code>console</code>: text as it is, anything else as JSON</td>
+</tr>
+<tr>
+<td><code>asked</code></td>
+<td>a call: the path, the case and what it carried</td>
+</tr>
+<tr>
+<td><code>answered</code></td>
+<td>what came back, or <code>lines: 64 items, more follows</code> for a chunk</td>
+</tr>
+<tr>
+<td><code>refused</code></td>
+<td>a call Scripts or the system refused, with why</td>
+</tr>
+<tr>
+<td><code>returned</code>, <code>threw</code>, <code>stopped</code></td>
+<td>how the run ended</td>
+</tr>
+<tr>
+<td><code>flowed</code></td>
+<td>what was taken of a shape given to the run</td>
+</tr>
+</tbody>
+</table>
+<p>A line longer than 8192 characters is cut in the log, and kept whole in Try.</p>
+<h2 id="when-an-app-it-asked-is-at-fault">When an app it asked is at fault</h2>
+<p>The script's log says what the app answered. What the app itself wrote is in its own logs and in Inspector:</p>
+<pre><code>vir6il/logs entries app=notes level=warn last=20
+vir6il/inspect targets
+vir6il/inspect console target=&quot;&lt;id&gt;&quot; level=error
+vir6il/inspect exceptions &quot;&lt;id&gt;&quot;
+</code></pre>
+<ul>
+<li><strong><code>vir6il/logs</code></strong> is everything vir6il and your apps wrote; your own lines, or an administrator's, everyone's.
+  <a href="/reference/protocols/logs/">vir6il:logs</a>.</li>
+<li><strong><code>vir6il/inspect</code></strong> is the consoles and exceptions of your apps' pages and backends, as they come: <code>targets</code>
+  lists them with the ids to name them by. <a href="/reference/protocols/inspect/">vir6il:inspect</a>.</li>
+<li><strong>Inspector</strong> shows the same in a window: <a href="/manual/inspector/">Inspector</a>.</li>
+</ul>
+<p>A script's own <code>console</code> and its throws go to its run's log, not to Inspector.</p>
+<h2 id="refusals-a-script-meets">Refusals a script meets</h2>
+<table>
+<thead>
+<tr>
+<th>The sentence</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"<code>notes/library</code> <code>remove</code> is not what this script was approved to ask"</td>
+<td>try the script, approve what it reaches, deploy it again</td>
+</tr>
+<tr>
+<td>"<code>calculator/tape</code> speaks <code>…@3.0.0</code> now, not <code>…@2.0.0</code> as when it was approved: try the script and deploy it again"</td>
+<td>as it says: the app was updated</td>
+</tr>
+<tr>
+<td>"<code>notes/library</code> answers more than a script is given at once (200 KiB): ask it for less"</td>
+<td>narrow the request, or read it with <code>for await</code></td>
+</tr>
+<tr>
+<td>"it is not deployed: try it and deploy it in Scripts"</td>
+<td>deploy it</td>
+</tr>
+<tr>
+<td>"This trigger runs with nobody there, and the script is not allowed that: remove the trigger and add it again."</td>
+<td><a href="/reference/triggers/#nobody-there">Triggers and nobody there</a></td>
+</tr>
+<tr>
+<td>"<code>scripts</code> was not allowed <code>notes/library</code>"</td>
+<td>the person said no to Scripts reaching Notes: Settings › Permissions › Apps › Scripts</td>
+</tr>
+<tr>
+<td>"a script does not ask itself", "a script asks itself through others"</td>
+<td>a script cannot ask itself, directly or through others</td>
+</tr>
+</tbody>
+</table>
+</article>
+<p class="steps"><a class="prev" href="/reference/keep-as-script/"><span>Before</span>Keep as Script</a><a class="next" href="/reference/agents/"><span>Next</span>Agents</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

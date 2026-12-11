@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep as Script — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The terminal makes a script of the lines a person chose: a protocol and code they read, try and deploy in Scripts. The Manual says how to choose the lines: Keep as Script. This page says what is made ">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/" aria-current="page">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="keep-as-script">Keep as Script</h1>
+<p>The terminal makes a script of the lines a person chose: a protocol and code they read, try and deploy in Scripts.
+The Manual says how to choose the lines: <a href="/manual/keep-as-script/">Keep as Script</a>. This page says what is made
+of them.</p>
+<h2 id="an-example">An example</h2>
+<p>These lines, kept:</p>
+<pre><code>calculator/tape evaluate &quot;2 * 21&quot;
+n = calculator/tape lines | where kind=value | count
+</code></pre>
+<p>make this protocol:</p>
+<pre><code class="language-wit">/// Kept from the terminal: what it does, said in a line.
+record request {
+    /// Nothing is asked: a field is here because a record has one.
+    nothing: bool,
+}
+
+variant response {
+    /// What the last line answered.
+    done(u32),
+    /// What a run that cannot answer says.
+    refused(string),
+}
+</code></pre>
+<p>and this code:</p>
+<pre><code class="language-ts">import { evaluate, lines } from &quot;spoken:calculator/tape&quot;;
+import type { Request, Response } from 'script:protocol';
+
+export default async function (request: Request): Promise&lt;Response&gt; {
+  const answer1 = await evaluate(&quot;2 * 21&quot;);
+  if (answer1.case === 'refused') return { case: 'refused', value: String(answer1.value) };
+  if (answer1.case !== &quot;printed&quot;) return { case: 'refused', value: `\`calculator/tape\` answered \`${answer1.case}\`, not \`printed\`` };
+  const value1 = answer1.value;
+  const answer2 = await lines();
+  if (answer2.case === 'refused') return { case: 'refused', value: String(answer2.value) };
+  if (answer2.case !== &quot;lines&quot;) return { case: 'refused', value: `\`calculator/tape\` answered \`${answer2.case}\`, not \`lines\`` };
+  const n = answer2.value[&quot;items&quot;].filter((item) =&gt; item[&quot;kind&quot;] === &quot;value&quot;).length;
+  return { case: 'done', value: n };
+}
+</code></pre>
+<p>The first line of the protocol's doc comment is what the script does: write it before you deploy.</p>
+<h2 id="what-becomes-what">What becomes what</h2>
+<table>
+<thead>
+<tr>
+<th>In the terminal</th>
+<th>In the script</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a line that asks a path</td>
+<td>an import of its case, and an awaited call with the request written out</td>
+</tr>
+<tr>
+<td>an answer the app refused</td>
+<td>the script's own refusal, with the app's sentence</td>
+</tr>
+<tr>
+<td>an answer of another case than the one the line was answered with</td>
+<td>a refusal that says which came</td>
+</tr>
+<tr>
+<td>an answer in chunks</td>
+<td>its items, or its bytes, whole</td>
+</tr>
+<tr>
+<td><code>n = …</code></td>
+<td>a constant <code>n</code>, and <code>$n</code> in a later line its use</td>
+</tr>
+<tr>
+<td><code>$name</code> bound before the lines chosen</td>
+<td>a field of <code>request</code>, typed as what it held; another app's types are copied into the protocol</td>
+</tr>
+<tr>
+<td><code>where f=v</code>, <code>where f!=v</code></td>
+<td><code>.filter(…)</code></td>
+</tr>
+<tr>
+<td><code>sort f</code>, <code>sort f desc</code></td>
+<td>a sort, and <code>.reverse()</code></td>
+</tr>
+<tr>
+<td><code>first</code>, <code>first 5</code></td>
+<td><code>[0]</code>, <code>.slice(0, 5)</code></td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td><code>.length</code></td>
+</tr>
+<tr>
+<td><code>pick f g</code></td>
+<td><code>.map(…)</code> to those fields</td>
+</tr>
+<tr>
+<td>the last answer</td>
+<td>the response's <code>done</code>: typed where it is known, as JSON text where <code>pick</code> left it unknown</td>
+</tr>
+</tbody>
+</table>
+<p>Refusals, questions and moves of the focus are left out. Nothing is made, and the person is told why, when:</p>
+<ul>
+<li>nothing chosen asks a path;</li>
+<li>a line asks a path with a record, as a script is asked: a script cannot call it by a case;</li>
+<li>a line uses a <code>$name</code> that holds nothing;</li>
+<li>a step after <code>|</code> is no shaping word: <code>copy</code>, for one, is the terminal's own.</li>
+</ul>
+<h2 id="then">Then</h2>
+<p>The script is kept <em>Not deployed</em>. Trying it asks to approve what it reaches; deploying it pins that code: <a href="/reference/scripts/#approved-then-deployed">A
+script</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/reference/triggers/"><span>Before</span>Triggers and nobody there</a><a class="next" href="/reference/when-a-script-fails/"><span>Next</span>When a script fails</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

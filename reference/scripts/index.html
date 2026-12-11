@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A script — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A script is a protocol of its own and the TypeScript that answers it, kept in Scripts. Once deployed it is a path, scripts/&lt;name&gt;, that the terminal, agents, triggers, the Share sheet and other script">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Speaking to apps</h2><ul>
+<li><a href="/reference/paths/">A resource and its path</a></li>
+<li><a href="/reference/conversations/">A conversation</a></li>
+<li><a href="/reference/reading-a-protocol/">Reading a protocol</a></li>
+<li><a href="/reference/permissions/">Permissions from the asker&#x27;s side</a></li>
+<li><a href="/reference/rooms/">Rooms</a></li>
+<li><a href="/reference/wakes-and-told/">Wakes and told paths</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Scripts</h2><ul>
+<li><a href="/reference/scripts/" aria-current="page">A script</a></li>
+<li><a href="/reference/triggers/">Triggers and nobody there</a></li>
+<li><a href="/reference/keep-as-script/">Keep as Script</a></li>
+<li><a href="/reference/when-a-script-fails/">When a script fails</a></li>
+</ul>
+<h2>Agents</h2><ul>
+<li><a href="/reference/agents/">Agents</a></li>
+</ul>
+<h2>How vir6il is built</h2><ul>
+<li><a href="/reference/how-vir6il-is-built/">How vir6il is built</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="a-script">A script</h1>
+<p>A script is a protocol of its own and the TypeScript that answers it, kept in Scripts. Once deployed it is a path,
+<code>scripts/&lt;name&gt;</code>, that the terminal, agents, triggers, the Share sheet and other scripts can ask. The Manual shows
+Scripts' window: <a href="/manual/scripts/">Scripts</a>.</p>
+<h2 id="where-it-runs">Where it runs</h2>
+<p>Each run is a page of its own in WebKit, in a process of its own, with nothing else in it.</p>
+<ul>
+<li><strong>It reaches apps only through Scripts.</strong> The page itself is refused every request: "a run asks through Scripts
+  alone". What it may ask is what its imports name, and what the person approved.</li>
+<li><strong>It loads nothing from the network</strong>, and nothing but its own code: no <code>fetch</code>, no WebSocket, no import from a web
+  address.</li>
+<li><strong>It has</strong> <code>console</code>, <code>setTimeout</code> and <code>clearTimeout</code>, and the language itself. Scripts' editor knows of nothing
+  else.</li>
+</ul>
+<p>A script's name is lower-case letters, digits and <code>-</code>, at most 64 characters, and not <code>all</code>, <code>told</code>, <code>wake</code>, <code>glance</code>
+or <code>library</code>. Its protocol is at most 16 KiB, its code at most 256 KiB.</p>
+<h2 id="its-protocol">Its protocol</h2>
+<p>Written in WIT, without a <code>package</code> line or an <code>interface</code>: Scripts puts them around it. The <code>say-when</code> script that
+comes with Scripts:</p>
+<pre><code class="language-wit">/// Says when it ran and how the run came about: by a Try, a call, or a
+/// trigger's wake, and whether somebody was there. It needs nothing given,
+/// so a copy of it is a first script to put on a schedule.
+record request {
+    /// A word to say along with it; none is fine.
+    note: option&lt;string&gt;,
+}
+
+variant response {
+    done(string),
+    refused(string),
+}
+</code></pre>
+<ul>
+<li><strong><code>request</code></strong> is a record: the script is asked with its fields, whole.</li>
+<li><strong><code>response</code></strong> is a variant, and has <code>refused(string)</code>: what a run that cannot answer says.</li>
+<li><strong>The first line of <code>request</code>'s doc comment</strong> is what the script does. The terminal's <code>help</code>, Scripts' list and an
+  agent's tool show it; keep it a whole sentence.</li>
+<li><strong>A shape</strong> — <code>text</code>, <code>picture</code>, <code>table</code>, <code>link</code> or <code>typed</code> — is brought in with
+  <code>use vir6il:shapes/types.{picture};</code>. A script whose request has one shape field <em>takes</em> it, and is offered on the
+  Share sheet for it; one whose response has a case with a shape <em>gives</em> it.</li>
+</ul>
+<p>How to read the rest: <a href="/reference/reading-a-protocol/">Reading a protocol</a>.</p>
+<h2 id="its-code">Its code</h2>
+<pre><code class="language-ts">import { run } from 'script:run';
+import type { Request, Response } from 'script:protocol';
+
+export default async (request: Request): Promise&lt;Response&gt; =&gt; {
+  const said = `ran at ${new Date().toISOString()}, started by ${run.by}, ${run.attended ? 'with somebody there' : 'with nobody there'}${request.note ? `: ${request.note}` : ''}`;
+  console.log(said);
+  return { case: 'done', value: said };
+};
+</code></pre>
+<ul>
+<li><strong>The default export</strong> is called with the request and returns the response, or a promise of it.</li>
+<li><strong>Values are JSON</strong>, as <a href="/reference/reading-a-protocol/#how-a-value-is-written">Reading a protocol</a> shows: a <code>u64</code> is a
+  string, bytes are base64, a variant is <code>{ case, value }</code>, an <code>option</code> is the value or <code>null</code>. <code>{ done: '…' }</code>, one
+  key naming a case, is taken for <code>{ case: 'done', value: '…' }</code>.</li>
+<li><strong>A refusal</strong> is returned: <code>return { case: 'refused', value: 'why' }</code>.</li>
+<li><strong>A throw</strong> ends the run, answered <code>refused</code> with its message and the line it came from: "no such note (line 7)".</li>
+<li>An answer that is no <code>response</code> ends the run, answered <code>refused</code>: "its answer is not a <code>response</code>: …".</li>
+</ul>
+<h3 id="what-it-may-import">What it may import</h3>
+<table>
+<thead>
+<tr>
+<th>Import</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import type { Request, Response } from 'script:protocol'</code></td>
+<td>the types of its own protocol; types only</td>
+</tr>
+<tr>
+<td><code>import { run } from 'script:run'</code></td>
+<td>how this run came about: <code>run.by</code>, <code>run.attended</code>, and <code>run.due</code> for a wake</td>
+</tr>
+<tr>
+<td><code>import { Text, Table, Picture, Typed } from 'script:shapes'</code></td>
+<td>to give a shape</td>
+</tr>
+<tr>
+<td><code>import { evaluate, lines } from 'spoken:calculator/tape'</code></td>
+<td>cases of a path, by name, in camel case</td>
+</tr>
+<tr>
+<td><code>import { respond } from 'spoken:agents/*'</code></td>
+<td>cases of a pattern path; then <code>respond.at('helper')(…)</code></td>
+</tr>
+<tr>
+<td><code>import twice from 'spoken:scripts/twice'</code></td>
+<td>another script, asked whole</td>
+</tr>
+</tbody>
+</table>
+<p>Each is refused when the script is saved, with its line, where it is anything else: a module from a web address or
+a file, <code>import()</code>, a whole module (<code>import * as</code>), a case the path does not have, <code>next</code> or <code>stop</code>, the script
+itself, or a path that takes or gives a shape.</p>
+<p>Of vir6il's own paths a script may ask <code>vir6il/system</code>: <code>import { restartVir6il } from 'spoken:vir6il/system'</code>.</p>
+<h3 id="asking">Asking</h3>
+<pre><code class="language-ts">import { evaluate, lines } from 'spoken:calculator/tape';
+
+const printed = await evaluate('2 ^ 20');
+if (printed.case === 'failed') return { case: 'refused', value: printed.value.message };
+
+let values = 0;
+for await (const part of lines()) {
+  if (part.case !== 'lines') break;
+  values += part.value.items.filter((line) =&gt; line.kind === 'value').length;
+}
+</code></pre>
+<ul>
+<li><strong>Awaited</strong>, a call gives the answer whole, chunks read to their end up to 200 KiB.</li>
+<li><strong>With <code>for await</code></strong>, one chunk at a time; <code>break</code> stops the rest.</li>
+<li><strong>An app's own refusal</strong> is an answer: <code>{ case: 'refused', value }</code> or <code>failed</code>.</li>
+<li><strong>Scripts' refusals throw</strong>, and can be caught: the call was not approved, the path speaks another version now, the
+  answer was too large, the system refused it.</li>
+<li>Calls go one at a time, in order, even under <code>Promise.all</code>.</li>
+</ul>
+<h3 id="shapes">Shapes</h3>
+<p>What a script is given as a shape is read once: <code>text.whole()</code>, <code>text.lines()</code>; <code>table.columns</code>, <code>table.rows()</code>,
+<code>table.all()</code>; <code>picture.bytes()</code>, <code>picture.pixels()</code>, <code>picture.bands()</code> for a PNG; <code>typed.value()</code>. Read whole, a
+shape holds at most 64 MiB or 64 million pixels. A link is a plain <code>{ address, title, from }</code>.</p>
+<p>It gives one with <code>Text.of</code>, <code>Table.of</code>, <code>Picture.of</code>, <code>Picture.ofBands(width, height, bands, title)</code> or <code>Typed.of</code>.</p>
+<h3 id="the-log">The log</h3>
+<p>Everything a run writes with <code>console</code> is its log, line by line: text as it is, anything else as JSON. The log keeps
+what it asked, what was answered, and how it ended, for seven days: <a href="/reference/when-a-script-fails/">When a script fails</a>.</p>
+<h2 id="approved-then-deployed">Approved, then deployed</h2>
+<p>What a script reaches is read from its imports each time it is saved: each case of each path, and whether it only
+reads.</p>
+<ul>
+<li><strong>Try</strong> runs the working copy. The first time it reaches something new, Scripts asks: <em>Let it reach these?</em>, each
+  path and case with <em>reads</em> or <em>changes</em>. <strong>Approve</strong>.</li>
+<li><strong>Deploy</strong> is refused until the script was tried as it is: "it has not been tried as it is: run it in Try first".</li>
+<li><strong>What is deployed is pinned</strong>: the protocol and code, and what they were approved to reach, each with the version
+  of the protocol it spoke. A call outside that is refused: "<code>notes/library</code> <code>remove</code> is not what this script was
+  approved to ask". A path whose app speaks another version now is refused until the script is tried and deployed
+  again.</li>
+</ul>
+<p>Changing the working copy changes nothing that is deployed.</p>
+<h2 id="how-it-starts">How it starts</h2>
+<table>
+<thead>
+<tr>
+<th>Start</th>
+<th><code>run.by</code></th>
+<th><code>run.attended</code></th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Play</strong> in Try</td>
+<td><code>try</code></td>
+<td>yes</td>
+<td>the working copy</td>
+</tr>
+<tr>
+<td>A call on <code>scripts/&lt;name&gt;</code>, from the terminal, an agent or an app</td>
+<td><code>call</code></td>
+<td>yes</td>
+<td>what is deployed</td>
+</tr>
+<tr>
+<td>Another script</td>
+<td><code>script</code></td>
+<td>as the run that asked</td>
+<td>what is deployed</td>
+</tr>
+<tr>
+<td>A trigger</td>
+<td><code>wake</code>, with <code>run.due</code></td>
+<td>no, where the trigger runs with nobody there</td>
+<td>what is deployed</td>
+</tr>
+<tr>
+<td>The Share sheet</td>
+<td><code>share</code></td>
+<td>yes</td>
+<td>what is deployed</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>A script is its person's</strong>: no one else's terminal, agent or script can ask it.</li>
+<li><strong>Runs of one script queue</strong>, one after the other.</li>
+<li><strong>A script asks another</strong> of the same person's, deployed, up to eight deep, and never in a circle.</li>
+<li><strong>From the terminal</strong>: <code>scripts/say-when note=hello</code>. Fields are written as for any record. A script that does more
+  than read is asked about first, once at each focus.</li>
+</ul>
+<p><a href="/reference/triggers/">Triggers and nobody there</a> · <a href="/reference/keep-as-script/">Keep as Script</a> ·
+<a href="/reference/when-a-script-fails/">When a script fails</a></p>
+</article>
+<p class="steps"><a class="prev" href="/reference/protocols/"><span>Before</span>Every protocol</a><a class="next" href="/reference/triggers/"><span>Next</span>Triggers and nobody there</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

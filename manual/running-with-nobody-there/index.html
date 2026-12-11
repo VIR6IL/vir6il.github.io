@@ -94,13 +94,14 @@ its person is signed out.</p>
 </code></pre>
 <p>Taking it away leaves their triggers as they are: they just do not run while the person is away.</p>
 <h2 id="setting-it-up">Setting it up</h2>
-<p>In Scripts, a trigger has the tick <strong>Also with nobody there</strong>. On a deployed script it asks first: <em>Let it run with
-nobody there? It will run at this trigger's times while you are signed out too.</em> <strong>Allow</strong>.</p>
+<p>In Scripts, a trigger has the tick <strong>Also with nobody there</strong>. On a deployed script it asks first, naming the script: <em>Let
+say-when run with nobody there? It will run at this trigger's times while you are signed out too.</em> <strong>Allow</strong>.</p>
 <p>Where an administrator has not let the person yet, the trigger says so, and how.</p>
 <p>What the script reaches is asked for once more, as <em>all the time</em>, since none of Scripts' windows is open when it runs
 (<a href="/manual/permissions/#scripts-that-run-on-their-own">Permissions</a>).</p>
 <h2 id="when-it-runs">When it runs</h2>
-<p>By the machine's time zone, <strong>Settings › Date &amp; Time</strong>. <strong>When the computer goes off</strong> gets ten seconds to finish.</p>
+<p>By the machine's time zone, <strong>Settings › Date &amp; Time</strong>. <strong>When the computer goes off</strong> gets ten seconds to finish, unless an administrator set
+another time, from 1 to 60 seconds (<code>vir6il/system set-stopping-deadline 30</code>).</p>
 <p>What a script did is in Scripts' <strong>Runs</strong>, for a week. A run a trigger started that failed is counted on Scripts' glance.</p>
 </article>
 <p class="steps"><a class="prev" href="/manual/what-happened/"><span>Before</span>What happened</a><a class="next" href="/manual/when-something-goes-wrong/"><span>Next</span>When something goes wrong</a></p>
