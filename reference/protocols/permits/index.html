@@ -87,10 +87,10 @@
         app: string,
 <span class="d">        /// The resources: `location/precise`, `notes/home/ben/**`, …</span>
         pattern: string,
-<span class="d">        /// `always`, `while-in-use`; `not-allowed`, asked no more; or</span>
-<span class="d">        /// `refused`, said no once and asked again.</span>
+<span class="d">        /// `always`, `while-in-use`, `once`; `not-allowed`, asked no more;</span>
+<span class="d">        /// or `asked-once`, said no once and asked again.</span>
         state: string,
-<span class="d">        /// `person`, `operator`, `administrator`, `review` or `system`.</span>
+<span class="d">        /// `person`, `operator` or `administrator`.</span>
         decided-by: string,
 <span class="d">        /// When, ISO 8601, UTC.</span>
         decided-at: string,

@@ -124,8 +124,8 @@
     }
 
 <span id="keeping-draft"></span>    <span class="k">record</span> draft {
-<span class="d">        /// Lower-case letters, digits and `-`; at most 64; not `all`, `told`</span>
-<span class="d">        /// or `wake`.</span>
+<span class="d">        /// Lower-case letters, digits and `-`; at most 64; not `all`, `told`,</span>
+<span class="d">        /// `wake`, `glance` or `library`.</span>
         name: string,
 <span class="d">        /// What it is asked with and answers: `record request` or `variant</span>
 <span class="d">        /// request`, `response`, and the types they use. No `package` line</span>
@@ -146,7 +146,8 @@
         script(script),
 <span class="d">        /// Saved: its name and what it does, as its protocol says.</span>
         saved(listed),
-<span class="d">        /// Not saved: what is wrong.</span>
+<span class="d">        /// What is wrong, each at its line. A name that is wrong keeps</span>
+<span class="d">        /// nothing; a protocol or code that is, is kept as written.</span>
         faults(list&lt;fault&gt;),
         done,
         refused(string),

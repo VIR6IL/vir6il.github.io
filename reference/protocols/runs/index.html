@@ -97,7 +97,7 @@
 <span class="d">    /// as `after`.</span>
 <span id="log-entry-batch"></span>    <span class="k">record</span> entry-batch { run: u64, items: list&lt;entry&gt;, last: u64, ended: bool }
 <span class="d">    /// `kind`: `said`, `asked`, `answered`, `refused`, `returned`, `threw`,</span>
-<span class="d">    /// `stopped`; and `shared`, what was taken of what was shared to the run.</span>
+<span class="d">    /// `stopped`; and `flowed`, what was taken of a shape given to the run.</span>
 <span class="d">    /// </span>
 <span id="log-entry"></span>    <span class="k">record</span> entry { at: string, kind: string, text: string }
 <span id="log-run-batch"></span>    <span class="k">record</span> run-batch { items: list&lt;kept-run&gt;, more: bool, %stream: u64 }

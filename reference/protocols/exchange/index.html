@@ -320,7 +320,7 @@
     }
 
 <span id="derive-whole"></span>    <span class="k">record</span> whole {
-<span class="d">        /// A name of stage-3o.4 §1: `html-describe`, `html-to-markdown`,</span>
+<span class="d">        /// A derivation&#x27;s name: `html-describe`, `html-to-markdown`,</span>
 <span class="d">        /// `html-to-table`, `table-to-tsv`.</span>
         by: string,
 <span class="d">        /// The fragment&#x27;s language, when the exchange knows one.</span>
@@ -473,7 +473,8 @@
         make-category(category-making),
 <span class="d">        /// How many distinct items have any of these categories assigned.</span>
         count(counting),
-<span class="d">        /// Shared categories are gone: `stage-4c.A.7`.</span>
+<span class="d">        /// Shared categories that were deleted: answered with the ids the</span>
+<span class="d">        /// room keeps as its own.</span>
         deleted(deletion),
 <span class="d">        /// What a local subtree is, to become shared. Writes nothing.</span>
         hand-over(handing),
@@ -784,7 +785,7 @@
 <span class="d">/// `library/deliveries`, for every app: what a person shared into a room,</span>
 <span class="d">/// handed on with its ticket. The room, the name and the categories are what</span>
 <span class="d">/// the person pressed Share here on: the Library keeps them under `delivery`,</span>
-<span class="d">/// once. No delivery, no write. `stage-4c.A.6` §4.</span>
+<span class="d">/// once. No delivery, no write.</span>
 <span id="deliveries"></span><span class="k">interface</span> deliveries {
     <span class="k">use</span> library.{failure};
 
