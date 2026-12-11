@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:sessions — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `conversation`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:sessions</h1>
+<p class="lead">Version 4.0.0. Its interfaces: <code>conversation</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:sessions@4.0.0;
+
+<span class="d">/// `vir6il/sessions` and `vir6il/sessions/next`, answered by the runtime&#x27;s</span>
+<span class="d">/// broker itself. Two apps are granted them: `login`, which</span>
+<span class="d">/// signs people in to a device, and `identity`, which signs them in to a</span>
+<span class="d">/// server. The app speaks, one request a turn; the broker answers each on the</span>
+<span class="d">/// conversation&#x27;s own answer thread.</span>
+<span class="d">///</span>
+<span class="d">/// The two paths speak the same requests. They are two conversations so that</span>
+<span class="d">/// `endings`, which waits, never holds up an `establish`: the app keeps one</span>
+<span class="d">/// `endings` outstanding on `vir6il/sessions/next` and asks everything else</span>
+<span class="d">/// on `vir6il/sessions`. It is a wait with a mark: asked</span>
+<span class="d">/// with `after`, the `last` of what the app has seen, and answered with the</span>
+<span class="d">/// `last` of what it is told.</span>
+<span class="d">///</span>
+<span class="d">/// A session is the app&#x27;s that established it: only that app updates and</span>
+<span class="d">/// ends it, and when the app&#x27;s last conversation here closes, every session</span>
+<span class="d">/// it established ends — a session nobody can update is one nobody can take</span>
+<span class="d">/// away.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// A person signed in; answered with the session&#x27;s id.</span>
+        establish(establish),
+<span class="d">        /// A session&#x27;s whole new list of patterns: every grant resting on a</span>
+<span class="d">        /// pattern that is gone is revoked.</span>
+        update(update),
+<span class="d">        /// A person signed out: every grant of the session is revoked.</span>
+        end(string),
+<span class="d">        /// `login` only: this session&#x27;s person is at the screen.</span>
+        present(string),
+<span class="d">        /// `login` only: the screen is locked. The session at it stays, and</span>
+<span class="d">        /// its apps keep running; nothing is asked of anyone until `present`.</span>
+        lock,
+<span class="d">        /// `login` only: an entry of the device&#x27;s trail, which is the</span>
+<span class="d">        /// runtime&#x27;s.</span>
+        note(note),
+<span class="d">        /// `identity` only: the keys it signs tokens with, the whole set.</span>
+        issuer-keys(issuer),
+<span class="d">        /// The sessions of this app&#x27;s that ended from outside after `after`</span>
+<span class="d">        /// — by an administrator, the operator, or their expiry — waiting up</span>
+<span class="d">        /// to `wait-ms` for the first.</span>
+        endings(endings-wait),
+<span class="d">        /// The person a session is of is called something else now: what</span>
+<span class="d">        /// prompts and the launcher&#x27;s panel name them by.</span>
+        rename(rename),
+<span class="d">        /// `identity` only: what it made of a bearer token it was told of in</span>
+<span class="d">        /// `ended-page.tokens` — the session it established for it, or none</span>
+<span class="d">        /// and why.</span>
+        token-answered(token-answered),
+    }
+
+<span class="d">    /// `subject` is written `local/&lt;profile&gt;` or `user/&lt;user-id&gt;[@authority]`.</span>
+<span class="d">    /// `patterns` are flat, `{self}` bound: each is parsed, and one that fails</span>
+<span class="d">    /// refuses the whole. `seat` is where the person sits at this machine,</span>
+<span class="d">    /// or none for one who reaches it over the network. `expires` is ISO</span>
+<span class="d">    /// 8601 in UTC, `2026-10-18T20:21:05.123Z`. `provenance` is the establishing app&#x27;s own trail entry.</span>
+<span class="d">    /// `resume` is the id a session had before the runtime was started</span>
+<span class="d">    /// again, for `identity` to establish it under once more: the token its</span>
+<span class="d">    /// person holds names it.</span>
+<span id="conversation-establish"></span>    <span class="k">record</span> establish {
+        subject: string,
+        display-name: string,
+        patterns: list&lt;string&gt;,
+        seat: option&lt;string&gt;,
+        expires: option&lt;string&gt;,
+        provenance: option&lt;u64&gt;,
+        resume: option&lt;string&gt;,
+    }
+<span id="conversation-update"></span>    <span class="k">record</span> update { session: string, patterns: list&lt;string&gt;, provenance: option&lt;u64&gt; }
+<span id="conversation-rename"></span>    <span class="k">record</span> rename { session: string, display-name: string }
+<span class="d">    /// `what` is `sign-in-failed`, `enroll` or `remove`; `subject` the profile it is</span>
+<span class="d">    /// of, `method` how — `device-key`, `security-key`, `none` — and `why`</span>
+<span class="d">    /// what was wrong, for a failure.</span>
+<span id="conversation-note"></span>    <span class="k">record</span> note { what: string, subject: string, method: string, why: string }
+<span class="d">    /// `keys` is a JWK Set, as JSON.</span>
+<span id="conversation-issuer"></span>    <span class="k">record</span> issuer { issuer: string, audience: string, keys: string }
+<span id="conversation-endings-wait"></span>    <span class="k">record</span> endings-wait { after: u64, wait-ms: u32 }
+<span class="d">    /// `id` is the one `token-wanted` said; `session` the one established for</span>
+<span class="d">    /// the token, which ends no later than it does, or none, `why` saying</span>
+<span class="d">    /// why not. `judged`: the token was `identity`&#x27;s to judge — its issuer is</span>
+<span class="d">    /// a provider of its — and is kept from the app it was sent to. One that</span>
+<span class="d">    /// was not reaches that app as it came, which may judge it itself.</span>
+<span id="conversation-token-answered"></span>    <span class="k">record</span> token-answered { id: u64, session: option&lt;string&gt;, judged: bool, why: string }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        established(string),
+        done,
+        ended(ended-page),
+        refused(string),
+    }
+
+<span class="d">    /// `last` is what the next `endings` asks after. `wanted` are sessions a</span>
+<span class="d">    /// token names that the broker does not have — the runtime was started</span>
+<span class="d">    /// again — for the app that keeps them to establish once more, each</span>
+<span class="d">    /// under its id (`establish.resume`), or to `end` if it is none of its</span>
+<span class="d">    /// own any more. Each is told once. `tokens` are bearer</span>
+<span class="d">    /// tokens of another issuer&#x27;s that an API client sent, for `identity` to</span>
+<span class="d">    /// verify against that issuer and answer with `token-answered`: a request</span>
+<span class="d">    /// waits for it. Each is told once.</span>
+<span id="conversation-ended-page"></span>    <span class="k">record</span> ended-page { sessions: list&lt;ended&gt;, wanted: list&lt;string&gt;, tokens: list&lt;token-wanted&gt;, last: u64 }
+<span id="conversation-token-wanted"></span>    <span class="k">record</span> token-wanted { id: u64, token: string }
+<span class="d">    /// `by` is who ended it, as the trail names them.</span>
+<span id="conversation-ended"></span>    <span class="k">record</span> ended { session: string, by: string, why: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

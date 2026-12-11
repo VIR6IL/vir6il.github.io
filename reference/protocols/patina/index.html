@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:patina — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `protocol`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:patina</h1>
+<p class="lead">Version 1.0.0. Its interfaces: <code>protocol</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:patina@1.0.0;
+
+<span class="d">/// A patina conversation. The caller writes a `request` on its</span>
+<span class="d">/// turn; patina answers each with a `response` on its own, and holds nothing</span>
+<span class="d">/// between them. A surface is a function of world coordinates, so any</span>
+<span class="d">/// rectangle of it can be asked for on its own, and two that touch agree</span>
+<span class="d">/// along their edge.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Every surface patina draws, without drawing any.</span>
+        catalogue,
+        surface(patch),
+    }
+
+<span id="protocol-patch"></span>    <span class="k">record</span> patch {
+<span class="d">        /// A catalogue id: `category/name`, as in `wood/mahogany`.</span>
+        pattern: string,
+        seed: u64,
+<span class="d">        /// The rectangle&#x27;s top-left, in world coordinates: signed, and</span>
+<span class="d">        /// anywhere in the field.</span>
+        origin-x: s32,
+        origin-y: s32,
+        width: u32,
+        height: u32,
+<span class="d">        /// The display&#x27;s scale in hundredths, 10 to 800: the rectangle is in</span>
+<span class="d">        /// device pixels, and device pixel `p` is read at world coordinate</span>
+<span class="d">        /// `p / (scale / 100)`, so a surface is the same size on any display.</span>
+<span class="d">        /// Below the display&#x27;s own range, 50, is a surface drawn small to be</span>
+<span class="d">        /// scaled up: a window tint&#x27;s patch is drawn at 10.</span>
+        scale: u16,
+<span class="d">        /// The pull toward the surface&#x27;s dominant colour, 0 to 255.</span>
+        calm: u8,
+<span class="d">        /// Whether the interface the surface sits behind is dark.</span>
+        dark: bool,
+    }
+
+<span id="protocol-response"></span>    <span class="k">variant</span> response {
+        catalogue(list&lt;entry&gt;),
+        pixels(patch-data),
+<span class="d">        /// A patch that names no surface, or does not fit the area.</span>
+        refused(string),
+    }
+
+<span id="protocol-entry"></span>    <span class="k">record</span> entry {
+        id: string,
+        category: string,
+        title: string,
+<span class="d">        /// The one colour that stands for the whole surface, `0xRRGGBB`.</span>
+        dominant: u32,
+        dark: bool,
+    }
+
+<span class="d">    /// `argb8888`, premultiplied, bytes `[B, G, R, A]`, rows top to bottom</span>
+<span class="d">    /// with a stride of `width * 4` — what `Fourcc::Argb8888` means to the</span>
+<span class="d">    /// compositor. Nothing between the two ends repacks it.</span>
+<span id="protocol-patch-data"></span>    <span class="k">record</span> patch-data {
+        width: u32,
+        height: u32,
+        pixels: list&lt;u8&gt;,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

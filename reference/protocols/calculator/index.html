@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:calculator — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The calculator&#x27;s tape, spoken to.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:calculator</h1>
+<p class="lead">Version 2.0.0. The calculator&#x27;s tape, spoken to.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>calculator/tape</code></td><td><code>tape</code></td><td>The tape: what was calculated, and calculating more</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#tape"><code>tape</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:calculator@2.0.0;
+
+<span class="d">/// `calculator/tape`: the calculator&#x27;s tape, spoken to. A</span>
+<span class="d">/// person at the terminal writes a `request`; the calculator answers each with</span>
+<span class="d">/// one `response`, from the same store its window&#x27;s page is answered from —</span>
+<span class="d">/// so a line calculated here is on the tape there, because both are the same</span>
+<span class="d">/// tape.</span>
+<span class="d">///</span>
+<span class="d">/// The tape is longer than one answer, so its lines come in chunks, the</span>
+<span class="d">/// newest first. A chunk says `more`, and `stream`, the id</span>
+<span class="d">/// of what is left: `next` of that id asks for the chunk after, which is</span>
+<span class="d">/// older, and `stop` ends it early. A stream is one reading: a line printed</span>
+<span class="d">/// after it began is not in it. The calculator holds sixty-four streams of a</span>
+<span class="d">/// conversation and refuses one more.</span>
+<span class="d">///</span>
+<span class="d">/// What the calculator has calculated it holds nowhere but in its store.</span>
+<span class="d">/// Of a conversation it holds only how far each stream of</span>
+<span class="d">/// it has got, which ends with the conversation.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the views name it as usual.</span>
+<span id="tape"></span><span class="k">interface</span> tape {
+<span id="tape-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// One line calculated and printed on the tape: an expression, `name</span>
+<span class="d">        /// = expression` for a variable, `name(x) = expression` for a</span>
+<span class="d">        /// function. As a line entered in the calculator&#x27;s window.</span>
+        evaluate(string),
+<span class="d">        /// The tape&#x27;s lines, the newest first.</span>
+        lines,
+<span class="d">        /// The variable register, by name.</span>
+        variables,
+<span class="d">        /// The function register, by name.</span>
+        functions,
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+    }
+
+<span id="tape-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// The line as it was printed.</span>
+        printed(line),
+        lines(line-batch),
+        variables(list&lt;variable&gt;),
+        functions(list&lt;function&gt;),
+<span class="d">        /// A line that cannot be calculated: nothing was printed.</span>
+        failed(mistake),
+<span class="d">        /// The calculator could not answer: its store did not; or what was</span>
+<span class="d">        /// asked is no stream of this conversation, or one too many.</span>
+        refused(string),
+        stopped,
+    }
+
+<span id="tape-line-batch"></span>    <span class="k">record</span> line-batch { items: list&lt;line&gt;, more: bool, %stream: u64 }
+
+<span id="tape-line"></span>    <span class="k">record</span> line {
+<span class="d">        /// Its place on the tape, from 1.</span>
+        seq: u64,
+<span class="d">        /// What was entered.</span>
+        input: string,
+        kind: line-kind,
+<span class="d">        /// The variable or the function it set.</span>
+        name: option&lt;string&gt;,
+<span class="d">        /// What it came to, as the tape prints it; none for a function.</span>
+        value: option&lt;string&gt;,
+    }
+
+<span class="d">    /// What a line did: calculated a value, set a variable, or defined a function.</span>
+<span id="tape-line-kind"></span>    <span class="k">enum</span> line-kind { value, variable, function }
+
+<span id="tape-variable"></span>    <span class="k">record</span> variable { name: string, value: string }
+
+<span id="tape-function"></span>    <span class="k">record</span> function { name: string, params: list&lt;string&gt;, body: string }
+
+<span id="tape-mistake"></span>    <span class="k">record</span> mistake {
+<span class="d">        /// What is wrong.</span>
+        message: string,
+<span class="d">        /// The column of the line it is wrong at, from 0.</span>
+        at: u32,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:packages — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Installing, updating and refreshing the catalog are jobs, answered with their state at once.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:packages</h1>
+<p class="lead">Version 4.2.0. Installing, updating and refreshing the catalog are jobs, answered with their state at once.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:packages@4.2.0;
+
+<span class="d">/// `vir6il/packages`, answered by the runtime itself. Applications&#x27; backend is the one app the policy grants it.</span>
+<span class="d">/// The app speaks, one request a turn; the runtime answers each at once.</span>
+<span class="d">///</span>
+<span class="d">/// Nothing here waits for a download: installing, updating and refreshing the</span>
+<span class="d">/// catalog are jobs, answered with their state at once. A job is then waited</span>
+<span class="d">/// for on a conversation of its own,</span>
+<span class="d">/// `vir6il/packages/next`, so that the wait holds up nothing that is asked</span>
+<span class="d">/// here meanwhile.</span>
+<span class="d">///</span>
+<span class="d">/// The catalog, the installed apps and an icon come in chunks where they do</span>
+<span class="d">/// not fit one answer. A chunk says `more`, and `stream`,</span>
+<span class="d">/// the id of what is left: `next` of that id asks for the chunk after, and</span>
+<span class="d">/// `stop` ends it early. Each stream is one reading, taken when it was asked</span>
+<span class="d">/// for; several of one conversation are read in any order, and the runtime</span>
+<span class="d">/// holds sixty-four of them. `stream` is a WIT keyword, written `%stream`.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The registries packages are listed and installed from.</span>
+        sources,
+<span class="d">        /// Adds a source, or replaces the one of that name.</span>
+        set-source(source-settings),
+        remove-source(string),
+<span class="d">        /// The catalog from what was last read of each source. With `true`,</span>
+<span class="d">        /// a refresh job is started and answered `job` instead; the catalog</span>
+<span class="d">        /// is asked for again when it has ended.</span>
+        catalog(bool),
+<span class="d">        /// An icon&#x27;s bytes, by its blob hash in hex: an installed app&#x27;s from</span>
+<span class="d">        /// the store, a catalog entry&#x27;s from its release.</span>
+        icon(string),
+<span class="d">        /// What installing these would do, without doing it.</span>
+        plan(list&lt;wanted&gt;),
+<span class="d">        /// Starts installing or updating these; answered `job`.</span>
+        install(list&lt;wanted&gt;),
+<span class="d">        /// With no app named, every installed app that came from a source and</span>
+<span class="d">        /// has a higher build there; answered `job`.</span>
+        update(list&lt;string&gt;),
+        uninstall(list&lt;string&gt;),
+<span class="d">        /// The installed apps.</span>
+        installed,
+<span class="d">        /// A job&#x27;s state, once it is no longer what was last seen: `after` is</span>
+<span class="d">        /// the `last` of the state the asker has, zero for none. Answered at</span>
+<span class="d">        /// once when the state differs or the job has ended; otherwise when</span>
+<span class="d">        /// it changes, or after `wait-ms`, thirty seconds at most, with the</span>
+<span class="d">        /// state unchanged and `last` equal to `after`.</span>
+        job(job-wait),
+        cancel(u64),
+<span class="d">        /// Removes an app&#x27;s website data without uninstalling it.</span>
+        forget-website-data(string),
+<span class="d">        /// Puts an installed app in the runtime&#x27;s autostart set, or takes it</span>
+<span class="d">        /// out: Applications&#x27; &quot;Start with the system&quot;.</span>
+        set-autostart(autostart-request),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+<span class="d">        /// Whether the runtime can be restarted from here: `done`, or</span>
+<span class="d">        /// `refused` with why not — a runtime no unit starts again</span>
+<span class="d">        /// (2026-11-10; `restart` below).</span>
+        can-restart,
+<span class="d">        /// The runtime started again, on what is installed now: what an</span>
+<span class="d">        /// update of the window system, of WebKit or of the runtime itself</span>
+<span class="d">        /// needs to take effect. Answered `done`, then the runtime ends for its</span>
+<span class="d">        /// unit to start it again, every window closing; `refused` with why</span>
+<span class="d">        /// where nothing would start it again (`can-restart`).</span>
+        restart,
+<span class="d">        /// One app started again, on what is installed now:</span>
+<span class="d">        /// its windows closed and its instances ended, then what held it</span>
+<span class="d">        /// brought back — its windows opened again at their addresses, its</span>
+<span class="d">        /// backend started where it starts with the system or has a glance.</span>
+<span class="d">        /// Answered `done` once it is begun; `installed` then says which</span>
+<span class="d">        /// build runs. `refused` for an app that runs inside vir6il (a native</span>
+<span class="d">        /// one, WebKit): that is `restart`&#x27;s.</span>
+        restart-app(string),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        sources(list&lt;source-view&gt;),
+        catalog(catalog-page),
+        icon(icon-chunk),
+        plan(result&lt;plan, string&gt;),
+        job(job-state),
+        installed(installed-page),
+<span class="d">        /// The app-ids removed.</span>
+        uninstalled(list&lt;string&gt;),
+        done,
+        refused(string),
+        stopped,
+    }
+
+<span id="conversation-source-settings"></span>    <span class="k">record</span> source-settings {
+        name: string,
+<span class="d">        /// `owner/name` on GitHub.</span>
+        repository: string,
+<span class="d">        /// The API&#x27;s base URL; none is `https://api.github.com`.</span>
+        api: option&lt;string&gt;,
+<span class="d">        /// Write-only: never read back. None keeps the one there is, `&quot;&quot;`</span>
+<span class="d">        /// clears it.</span>
+        token: option&lt;string&gt;,
+        prereleases: bool,
+<span class="d">        /// Accept releases that are not immutable.</span>
+        mutable: bool,
+    }
+
+<span id="conversation-source-view"></span>    <span class="k">record</span> source-view {
+        name: string,
+        repository: string,
+        api: string,
+        has-token: bool,
+        prereleases: bool,
+        mutable: bool,
+<span class="d">        /// Whether this is vir6il&#x27;s own catalog, the one registry native apps</span>
+<span class="d">        /// come from: what it is, not what it is called.</span>
+        catalog: bool,
+<span class="d">        /// How many apps its last reading offers.</span>
+        apps: u32,
+        refreshed-seconds-ago: option&lt;u64&gt;,
+<span class="d">        /// Why its last refresh failed, such as GitHub&#x27;s rate limit.</span>
+        failed: option&lt;string&gt;,
+    }
+
+<span id="conversation-catalog-page"></span>    <span class="k">record</span> catalog-page {
+        items: list&lt;catalog-entry&gt;,
+        more: bool,
+        %stream: u64,
+<span class="d">        /// Since the oldest reading among the sources; none when one was</span>
+<span class="d">        /// never read.</span>
+        refreshed-seconds-ago: option&lt;u64&gt;,
+    }
+
+<span class="d">    /// One app a source offers: its highest build there.</span>
+<span id="conversation-catalog-entry"></span>    <span class="k">record</span> catalog-entry {
+        source: string,
+        app-id: string,
+        build: string,
+        title: string,
+        description: string,
+<span class="d">        /// The manifest&#x27;s `type`.</span>
+        kind: string,
+<span class="d">        /// The blob hash of the app&#x27;s icon, in hex.</span>
+        icon: option&lt;string&gt;,
+<span class="d">        /// `terminal`, `launcher`, `one-window`, `many-windows`; none: headless.</span>
+        ui: option&lt;string&gt;,
+<span class="d">        /// What its package holds, before deduplication.</span>
+        bytes: u64,
+        files: u32,
+        platform: option&lt;string&gt;,
+<span class="d">        /// What is installed now, from any source.</span>
+        installed-build: option&lt;string&gt;,
+<span class="d">        /// Error: why it cannot be installed here.</span>
+        offered: result&lt;_, string&gt;,
+    }
+
+<span id="conversation-icon-chunk"></span>    <span class="k">record</span> icon-chunk { bytes: list&lt;u8&gt;, total: u64, more: bool, %stream: u64 }
+
+<span id="conversation-wanted"></span>    <span class="k">record</span> wanted { app-id: string, build: option&lt;string&gt;, source: option&lt;string&gt; }
+<span id="conversation-autostart-request"></span>    <span class="k">record</span> autostart-request { app-id: string, autostart: bool }
+
+<span id="conversation-plan"></span>    <span class="k">record</span> plan {
+        steps: list&lt;plan-step&gt;,
+<span class="d">        /// What the store lacks, after deduplication.</span>
+        download-bytes: u64,
+        download-files: u32,
+<span class="d">        /// How many of the packages&#x27; files the store already holds.</span>
+        present-files: u32,
+<span class="d">        /// What the plan&#x27;s apps need of the machine and it lacks, every kind</span>
+<span class="d">        /// in plain words: `libfoo.so.1`, `font Noto Sans`.</span>
+<span class="d">        /// Not empty refuses from the GUI.</span>
+        missing: list&lt;string&gt;,
+<span class="d">        /// The same, as data: what a provisioner plans with — `machine`.</span>
+<span class="d">        /// </span>
+        requirements: list&lt;requirement&gt;,
+    }
+
+<span class="d">    /// What an app needs of the machine and it lacks.</span>
+<span id="conversation-requirement"></span>    <span class="k">record</span> requirement {
+<span class="d">        /// Its field in `requires`: `libraries`, `elements`, `programs`,</span>
+<span class="d">        /// `data` or `fonts`.</span>
+        kind: string,
+<span class="d">        /// The soname, element, program, data path or font family.</span>
+        name: string,
+<span class="d">        /// The least version, where the manifest states one.</span>
+        floor: option&lt;string&gt;,
+<span class="d">        /// The app that needs it, and how the install reaches it: the</span>
+<span class="d">        /// requested app, then every dependency between it and `app-id`.</span>
+        app-id: string,
+        path: list&lt;string&gt;,
+    }
+
+<span id="conversation-plan-step"></span>    <span class="k">record</span> plan-step {
+        app-id: string,
+        build: string,
+        replaces: option&lt;string&gt;,
+<span class="d">        /// `requested`, or `needed by &lt;app-id&gt;`.</span>
+        reason: string,
+        source: string,
+    }
+
+<span id="conversation-job-wait"></span>    <span class="k">record</span> job-wait {
+        id: u64,
+        after: u64,
+<span class="d">        /// Zero does not wait: the state as it is.</span>
+        wait-ms: u32,
+    }
+
+<span id="conversation-job-state"></span>    <span class="k">record</span> job-state {
+        id: u64,
+<span class="d">        /// `install`, `update`, `refresh`.</span>
+        kind: string,
+<span class="d">        /// What it is about: the apps asked for, or the sources refreshed.</span>
+        subject: string,
+        queued-behind: u32,
+<span class="d">        /// `queued`, `planning`, `downloading`, `validating`, `applying`,</span>
+<span class="d">        /// `done`, `failed`.</span>
+        phase: string,
+        done-bytes: u64,
+        total-bytes: u64,
+        done-files: u32,
+        total-files: u32,
+<span class="d">        /// None while it runs.</span>
+        outcome: option&lt;result&lt;list&lt;plan-step&gt;, string&gt;&gt;,
+<span class="d">        /// The mark of this state, to wait from: it rises with every change</span>
+<span class="d">        /// of the job, and is never zero.</span>
+        last: u64,
+    }
+
+<span id="conversation-installed-page"></span>    <span class="k">record</span> installed-page { items: list&lt;installed-app&gt;, more: bool, %stream: u64 }
+
+<span id="conversation-installed-app"></span>    <span class="k">record</span> installed-app {
+        app-id: string,
+        build: string,
+        title: string,
+        description: string,
+        kind: string,
+        icon: option&lt;string&gt;,
+        ui: option&lt;string&gt;,
+<span class="d">        /// None: installed from a directory.</span>
+        source: option&lt;string&gt;,
+<span class="d">        /// The release it was installed from.</span>
+        tag: option&lt;string&gt;,
+<span class="d">        /// A higher build its source offers, if there is one.</span>
+        update: option&lt;string&gt;,
+<span class="d">        /// The build its running instances still run, where it is not the</span>
+<span class="d">        /// one installed: an update installed while the app ran applies when</span>
+<span class="d">        /// it next starts.</span>
+        runs-build: option&lt;string&gt;,
+        dependents: list&lt;string&gt;,
+<span class="d">        /// Error: why Applications may not remove it.</span>
+        removable: result&lt;_, string&gt;,
+<span class="d">        /// In the autostart set. A glance&#x27;s app is not, though</span>
+<span class="d">        /// it starts.</span>
+        autostart: bool,
+<span class="d">        /// As Activity&#x27;s Storage page counts them.</span>
+        <span class="k">package</span>-bytes: u64,
+        data-bytes: u64,
+        website-data-bytes: u64,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

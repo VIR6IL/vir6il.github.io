@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:trail — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The record of who decided what an app may do, and of the system&#x27;s own acts — the entries Identity&#x27;s trail page shows — read, and checked that no entry was changed or taken away since it was written.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:trail</h1>
+<p class="lead">Version 1.0.0. The record of who decided what an app may do, and of the system&#x27;s own acts — the entries Identity&#x27;s trail page shows — read, and checked that no entry was changed or taken away since it was written.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:trail@1.0.0;
+
+<span class="d">/// `vir6il/trail`, answered by the runtime: the record of</span>
+<span class="d">/// who decided what an app may do, and of the system&#x27;s own acts — the entries</span>
+<span class="d">/// Identity&#x27;s trail page shows — read, and checked that no entry was changed</span>
+<span class="d">/// or taken away since it was written. Over ssh on a server,</span>
+<span class="d">/// where no Identity page is, it is the only way to it.</span>
+<span class="d">///</span>
+<span class="d">/// An administrator&#x27;s path: the terminal speaks it for an</span>
+<span class="d">/// administrator, whose rights name it, and the policy refuses anyone else</span>
+<span class="d">/// before it is asked. Nothing here changes the trail.</span>
+<span class="d">///</span>
+<span class="d">/// `entries` comes in chunks, each saying `more` and its</span>
+<span class="d">/// `stream`: `next` of that id asks for the chunk after, `stop` ends it.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span class="d">    /// Which entries; every one where nothing is named. All that are named</span>
+<span class="d">    /// hold.</span>
+<span id="conversation-filter"></span>    <span class="k">record</span> filter {
+<span class="d">        /// From this day or time on: `2026-10-07`, `2026-10-07T09:14:03.000Z`.</span>
+        since: option&lt;string&gt;,
+<span class="d">        /// Whose resources: a pattern, `location/**`, `notes/home/ben/**`.</span>
+        object: option&lt;string&gt;,
+<span class="d">        /// For this app.</span>
+        app: option&lt;string&gt;,
+<span class="d">        /// `person`, `operator`, `administrator`, `review` or `system`.</span>
+        actor: option&lt;string&gt;,
+<span class="d">        /// `permitted`, `withdrew`, `refused`, …: the trail&#x27;s verbs.</span>
+        verb: option&lt;string&gt;,
+    }
+
+<span id="conversation-entry"></span>    <span class="k">record</span> entry {
+<span class="d">        /// From 1, no gaps.</span>
+        seq: u64,
+<span class="d">        /// When, ISO 8601, UTC.</span>
+        at: string,
+<span class="d">        /// Who: `person local/ben`, `administrator local/ann`, `review`, …</span>
+        actor: string,
+        verb: string,
+<span class="d">        /// The resource: `location/precise`, `identity/users/dana`, …</span>
+        object: string,
+<span class="d">        /// The app a permit or a grant was for; empty for none.</span>
+        app: string,
+<span class="d">        /// What changed; empty for nothing more.</span>
+        detail: string,
+<span class="d">        /// A person&#x27;s reason, where they gave one; empty for none.</span>
+        note: string,
+<span class="d">        /// Its hash, hex.</span>
+        hash: string,
+    }
+
+<span id="conversation-entry-page"></span>    <span class="k">record</span> entry-page {
+        items: list&lt;entry&gt;,
+        more: bool,
+<span class="d">        /// The id to say `next` or `stop` with while `more`; zero in an answer</span>
+<span class="d">        /// that came whole.</span>
+        %stream: u64,
+    }
+
+<span class="d">    /// Whether every entry still follows from the one before.</span>
+<span id="conversation-checked"></span>    <span class="k">record</span> checked {
+        holds: bool,
+<span class="d">        /// How many entries were checked.</span>
+        entries: u64,
+<span class="d">        /// The last entry where it holds; the first where it does not.</span>
+        seq: u64,
+<span class="d">        /// The last entry&#x27;s hash, hex, where it holds.</span>
+        hash: string,
+<span class="d">        /// Why not, where it does not; empty where it holds.</span>
+        why: string,
+    }
+
+<span class="d">    /// The newest entry: what a copy kept elsewhere is checked against.</span>
+<span id="conversation-newest"></span>    <span class="k">record</span> newest {
+        seq: u64,
+        hash: string,
+    }
+
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+        entries(filter),
+        verify,
+        head,
+        next(u64),
+        stop(u64),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        entries(entry-page),
+        verdict(checked),
+        head(newest),
+        refused(string),
+        stopped,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

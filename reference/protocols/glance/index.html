@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:glance — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The one path a person grants.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:glance</h1>
+<p class="lead">Version 3.1.0. The one path a person grants.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#glance"><code>glance</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:glance@3.1.0;
+
+<span class="d">/// `desktop/glance`, the one path a person grants. An app that</span>
+<span class="d">/// declares `glance` in its manifest and was granted one by its owner draws a</span>
+<span class="d">/// square in the band, is told when the square is pressed, and may open a</span>
+<span class="d">/// popover under it: a page of its own.</span>
+<span class="d">///</span>
+<span class="d">/// Two conversations, because at rest exactly one side holds a turn and only</span>
+<span class="d">/// that side can start something:</span>
+<span class="d">///</span>
+<span class="d">/// * `glance/&lt;app-id&gt;` — the app holds the turn at rest and writes a new</span>
+<span class="d">///   square, or opens its popover.</span>
+<span class="d">/// * `glance/&lt;app-id&gt;/events` — the window system holds the turn at rest and</span>
+<span class="d">///   tells the app what changed about the band, or that its square was</span>
+<span class="d">///   pressed, which the app answers there.</span>
+<span class="d">///</span>
+<span class="d">/// Both are opened by the app, because the grant reads requestor → responder</span>
+<span class="d">/// and the person granted the app `desktop/glance`. Which side holds the turn</span>
+<span class="d">/// at rest is then a per-path convention, as it is for a shell page.</span>
+<span class="d">///</span>
+<span class="d">/// This is a protocol of its own and not part of the window system&#x27;s: an app</span>
+<span class="d">/// with a glance has no business seeing dock layouts, tile menus or the</span>
+<span class="d">/// overview.</span>
+<span id="glance"></span><span class="k">interface</span> glance {
+<span class="d">    /// What the app says. It holds this conversation&#x27;s turn at rest and writes</span>
+<span class="d">    /// when it has something.</span>
+<span id="glance-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// A new square. Refused over `max-square` bytes.</span>
+        square(square),
+<span class="d">        /// What to do about a press it was told of.</span>
+        opened(opening),
+<span class="d">        /// Nothing to say: the turn comes back.</span>
+        idle,
+<span class="d">        /// Opens its popover with no press, or takes the one that is open to</span>
+<span class="d">        /// another path. It is the app&#x27;s to know when: a timer</span>
+<span class="d">        /// that ended. A popover opened so takes no keyboard: the window a</span>
+<span class="d">        /// person types in keeps it, and its page sees nothing happen. And it</span>
+<span class="d">        /// is no menu: it stays, through a press anywhere else, until its page</span>
+<span class="d">        /// closes it or its square is pressed. Refused while</span>
+<span class="d">        /// the app has no square in the band: a glance in a group has the</span>
+<span class="d">        /// group&#x27;s.</span>
+        open(popover),
+<span class="d">        /// How many things wait for a person that they have not seen.</span>
+<span class="d">        /// Zero is none. It is the glance&#x27;s to count, and to</span>
+<span class="d">        /// take back to zero. On a square the app drew it changes nothing;</span>
+<span class="d">        /// where the app wrote no square, the dock draws it on the icon; in</span>
+<span class="d">        /// a group it is in the sum on the group&#x27;s square.</span>
+        waiting(u32),
+<span class="d">        /// The lock screen&#x27;s clock, while the app is told `locked`: an SVG</span>
+<span class="d">        /// document, drawn in an `&lt;img&gt;` at the size its own `width` and</span>
+<span class="d">        /// `height` say, as far as the screen has room — never inlined into</span>
+<span class="d">        /// the lock&#x27;s page. Refused over `max-square` bytes, from an app</span>
+<span class="d">        /// whose manifest does not declare `ui.lockscreen`, and while it is</span>
+<span class="d">        /// not told `locked`. Written again whenever it changes, as a square</span>
+<span class="d">        /// is; the lock screen shows its own time until one arrives.</span>
+        lock-face(list&lt;u8&gt;),
+    }
+
+<span class="d">    /// What the window system answers a request with.</span>
+<span id="glance-answer"></span>    <span class="k">variant</span> answer {
+<span class="d">        /// Taken.</span>
+        done,
+<span class="d">        /// Why not, as the app is told it.</span>
+        refused(string),
+    }
+
+<span class="d">    /// The square, in the form the app&#x27;s manifest declares.</span>
+<span class="d">    /// An app cannot mix them.</span>
+<span id="glance-square"></span>    <span class="k">variant</span> square {
+<span class="d">        /// An SVG document, drawn in an `&lt;img&gt;` — never inlined into the</span>
+<span class="d">        /// dock&#x27;s own DOM.</span>
+        svg(list&lt;u8&gt;),
+<span class="d">        /// Drawing instructions, replayed into a `&lt;canvas&gt;`.</span>
+<span class="d">        /// </span>
+        ops(list&lt;op&gt;),
+    }
+
+<span class="d">    /// What the app answers a press with.</span>
+<span id="glance-opening"></span>    <span class="k">variant</span> opening {
+<span class="d">        /// A popover under the square: a view of the app&#x27;s own page.</span>
+<span class="d">        /// Opened so, by a person&#x27;s press, it is a menu: it has</span>
+<span class="d">        /// the keyboard, and the window system closes it on a press anywhere</span>
+<span class="d">        /// but in it.</span>
+        popover(popover),
+<span class="d">        /// The app&#x27;s ordinary window, opened by the window system. The app</span>
+<span class="d">        /// gains no window-opening authority by it: `desktop/windows/*` stays</span>
+<span class="d">        /// the launcher&#x27;s.</span>
+        window,
+<span class="d">        /// Nothing: the answer is taken and nothing else happens.</span>
+        nothing,
+    }
+
+<span class="d">    /// What the window system says. It holds this conversation&#x27;s turn at rest.</span>
+<span class="d">    /// </span>
+<span id="glance-event"></span>    <span class="k">variant</span> event {
+<span class="d">        /// The band&#x27;s appearance changed: draw to match.</span>
+        appearance(appearance),
+<span class="d">        /// Draw your square again — the page that had it is gone.</span>
+<span class="d">        /// </span>
+        redraw,
+<span class="d">        /// Your square was pressed, and this is where it is on the screen.</span>
+<span class="d">        /// </span>
+        pressed(rect),
+<span class="d">        /// Your square is no longer shown: the person took it away, or the</span>
+<span class="d">        /// band has gone.</span>
+        gone,
+<span class="d">        /// The screen is locked, and your glance is the one its clock is</span>
+<span class="d">        /// drawn by: write a `lock-face`, in the lock&#x27;s ink, until</span>
+<span class="d">        /// `unlocked`. Only to an app that declares `ui.lockscreen`.</span>
+        locked(lock-look),
+<span class="d">        /// The lock has gone, or its clock is another&#x27;s: write no more.</span>
+        unlocked,
+    }
+
+<span class="d">    /// What the lock screen writes in, so that its clock is drawn to match:</span>
+<span class="d">    /// its text and the desktop&#x27;s accent, as 0xAARRGGBB. The lock is drawn</span>
+<span class="d">    /// over its own background, light or dark whatever the desktop is.</span>
+<span id="glance-lock-look"></span>    <span class="k">record</span> lock-look { text: u32, accent: u32 }
+
+<span class="d">    /// Logical pixels, with the output&#x27;s scale applied by the compositor as it</span>
+<span class="d">    /// is for every other geometry a page is given.</span>
+<span id="glance-rect"></span>    <span class="k">record</span> rect { x: s32, y: s32, width: s32, height: s32 }
+
+<span class="d">    /// A popover under the square: a view of the app&#x27;s own page,</span>
+<span class="d">    /// in a strip whose place and size are the window system&#x27;s.</span>
+<span class="d">    ///</span>
+<span class="d">    /// `path` is a path of the app&#x27;s own origin, beginning with `/` and at</span>
+<span class="d">    /// most 1 KiB: what the view loads, as `app://&lt;app-id&gt;&lt;path&gt;`. The strip</span>
+<span class="d">    /// hangs from the square, as wide as `width` says, from the band to the</span>
+<span class="d">    /// bottom of the output, and is transparent where the page draws nothing.</span>
+<span class="d">    /// The page draws its own box and says where it is: the input there is</span>
+<span class="d">    /// its own, and what is under the rest of the strip has it elsewhere.</span>
+<span class="d">    /// </span>
+<span id="glance-popover"></span>    <span class="k">record</span> popover { path: string, width: width }
+
+<span class="d">    /// How wide a popover&#x27;s strip is, in the sizes the window system offers:</span>
+<span class="d">    /// 220, 300 and 380 logical pixels. The app picks one.</span>
+<span id="glance-width"></span>    <span class="k">enum</span> width { narrow, regular, wide }
+
+<span class="d">    /// What the band looks like, so a square can be drawn to match: stage-3b.5</span>
+<span class="d">    /// §2&#x27;s `shell-settings`, narrowed to what a square needs. `background` is</span>
+<span class="d">    /// carried but not meant to be filled — a square is transparent and the</span>
+<span class="d">    /// band shows through it. `formats` is how a time or a</span>
+<span class="d">    /// date in it is written.</span>
+<span id="glance-appearance"></span>    <span class="k">record</span> appearance { dark: bool, text: u32, accent: u32, background: u32, formats: formats }
+
+<span class="d">    /// How the person has times and dates written, as system Settings keeps</span>
+<span class="d">    /// it: `hours` is `24` (14:05) or `12` (2:05 PM), `date` is `d.m.y`,</span>
+<span class="d">    /// `d/m/y`, `m/d/y` or `y-m-d`, and a date written out takes its order</span>
+<span class="d">    /// from it. `zone` is the computer&#x27;s time zone (`Europe/Berlin`), which a</span>
+<span class="d">    /// time in it is written in: it changes while the app</span>
+<span class="d">    /// runs, and the app&#x27;s own clock may not follow until it starts again.</span>
+<span class="d">    /// Display only: nothing a glance keeps is written so.</span>
+<span id="glance-formats"></span>    <span class="k">record</span> formats { hours: string, date: string, zone: string }
+
+<span class="d">    /// One drawing instruction of the `ops` form: a closed,</span>
+<span class="d">    /// enumerable set, so nothing is parsed as a document and there is no</span>
+<span class="d">    /// document to get wrong. Coordinates are in the square&#x27;s own 34 x 34</span>
+<span class="d">    /// logical pixels; a colour is 0xAARRGGBB.</span>
+<span id="glance-op"></span>    <span class="k">variant</span> op {
+<span class="d">        /// A stroked or filled path of straight segments, from the first</span>
+<span class="d">        /// point.</span>
+        path(path),
+<span class="d">        /// A circle or an arc of one, stroked.</span>
+        arc(arc),
+<span class="d">        /// A filled rectangle.</span>
+        rect(fill),
+<span class="d">        /// A line of text, at a size, anchored at its baseline.</span>
+        text(label),
+    }
+
+<span id="glance-path"></span>    <span class="k">record</span> path { points: list&lt;point&gt;, colour: u32, width: f32, closed: bool, fill: bool }
+<span id="glance-arc"></span>    <span class="k">record</span> arc { centre: point, radius: f32, from-degrees: f32, to-degrees: f32, colour: u32, width: f32 }
+<span id="glance-fill"></span>    <span class="k">record</span> fill { at: rect, colour: u32, radius: f32 }
+<span id="glance-label"></span>    <span class="k">record</span> label { text: string, at: point, size: f32, colour: u32, anchor: anchor, weight: u32 }
+
+<span id="glance-point"></span>    <span class="k">record</span> point { x: f32, y: f32 }
+
+<span class="d">    /// Which end of a line of text `label.at` names.</span>
+<span id="glance-anchor"></span>    <span class="k">enum</span> anchor { start, middle, end }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

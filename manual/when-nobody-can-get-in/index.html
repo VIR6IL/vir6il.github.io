@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When nobody can get in — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="This page is the document every installation of vir6il carries, as /opt/vir6il/current/share/doc/RESCUE.md: on a machine nobody can sign in to, it is there to read from a rescue boot too.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/" aria-current="page">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="when-nobody-can-get-in">When nobody can get in</h1>
+<p>This page is the document every installation of vir6il carries, as
+<code>/opt/vir6il/current/share/doc/RESCUE.md</code>: on a machine nobody can sign in to, it is there to read from a rescue boot
+too.</p>
+<p>A sealed machine (<code>sudo vir6il seal</code>) lets people in through vir6il alone, and nobody has <code>sudo</code>. If no administrator
+can log in any more — a lost key, a forgotten password, the last administrator removed by hand — root gets in at
+boot, and <code>vir6il-rescue</code> unseals the machine or lets someone in again. vir6il's runtime does not need to run for it.</p>
+<h2 id="1-root-at-boot">1. Root at boot</h2>
+<ol>
+<li>Start the machine. When the boot menu shows, press <strong>↓</strong> once and <strong>↑</strong> once, so that it stays. If it does not
+   show, hold <strong>Shift</strong> (a machine started from BIOS) or press <strong>Esc</strong> (a machine started from UEFI) while it starts.</li>
+<li>With the first entry chosen, press <strong>e</strong>.
+   * If a GRUB password was set when the machine was sealed, it asks for it now: user name <strong><code>root</code></strong>, then that
+     password.</li>
+<li>Find the line that starts with <strong><code>linux</code></strong>. Go to its end (<strong>End</strong>), type a space, and then exactly:</li>
+</ol>
+<p><code>systemd.unit=rescue.target SYSTEMD_SULOGIN_FORCE=1</code></p>
+<ol start="4">
+<li>Press <strong>Ctrl+X</strong> (or <strong>F10</strong>). The machine starts to a line ending in <strong>"Press Enter for maintenance"</strong>, or straight
+   to a prompt <strong><code>#</code></strong>. Press <strong>Enter</strong> if asked. Root's password is not asked: sealing locked it, and
+   <code>SYSTEMD_SULOGIN_FORCE=1</code> lets root in without one.</li>
+</ol>
+<p>Nothing of this is kept: the next start is as usual.</p>
+<p><strong>Without the boot line</strong> — a GRUB password nobody knows — start from Fedora's installation stick: <strong>Troubleshooting</strong>
+› <strong>Rescue a Fedora system</strong>, then <strong>1) Continue</strong>. It says where it put the machine's files (<code>/mnt/sysroot</code>); type
+<code>chroot /mnt/sysroot</code>, and go on with §2 there. Afterwards <code>exit</code>, and take the stick out before <code>reboot</code>.</p>
+<h2 id="2-what-vir6il-rescue-does">2. What <code>vir6il-rescue</code> does</h2>
+<p>Each command shows every step before it runs it, and asks once: type <strong><code>yes</code></strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/opt/vir6il/current/libexec/vir6il-rescue unseal</code></td>
+<td>Gives back what sealing changed, from <code>/etc/vir6il/seal.json5</code>: every account's shell, sudo through <code>wheel</code>, root's password, ssh, the services it switched off, GDM's sessions, the GRUB password. What was changed by hand since is listed and left. The next logins are Fedora's again.</td>
+</tr>
+<tr>
+<td><code>/opt/vir6il/current/libexec/vir6il-rescue make-administrator &lt;account&gt;</code></td>
+<td>Lets <code>&lt;account&gt;</code> enter vir6il and administer it, and on a sealed machine gives it vir6il's shell.</td>
+</tr>
+<tr>
+<td><code>/opt/vir6il/current/libexec/vir6il-rescue admit &lt;account&gt;</code></td>
+<td>The same, without administering.</td>
+</tr>
+<tr>
+<td><code>/opt/vir6il/current/libexec/vir6il-rescue password &lt;account&gt;</code></td>
+<td>Sets <code>&lt;account&gt;</code>'s password (<code>passwd</code>), typed twice.</td>
+</tr>
+</tbody>
+</table>
+<p>For a lost administrator, the shortest way back is usually:</p>
+<pre><code>/opt/vir6il/current/libexec/vir6il-rescue make-administrator ana
+/opt/vir6il/current/libexec/vir6il-rescue password ana
+systemctl reboot
+</code></pre>
+<p>and then Ana logs in, and administers the machine from within vir6il again.</p>
+<h2 id="3-what-sealing-does-not-do">3. What sealing does not do</h2>
+<p>Sealing keeps people out of vir6il's way. It does not keep them out of the disk: whoever takes the disk, or starts the
+machine from a stick, can read it — unless its file system is encrypted (Fedora's installer offers that, LUKS), which
+the seal's report says.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/when-something-goes-wrong/"><span>Before</span>When something goes wrong</a><a class="next" href="/manual/reporting-a-problem/"><span>Next</span>Reporting a problem</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

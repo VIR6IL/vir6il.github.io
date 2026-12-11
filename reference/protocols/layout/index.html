@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:layout — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Reads a protocol written in WIT and answers its layout, how each of its types lies in a message — the model a bundle&#x27;s packaging writes for every package it speaks.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:layout</h1>
+<p class="lead">Version 1.0.0. Reads a protocol written in WIT and answers its layout, how each of its types lies in a message — the model a bundle&#x27;s packaging writes for every package it speaks.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#compile"><code>compile</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:layout@1.0.0;
+
+<span class="d">/// `layout/compile`: reads a protocol written in WIT and</span>
+<span class="d">/// answers its layout, how each of its types lies in a message — the model a</span>
+<span class="d">/// bundle&#x27;s packaging writes for every package it speaks. Nothing is kept.</span>
+<span class="d">/// Any app may ask it.</span>
+<span id="compile"></span><span class="k">interface</span> compile {
+<span id="compile-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// A package&#x27;s WIT, whole, as one text.</span>
+        compile(string),
+        next(u64),
+        stop(u64),
+    }
+<span id="compile-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// The layout model, as the JSON the terminal reads, in chunks.</span>
+        compiled(piece),
+<span class="d">        /// What is wrong with it, each with where.</span>
+        refused(list&lt;refusal&gt;),
+        stopped,
+    }
+<span class="d">    /// A part of the model&#x27;s JSON, UTF-8.</span>
+<span id="compile-piece"></span>    <span class="k">record</span> piece { bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+<span class="d">    /// `at` is `line:column` in the text that was sent, where there is one;</span>
+<span class="d">    /// otherwise what the fault is of, a type&#x27;s name.</span>
+<span id="compile-refusal"></span>    <span class="k">record</span> refusal { at: string, message: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

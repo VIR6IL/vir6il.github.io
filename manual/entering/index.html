@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entering vir6il — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="vir6il runs on the machine all the time, for everyone. You enter it: its desktop at the machine&#x27;s screen, its terminal anywhere.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/" aria-current="page">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="entering-vir6il">Entering vir6il</h1>
+<p>vir6il runs on the machine all the time, for everyone. You <em>enter</em> it: its desktop at the machine's screen, its
+terminal anywhere.</p>
+<h2 id="who-may-enter">Who may enter</h2>
+<p>A person whose Linux account is in the group <code>vir6il-users</code>. Whoever installed vir6il is, and is its first
+administrator too. An administrator lets others in, from <strong>Settings › People</strong> on the desktop or <code>vir6il/people</code> in
+the terminal.</p>
+<blockquote>
+<p>After you are let in, <strong>log out and in once</strong>, so that your login has the new group.</p>
+</blockquote>
+<h2 id="the-command">The command</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vir6il</code></td>
+<td>the desktop, at the machine's own screen where the desktop is installed; the terminal anywhere else</td>
+</tr>
+<tr>
+<td><code>vir6il terminal</code></td>
+<td>vir6il's terminal, in this text window or over ssh</td>
+</tr>
+<tr>
+<td><code>vir6il desktop</code></td>
+<td>vir6il's desktop, at the machine's own screen</td>
+</tr>
+<tr>
+<td><code>vir6il status</code></td>
+<td>whether vir6il runs, and whether you may enter</td>
+</tr>
+</tbody>
+</table>
+<h2 id="at-the-screen">At the screen</h2>
+<ul>
+<li><strong>Fedora Workstation</strong>: in GNOME's login screen, choose <strong>vir6il</strong> in the list of sessions, then sign in as you
+  always do.</li>
+<li><strong>Fedora Server with the desktop</strong>: the machine starts into vir6il's login screen. Sign in with your Linux account's
+  name and password.</li>
+</ul>
+<p>One person is at the desktop at a time. Others can use vir6il's terminal over ssh meanwhile.</p>
+<p>To leave, open the launcher (the square at the start of the dock) and press the button at its foot: <strong>Lock</strong>,
+<strong>Sign out</strong>, <strong>Sleep</strong>, <strong>Restart</strong> or <strong>Turn off</strong>.</p>
+<h2 id="at-a-text-console">At a text console</h2>
+<p>On Linux's text consoles (Ctrl+Alt+F3 and the others), vir6il's own sign-in asks for your account and password. A
+person who may enter gets vir6il's terminal there. Any other account gets its own shell, as before, until the machine is
+sealed.</p>
+<h2 id="over-ssh">Over ssh</h2>
+<p>From another computer:</p>
+<pre><code>ssh you@machine
+vir6il terminal
+</code></pre>
+<p>On a <a href="/manual/sealing/">sealed</a> machine, the ssh login itself enters vir6il's terminal: <code>ssh -t you@machine</code>.</p>
+<h2 id="leaving-the-terminal">Leaving the terminal</h2>
+<p><strong>Ctrl+Q</strong> leaves vir6il's terminal. vir6il keeps running.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/install/"><span>Before</span>Installing</a><a class="next" href="/manual/sealing/"><span>Next</span>Sealing</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reference — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="This reference is for speaking to vir6il&#x27;s apps: from the terminal, from scripts, and through agents. It describes how an app is reached, how a conversation with it goes, and every protocol vir6il&#x27;s a">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/" aria-current="page">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="the-reference">The Reference</h1>
+<p>This reference is for speaking to vir6il's apps: from the terminal, from scripts, and through agents. It describes
+how an app is reached, how a conversation with it goes, and every protocol vir6il's apps speak.</p>
+<p>Writing apps of your own comes with Builder, in 2027 (<a href="/reference/builder/">Coming with Builder</a>). Until then, apps come from
+vir6il's catalog.</p>
+<h2 id="the-model-in-one-page">The model in one page</h2>
+<p><strong>An app is a program in a room of its own.</strong> It runs apart from the other apps and from the machine, and reaches
+only what it was allowed. Its backend is written in TypeScript, Python or Rust, and its windows are web pages.</p>
+<p><strong>An app offers resources.</strong> Its manifest names each path it answers on, the protocol it speaks there, and what it
+is. Notes answers on <code>notes/documents</code>, the calculator on <code>calculator/tape</code>. A resource is reached the same way by
+a person at the terminal, by another app, by a script and by an agent.</p>
+<p><strong>A protocol is written in WIT.</strong> It says what may be asked on a path and what comes back: a <code>request</code> with one case
+for each thing that may be asked, and a <code>response</code> with one case for each kind of answer. The protocol's <code>.wit</code> file
+is what the protocol is: <a href="/reference/protocols/">every protocol</a> is shown here from it.</p>
+<p><strong>A conversation is turns.</strong> Whoever asks writes a request; the app answers with a response. Both are read in
+place, in memory the two share, without being copied or encoded. An answer too long for one turn comes in chunks,
+each asked for by the reader, and can be stopped.</p>
+<p><strong>Permissions sit on resources.</strong> An app offers some of its resources to others under a permission with a label, and
+says who decides and for how long it may be given. Whoever asks is asked first, once or each time; the answer goes
+into the trail, and can be taken back.</p>
+<p><strong>Things stay in their rooms.</strong> Each app keeps what is made in it. An app that keeps things answers the <code>library</code>
+protocol, through which the Library, Pick, Share and every app with permission find and take them. There are no files
+and no paths on disk in any protocol.</p>
+<p><strong>Each person has their own.</strong> An app runs as one instance for each person, with that person's data. Nothing in a
+protocol says whose it is: the instance a person reaches is theirs.</p>
+</article>
+<p class="steps"><a class="next" href="/reference/protocols/"><span>Next</span>Every protocol</a></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:permits — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What each app may do for each person — the rows Settings › Permissions shows and changes — listed, set and withdrawn; and the review, which withdraws what an app has not used for a while.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:permits</h1>
+<p class="lead">Version 1.0.0. What each app may do for each person — the rows Settings › Permissions shows and changes — listed, set and withdrawn; and the review, which withdraws what an app has not used for a while.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:permits@1.0.0;
+
+<span class="d">/// `vir6il/permits`, answered by the runtime: what each app</span>
+<span class="d">/// may do for each person — the rows Settings › Permissions shows and</span>
+<span class="d">/// changes — listed, set and withdrawn; and the review, which withdraws what</span>
+<span class="d">/// an app has not used for a while. Over ssh on a server, where</span>
+<span class="d">/// no Settings is, it is the only way to them.</span>
+<span class="d">///</span>
+<span class="d">/// An administrator&#x27;s path: the terminal speaks it for an</span>
+<span class="d">/// administrator, whose rights name it, and the policy refuses anyone else</span>
+<span class="d">/// before it is asked. Every change goes to the trail: as the administrator&#x27;s,</span>
+<span class="d">/// or as the person&#x27;s own where the row is theirs.</span>
+<span class="d">///</span>
+<span class="d">/// `list` comes in chunks, each saying `more` and its</span>
+<span class="d">/// `stream`: `next` of that id asks for the chunk after, `stop` ends it.</span>
+<span class="d">///</span>
+<span class="d">/// `list` and `stream` are WIT keywords, written `%list` and `%stream`; the</span>
+<span class="d">/// views and the terminal name them as usual.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span class="d">    /// Which rows: one person&#x27;s (`local/ben`, `system`), one app&#x27;s, or both;</span>
+<span class="d">    /// every row where neither is named.</span>
+<span id="conversation-filter"></span>    <span class="k">record</span> filter {
+        subject: option&lt;string&gt;,
+        app: option&lt;string&gt;,
+    }
+
+<span class="d">    /// One row: a person, an app, the resources it covers, and what was</span>
+<span class="d">    /// decided of them.</span>
+<span id="conversation-permit"></span>    <span class="k">record</span> permit {
+<span class="d">        /// Whose: `local/ben`, `system`, …</span>
+        subject: string,
+        app: string,
+<span class="d">        /// The resources: `location/precise`, `notes/home/ben/**`, …</span>
+        pattern: string,
+<span class="d">        /// `always`, `while-in-use`; `not-allowed`, asked no more; or</span>
+<span class="d">        /// `refused`, said no once and asked again.</span>
+        state: string,
+<span class="d">        /// `person`, `operator`, `administrator`, `review` or `system`.</span>
+        decided-by: string,
+<span class="d">        /// When, ISO 8601, UTC.</span>
+        decided-at: string,
+<span class="d">        /// The trail&#x27;s entry that recorded it.</span>
+        trail: u64,
+    }
+
+<span id="conversation-permit-page"></span>    <span class="k">record</span> permit-page {
+        items: list&lt;permit&gt;,
+        more: bool,
+<span class="d">        /// The id to say `next` or `stop` with while `more`; zero in an answer</span>
+<span class="d">        /// that came whole.</span>
+        %stream: u64,
+    }
+
+<span class="d">    /// A row set. No subject: the asker&#x27;s own.</span>
+<span id="conversation-change"></span>    <span class="k">record</span> change {
+        subject: option&lt;string&gt;,
+        app: string,
+        pattern: string,
+<span class="d">        /// `always`, `while-in-use`, or `not-allowed`, which stops the asking.</span>
+        state: string,
+    }
+
+<span class="d">    /// A row, by what names it. No subject: the asker&#x27;s own.</span>
+<span id="conversation-row"></span>    <span class="k">record</span> row {
+        subject: option&lt;string&gt;,
+        app: string,
+        pattern: string,
+    }
+
+<span class="d">    /// The review&#x27;s settings.</span>
+<span id="conversation-review-settings"></span>    <span class="k">record</span> review-settings {
+        on: bool,
+<span class="d">        /// Days without use after which a permit is withdrawn.</span>
+        days: u32,
+<span class="d">        /// Whether `on` is the default — on where a window system is</span>
+<span class="d">        /// installed — rather than set.</span>
+        derived: bool,
+<span class="d">        /// Days the trail is kept.</span>
+        trail-days: u32,
+    }
+
+<span class="d">    /// What of the review is set; what is not named stays.</span>
+<span id="conversation-review-change"></span>    <span class="k">record</span> review-change {
+        on: option&lt;bool&gt;,
+        days: option&lt;u32&gt;,
+    }
+
+<span class="d">    /// &quot;Keep permissions when unused&quot;: one app left out of a person&#x27;s review,</span>
+<span class="d">    /// or taken back into it. No subject: the asker&#x27;s own.</span>
+<span id="conversation-keeping"></span>    <span class="k">record</span> keeping {
+        subject: option&lt;string&gt;,
+        app: string,
+        kept: bool,
+    }
+
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+        %list(filter),
+        permit(change),
+        withdraw(row),
+        review,
+        set-review(review-change),
+        keep(keeping),
+        next(u64),
+        stop(u64),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        permits(permit-page),
+        review(review-settings),
+<span class="d">        /// What was done, in a person&#x27;s words.</span>
+        done(string),
+        refused(string),
+        stopped,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

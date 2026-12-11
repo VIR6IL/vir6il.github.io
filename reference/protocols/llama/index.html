@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:llama — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `models`, `run`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:llama</h1>
+<p class="lead">Version 2.0.0. Its interfaces: <code>models</code>, <code>run</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#models"><code>models</code></a></li><li><a href="#run"><code>run</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:llama@2.0.0;
+
+<span class="d">/// `llama/models`: the local models, spoken by Agents</span>
+<span class="d">/// alone. A model is a GGUF file, kept in llama&#x27;s own blob storage under its</span>
+<span class="d">/// name; one is loaded at a time. A model that reads images has an image</span>
+<span class="d">/// reader, a second GGUF file put in under the model&#x27;s name with `.mmproj`</span>
+<span class="d">/// after it, and loaded with it.</span>
+<span class="d">///</span>
+<span class="d">/// A model is put in as a request in chunks: each chunk</span>
+<span class="d">/// says `more` while more follow, and is answered `next` with the stream&#x27;s</span>
+<span class="d">/// id; the last is answered `put`. A conversation that closes before the last</span>
+<span class="d">/// chunk leaves nothing.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` and `list` are WIT keywords, written `%stream` and `%list`; the</span>
+<span class="d">/// views name them as usual.</span>
+<span id="models"></span><span class="k">interface</span> models {
+<span id="models-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Every model kept, by name.</span>
+        %list,
+<span class="d">        /// A model&#x27;s bytes, in chunks: the first names it.</span>
+        put(model-chunk),
+<span class="d">        /// The model named, taken out; unloaded first if it was loaded.</span>
+        remove(string),
+<span class="d">        /// The model named, loaded to be run, unloading another: answered</span>
+<span class="d">        /// once it is, which for some gigabytes takes seconds.</span>
+        load(string),
+<span class="d">        /// The model loaded, unloaded.</span>
+        unload,
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`.</span>
+        stop(u64),
+    }
+
+<span id="models-response"></span>    <span class="k">variant</span> response {
+        models(list&lt;model&gt;),
+<span class="d">        /// The chunk of a model after the last one is wanted.</span>
+        next(u64),
+        put(model),
+        removed,
+        loaded(loaded),
+        unloaded,
+<span class="d">        /// Not done, and why: no such model, or not one llama.cpp reads.</span>
+        refused(string),
+        stopped,
+    }
+
+<span id="models-model-chunk"></span>    <span class="k">record</span> model-chunk {
+<span class="d">        /// One path segment: lowercase words and digits, dashes and dots.</span>
+        name: string,
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span id="models-model"></span>    <span class="k">record</span> model {
+        name: string,
+<span class="d">        /// Its size in bytes, its image reader&#x27;s with it.</span>
+        size: u64,
+        loaded: bool,
+<span class="d">        /// Whether it has an image reader.</span>
+        sees: bool,
+    }
+
+<span id="models-loaded"></span>    <span class="k">record</span> loaded {
+        name: string,
+<span class="d">        /// How long loading took, in milliseconds.</span>
+        ms: u32,
+<span class="d">        /// The tokens its context holds.</span>
+        context: u32,
+<span class="d">        /// The threads it is run on.</span>
+        threads: u32,
+<span class="d">        /// What it runs on: the GPU&#x27;s name, or `CPU`.</span>
+        device: string,
+<span class="d">        /// Whether it reads images.</span>
+        sees: bool,
+    }
+}
+
+<span class="d">/// `llama/run`: one completion at a time of the model loaded, or of the one</span>
+<span class="d">/// named, loaded first. The chat and the tools are written as the OpenAI API</span>
+<span class="d">/// writes them, in JSON; the model&#x27;s own template makes the prompt of them,</span>
+<span class="d">/// and its parser reads the answer back as text, thinking and calls.</span>
+<span class="d">///</span>
+<span class="d">/// A completion names its session: what llama read of a session&#x27;s chat is</span>
+<span class="d">/// kept, up to four sessions at once, and the next completion of it reads</span>
+<span class="d">/// only from where its chat parts from what was kept.</span>
+<span class="d">///</span>
+<span class="d">/// An image is given before a completion that names it, in parts, and kept</span>
+<span class="d">/// for as long as this conversation is open: a message names it as</span>
+<span class="d">/// `{&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: &quot;vir6il-image:&lt;hash&gt;&quot;}}`.</span>
+<span class="d">///</span>
+<span class="d">/// The answer comes in chunks as it is written. `next` is answered once there</span>
+<span class="d">/// is something new; `stop` ends it, and so does closing the conversation.</span>
+<span id="run"></span><span class="k">interface</span> run {
+<span id="run-request"></span>    <span class="k">variant</span> request {
+        complete(completion),
+<span class="d">        /// A part of an image, kept under its hash once the last has come:</span>
+<span class="d">        /// answered `seen`.</span>
+        see(image-part),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The completion with this id ended early: answered `stopped`.</span>
+        stop(u64),
+    }
+
+<span id="run-response"></span>    <span class="k">variant</span> response {
+        written(piece-batch),
+        seen,
+<span class="d">        /// Not begun, or not gone on, and why: another completion is being</span>
+<span class="d">        /// written, the chat is longer than the context, the model failed.</span>
+        refused(string),
+        stopped,
+    }
+
+<span id="run-completion"></span>    <span class="k">record</span> completion {
+<span class="d">        /// The model to run: loaded if another is.</span>
+        model: string,
+<span class="d">        /// The session it continues: Agents&#x27; conversation with its asker.</span>
+        session: u64,
+<span class="d">        /// A JSON array of OpenAI chat messages: `role`, `content`,</span>
+<span class="d">        /// `tool_calls`, `tool_call_id`.</span>
+        messages: string,
+<span class="d">        /// A JSON array of OpenAI function tools; `[]` for none.</span>
+        tools: string,
+<span class="d">        /// The most tokens it may write.</span>
+        max-tokens: u32,
+    }
+
+<span id="run-image-part"></span>    <span class="k">record</span> image-part {
+<span class="d">        /// SHA-256 of the image&#x27;s bytes, in hex.</span>
+        hash: string,
+        bytes: list&lt;u8&gt;,
+<span class="d">        /// This part is the image&#x27;s last.</span>
+        last: bool,
+    }
+
+<span id="run-piece-batch"></span>    <span class="k">record</span> piece-batch { items: list&lt;piece&gt;, more: bool, %stream: u64 }
+
+<span id="run-piece"></span>    <span class="k">variant</span> piece {
+<span class="d">        /// What the answer&#x27;s text grew by.</span>
+        text(string),
+<span class="d">        /// What its thinking grew by, where the model thinks aloud.</span>
+        thinking(string),
+<span class="d">        /// The last: the answer as the template&#x27;s parser reads it.</span>
+        ended(ended),
+    }
+
+<span id="run-ended"></span>    <span class="k">record</span> ended {
+<span class="d">        /// An OpenAI assistant message in JSON: `content`,</span>
+<span class="d">        /// `reasoning_content`, `tool_calls`.</span>
+        message: string,
+<span class="d">        /// `done`, `length`, `context`.</span>
+        why: string,
+<span class="d">        /// Tokens read and written; of those read, the ones the session</span>
+<span class="d">        /// held already, which took no time.</span>
+        input: u32,
+        kept: u32,
+        output: u32,
+<span class="d">        /// From the request to the last token, in milliseconds.</span>
+        ms: u32,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

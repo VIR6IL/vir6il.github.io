@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:scripts — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `keeping`, `run`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:scripts</h1>
+<p class="lead">Version 3.0.0. Its interfaces: <code>keeping</code>, <code>run</code>.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>scripts/all</code></td><td><code>keeping</code></td><td>Your scripts: what there is, what each one does, keeping and removing them</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#keeping"><code>keeping</code></a></li><li><a href="#run"><code>run</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:scripts@3.0.0;
+
+<span class="d">/// `scripts/all`: your scripts — what there is, what each one</span>
+<span class="d">/// does, keeping and removing them. A script is a protocol of its own, in WIT,</span>
+<span class="d">/// and TypeScript that answers it; once deployed it is `scripts/&lt;name&gt;`.</span>
+<span class="d">///</span>
+<span class="d">/// A script saved here is its working copy: it is tried and</span>
+<span class="d">/// deployed by its person in Scripts&#x27; window, and neither is in any protocol.</span>
+<span id="keeping"></span><span class="k">interface</span> keeping {
+<span id="keeping-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Every script: its name, what it does, whether it is deployed. In</span>
+<span class="d">        /// chunks.</span>
+        %list,
+<span class="d">        /// One script whole: its working copy&#x27;s protocol and code.</span>
+        show(string),
+<span class="d">        /// A script&#x27;s working copy saved under its name, and checked: kept as</span>
+<span class="d">        /// written, with what is wrong with it, each at its line. What is</span>
+<span class="d">        /// deployed is not changed.</span>
+        save(draft),
+<span class="d">        /// A script given another name.</span>
+        rename(renamed),
+<span class="d">        /// A script removed.</span>
+        remove(string),
+<span class="d">        /// A trigger set on a script, or replaced under its name: the script</span>
+<span class="d">        /// runs by itself at its time or moment. A run so</span>
+<span class="d">        /// started needs the script approved for runs with nobody there.</span>
+        trigger(trigger),
+<span class="d">        /// A trigger of a script taken away.</span>
+        untrigger(trigger-name),
+<span class="d">        /// A script&#x27;s triggers.</span>
+        triggers(string),
+        next(u64),
+        stop(u64),
+    }
+
+<span id="keeping-trigger"></span>    <span class="k">record</span> trigger {
+        script: string,
+<span class="d">        /// Lower-case letters, digits and `-`; unique in the script.</span>
+        name: string,
+        at: when,
+<span class="d">        /// The request the script runs with, as JSON.</span>
+        request: string,
+<span class="d">        /// Also while nobody is signed in.</span>
+        unattended: bool,
+    }
+
+<span id="keeping-trigger-name"></span>    <span class="k">record</span> trigger-name { script: string, name: string }
+
+<span class="d">    /// When a trigger runs its script: at a time, again and again, or at a</span>
+<span class="d">    /// moment of the computer&#x27;s or its person&#x27;s.</span>
+<span id="keeping-when"></span>    <span class="k">variant</span> when {
+        time(schedule),
+<span class="d">        /// The computer came on.</span>
+        started,
+<span class="d">        /// The computer is going off.</span>
+        stopping,
+<span class="d">        /// Its person signed in.</span>
+        signed-in,
+    }
+
+<span class="d">    /// ISO 8601 throughout, as `vir6il:wakes` writes a schedule.</span>
+<span id="keeping-schedule"></span>    <span class="k">record</span> schedule {
+<span class="d">        /// The first time: an instant, or a time on this computer&#x27;s clock</span>
+<span class="d">        /// (`2026-12-01T07:00`).</span>
+        start: string,
+<span class="d">        /// How long from one to the next: `P1D`, `PT10M`. None: once.</span>
+        every: option&lt;string&gt;,
+        until: option&lt;string&gt;,
+    }
+
+<span id="keeping-draft"></span>    <span class="k">record</span> draft {
+<span class="d">        /// Lower-case letters, digits and `-`; at most 64; not `all`, `told`</span>
+<span class="d">        /// or `wake`.</span>
+        name: string,
+<span class="d">        /// What it is asked with and answers: `record request` or `variant</span>
+<span class="d">        /// request`, `response`, and the types they use. No `package` line</span>
+<span class="d">        /// and no `interface`.</span>
+        protocol: string,
+<span class="d">        /// TypeScript: a default export from the request to the response.</span>
+<span class="d">        /// What it takes and gives of the system&#x27;s shapes is its protocol&#x27;s.</span>
+<span class="d">        /// </span>
+        code: string,
+    }
+
+<span id="keeping-renamed"></span>    <span class="k">record</span> renamed { %from: string, to: string }
+
+<span id="keeping-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// A script&#x27;s triggers.</span>
+        triggers(list&lt;trigger&gt;),
+        scripts(script-batch),
+        script(script),
+<span class="d">        /// Saved: its name and what it does, as its protocol says.</span>
+        saved(listed),
+<span class="d">        /// Not saved: what is wrong.</span>
+        faults(list&lt;fault&gt;),
+        done,
+        refused(string),
+        stopped,
+    }
+
+<span id="keeping-script-batch"></span>    <span class="k">record</span> script-batch { items: list&lt;listed&gt;, more: bool, %stream: u64 }
+
+<span id="keeping-listed"></span>    <span class="k">record</span> listed {
+        name: string,
+<span class="d">        /// The doc comment of its `request`.</span>
+        about: string,
+<span class="d">        /// Deployed: what calls, triggers and shares run.</span>
+        approved: bool,
+    }
+
+<span id="keeping-script"></span>    <span class="k">record</span> script {
+        name: string,
+        about: string,
+        protocol: string,
+        code: string,
+        approved: bool,
+<span class="d">        /// When it was last saved, as an instant.</span>
+        saved: string,
+    }
+
+<span class="d">    /// What is wrong with a draft: in `protocol` or `code`, at `line:column`</span>
+<span class="d">    /// of that part as it was sent.</span>
+<span id="keeping-fault"></span>    <span class="k">record</span> fault { part: string, at: string, message: string }
+}
+
+<span class="d">/// `runner/run/&lt;id&gt;`: one run of one script, between Scripts,</span>
+<span class="d">/// which opens it, and the runner instance it starts, which runs the code and</span>
+<span class="d">/// asks for nothing but through it. Turns go back and forth: Scripts loads and</span>
+<span class="d">/// starts; the runner asks, says and ends; Scripts answers each.</span>
+<span class="d">///</span>
+<span class="d">/// A shape&#x27;s body is streamed through it: the script wants</span>
+<span class="d">/// the next piece of what it was given (`want`, answered `piece`), and what</span>
+<span class="d">/// it gives is pulled from it piece by piece once it has returned (`pull`,</span>
+<span class="d">/// answered `given`). Scripts passes each piece through and keeps none.</span>
+<span id="run"></span><span class="k">interface</span> run {
+<span id="run-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The run&#x27;s modules, as JSON — `{ main, modules: { name: code } }` —</span>
+<span class="d">        /// in chunks: each but the last answered `next`, the last `loaded`.</span>
+        load(piece),
+<span class="d">        /// Runs it: which export, and the request as JSON.</span>
+        start(start),
+<span class="d">        /// The answer to the last `ask`, as JSON.</span>
+        answered(string),
+<span class="d">        /// The last `ask` refused, and why.</span>
+        refused(string),
+<span class="d">        /// The last `said` written: go on.</span>
+        heard,
+        next(u64),
+        stop(u64),
+<span class="d">        /// The next piece of a stream the script was given, as `want` asked.</span>
+        piece(flowing),
+<span class="d">        /// The next piece of a stream the script gave: answered `given`.</span>
+        pull(u64),
+<span class="d">        /// A stream the script gave is not read further: answered `dropped`.</span>
+        drop(u64),
+    }
+
+<span id="run-start"></span>    <span class="k">record</span> start {
+        request: string,
+<span class="d">        /// How the run came about, as JSON: what `script:run` says.</span>
+        run: string,
+<span class="d">        /// The shapes the request carries, as JSON — `[{ &quot;field&quot;: &quot;picture&quot;,</span>
+<span class="d">        /// &quot;kind&quot;: &quot;picture&quot; }]`, each read as a stream — or empty for none.</span>
+        takes: string,
+    }
+
+<span class="d">    /// A piece of a shape&#x27;s stream, by its number in the run: bytes, or a</span>
+<span class="d">    /// table&#x27;s rows as JSON; `ended` with its last.</span>
+<span id="run-flowing"></span>    <span class="k">record</span> flowing {
+        %stream: u64,
+        bytes: list&lt;u8&gt;,
+        rows: string,
+        ended: bool,
+    }
+
+<span id="run-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// The chunk of the load after the last one is wanted.</span>
+        next(u64),
+        loaded,
+<span class="d">        /// A request the script wants made.</span>
+        ask(asked),
+<span class="d">        /// A line the script wrote.</span>
+        said(string),
+<span class="d">        /// Its answer, as JSON.</span>
+        returned(string),
+<span class="d">        /// What it threw, with its stack.</span>
+        threw(string),
+        stopped,
+<span class="d">        /// A request the script reads a chunk at a time (`for await`): its</span>
+<span class="d">        /// first chunk is wanted. Answered `answered` with `{ chunk, more,</span>
+<span class="d">        /// stream }` as JSON — the chunk as the answer&#x27;s JSON, whether more</span>
+<span class="d">        /// follows, and the number `next-chunk` and `stop-chunks` name it by.</span>
+        ask-chunks(asked),
+<span class="d">        /// The next chunk of a request `ask-chunks` began.</span>
+        next-chunk(u64),
+<span class="d">        /// The script reads no further (`break`): the rest is not wanted.</span>
+        stop-chunks(u64),
+<span class="d">        /// The next piece of a stream it was given is wanted: answered</span>
+<span class="d">        /// `piece`.</span>
+        want(u64),
+<span class="d">        /// It reads no further of a stream it was given: answered `heard`.</span>
+        stop-in(u64),
+<span class="d">        /// A piece of a stream it gave, as `pull` asked.</span>
+        given(flowing),
+<span class="d">        /// The stream `drop` named is let go.</span>
+        dropped,
+    }
+
+<span class="d">    /// `value` is the case&#x27;s payload as JSON; `null` for none.</span>
+<span id="run-asked"></span>    <span class="k">record</span> asked { url: string, case: string, value: string }
+
+<span class="d">    /// A part of a text, UTF-8.</span>
+<span id="run-piece"></span>    <span class="k">record</span> piece { bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

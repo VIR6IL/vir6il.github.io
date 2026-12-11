@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:app-storage — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A conversation over `app-storage/&lt;address&gt;` reads the package of the address&#x27;s app, at the build that was installed when the conversation opened.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:app-storage</h1>
+<p class="lead">Version 6.0.0. A conversation over <code>app-storage/&lt;address&gt;</code> reads the package of the address&#x27;s app, at the build that was installed when the conversation opened.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:app-storage@6.0.0;
+
+<span class="d">/// A conversation over `app-storage/&lt;address&gt;` reads the package of the</span>
+<span class="d">/// address&#x27;s app, at the build that was installed when the conversation opened.</span>
+<span class="d">/// The app writes a `request` on its turn; app storage answers with a `response`.</span>
+<span class="d">///</span>
+<span class="d">/// A conversation over `app-storage/installed`, which only the launcher and the</span>
+<span class="d">/// window system are granted, reads every installed package: `stat`, `fetch` and</span>
+<span class="d">/// `list` take paths whose first segment is an app-id, `list(&quot;&quot;)` lists the</span>
+<span class="d">/// app-ids, and `apps` answers summaries. Each request reads the roots as of</span>
+<span class="d">/// that request.</span>
+<span class="d">///</span>
+<span class="d">/// A blob longer than one answer holds comes in chunks, and so do the summaries.</span>
+<span class="d">/// A chunk says `more`, and `stream`, the id of what is</span>
+<span class="d">/// left: `next` of that id asks for the chunk after, and `stop` ends it early.</span>
+<span class="d">/// A stream is one reading: the blob, or the roots, as they were when it was</span>
+<span class="d">/// asked for. Several streams of one conversation are read in any order; app</span>
+<span class="d">/// storage holds sixty-four of them and refuses one more.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`, as `list` is `%list`; the</span>
+<span class="d">/// generated views name them as usual.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What `path` is.</span>
+        stat(string),
+<span class="d">        /// The blob at `path` from `offset`, in chunks of up to `max` bytes.</span>
+        fetch(read-range),
+<span class="d">        /// The entries of the tree at `path`; &quot;&quot; is the package&#x27;s root.</span>
+        %list(string),
+<span class="d">        /// Over `installed` only: summaries of installed apps, in app-id order.</span>
+        apps,
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+    }
+
+<span id="protocol-read-range"></span>    <span class="k">record</span> read-range {
+        path: string,
+<span class="d">        /// Where to begin: zero for the whole blob.</span>
+        offset: u64,
+<span class="d">        /// The most bytes a chunk may hold. Zero asks for none: the answer</span>
+<span class="d">        /// says `total` and begins no stream.</span>
+        max: u32,
+<span class="d">        /// Follow the bytes with one zero byte, not counted in `bytes`, when</span>
+<span class="d">        /// a chunk ends the blob: for a reader that needs a C string.</span>
+        nul-terminate: bool,
+    }
+
+<span id="protocol-response"></span>    <span class="k">variant</span> response {
+        stat(entry-info),
+        data(chunk),
+        entries(list&lt;entry&gt;),
+        failed(failure),
+        apps(app-page),
+        stopped,
+    }
+
+<span class="d">    /// As many summaries as fit the area, and whether any are left.</span>
+<span id="protocol-app-page"></span>    <span class="k">record</span> app-page { items: list&lt;app-summary&gt;, more: bool, %stream: u64 }
+
+<span id="protocol-app-summary"></span>    <span class="k">record</span> app-summary {
+        app-id: string,
+        title: string,
+        description: string,
+<span class="d">        /// What the app is written in: &quot;wasm&quot;, &quot;native&quot;, or a kind a runtime</span>
+<span class="d">        /// claims, like &quot;python&quot; or &quot;typescript&quot;. Never &quot;web&quot;:</span>
+<span class="d">        /// a GUI is not a stack.</span>
+        kind: string,
+<span class="d">        /// How the app is shown to a person: &quot;launcher&quot;,</span>
+<span class="d">        /// &quot;lock&quot;, &quot;one-window&quot; or &quot;many-windows&quot;. Absent for a headless</span>
+<span class="d">        /// app. The manifest nests `ui: { windows: &quot;one&quot; }`, where the noun is</span>
+<span class="d">        /// already in scope; a flat string carries it.</span>
+        ui: option&lt;string&gt;,
+        icon: option&lt;string&gt;,
+        build: string,
+<span class="d">        /// Which origins the app&#x27;s webviews may load, as its manifest declares</span>
+<span class="d">        /// them: &quot;own&quot; or &quot;any&quot;. &quot;own&quot; for an app with windows</span>
+<span class="d">        /// that places none; absent for an app without windows of its own.</span>
+        origins: option&lt;string&gt;,
+<span class="d">        /// What the app declares it can draw in the band, as its manifest</span>
+<span class="d">        /// declares it: &quot;svg&quot; or &quot;canvas&quot;. Absent for an app</span>
+<span class="d">        /// that declares none.</span>
+        glance: option&lt;string&gt;,
+<span class="d">        /// What the app receives from a share, as its manifest declares it:</span>
+<span class="d">        /// shapes and media types, comma-separated. Absent for</span>
+<span class="d">        /// an app that declares none.</span>
+        accepts: option&lt;string&gt;,
+<span class="d">        /// Where its window opens to receive a share.</span>
+        receive: option&lt;string&gt;,
+<span class="d">        /// What a person may pick from it and share into it, as its manifest</span>
+<span class="d">        /// declares it: comma-separated, as `accepts`. Absent</span>
+<span class="d">        /// for an app that offers none.</span>
+        offers: option&lt;string&gt;,
+<span class="d">        /// The address it picks files for other apps&#x27; pages on, as its</span>
+<span class="d">        /// manifest declares it. The browser&#x27;s alone.</span>
+        picker: option&lt;string&gt;,
+<span class="d">        /// The tint its windows have until a person chooses one, by name, as</span>
+<span class="d">        /// its manifest declares it (`ui.tint`). Absent for one that declares</span>
+<span class="d">        /// none.</span>
+        tint: option&lt;string&gt;,
+<span class="d">        /// Whether its glance can draw the lock screen&#x27;s clock, as its</span>
+<span class="d">        /// manifest declares it (`ui.lockscreen`).</span>
+        lockscreen: bool,
+<span class="d">        /// Its further tiles in the launcher, as its manifest declares them.</span>
+<span class="d">        /// Empty for an app that declares none.</span>
+        entries: list&lt;launcher-entry&gt;,
+<span class="d">        /// Whether it has a tile of its own in the launcher, as its manifest</span>
+<span class="d">        /// declares it (`ui.tile`): false for an app opened only by its</span>
+<span class="d">        /// entries.</span>
+        tile: bool,
+    }
+
+<span class="d">    /// A further tile of an app: its name, its icon&#x27;s path in the package,</span>
+<span class="d">    /// and the path its window opens at.</span>
+<span id="protocol-launcher-entry"></span>    <span class="k">record</span> launcher-entry { title: string, icon: string, path: string }
+
+<span id="protocol-entry-info"></span>    <span class="k">record</span> entry-info { kind: entry-kind, size: u64, content-<span class="k">type</span>: option&lt;string&gt; }
+<span id="protocol-entry-kind"></span>    <span class="k">enum</span> entry-kind { blob, tree }
+<span class="d">    /// `offset` is where these bytes begin in the blob, and `total` the</span>
+<span class="d">    /// blob&#x27;s length.</span>
+<span id="protocol-chunk"></span>    <span class="k">record</span> chunk { offset: u64, total: u64, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+<span id="protocol-entry"></span>    <span class="k">record</span> entry { name: string, kind: entry-kind }
+
+<span id="protocol-failure"></span>    <span class="k">variant</span> failure {
+        not-found(string),
+        not-a-blob(string),
+        not-a-tree(string),
+        invalid-path(string),
+<span class="d">        /// A request this conversation does not answer: `apps` over a package,</span>
+<span class="d">        /// `next` of a stream that is not open, one stream too many.</span>
+        refused(string),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

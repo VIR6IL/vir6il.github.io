@@ -3,183 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Start here — vir6il's manual</title>
-<!-- Not listed by search engines until the first release links the manual
-     from the homepage. vir6il's desktop opens this page in a window of its
-     Browser the first time a person arrives there. -->
+<title>Welcome to vir6il — vir6il's Manual</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="The start of vir6il's manual: the first things to know at vir6il's desktop.">
+<meta name="description" content="In vir6il every app lives in a room of its own. Apps work together only in the ways they are allowed, and what you make stays in the app that keeps it, not in files and folders.">
 <link rel="icon" type="image/svg+xml" href="/vir6il.svg">
-<style>
-  /* The homepage's colours and light mode (/index.html); its wordmark's face,
-     Syncopate, is for the word vir6il alone, not for a sentence. Read in
-     vir6il's own Browser too, on WebKit 2.54: no anchor positioning, no
-     `title` tooltips. */
-  :root {
-    --page: #1e2228;
-    --raised: #272c34;
-    --line: #333943;
-    --text: #e6e9ee;
-    --dim: #99a0ac;
-    --accent: #46cbd6;
-    --well: rgba(70, 203, 214, 0.14);
-    --glow: rgba(43, 162, 194, 0.20);
-    color-scheme: dark light;
-  }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --page: #f5f6f8;
-      --raised: #ffffff;
-      --line: #e1e4ea;
-      --text: #1e2228;
-      --dim: #5b6270;
-      --accent: #17809b;
-      --well: rgba(23, 128, 155, 0.10);
-      --glow: rgba(43, 162, 194, 0.16);
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background:
-      radial-gradient(56rem 28rem at 50% -6rem, var(--glow), transparent 70%)
-      var(--page);
-    color: var(--text);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Cantarell, sans-serif;
-  }
-  main {
-    max-width: 52rem;
-    margin: 0 auto;
-    padding: 3rem 1rem 3rem;
-  }
-  header { text-align: center; }
-  header img { width: 96px; height: 96px; }
-  h1 {
-    font-size: 1.9rem;
-    line-height: 1.25;
-    margin: 0.9rem 0 0.25rem;
-  }
-  .say { color: var(--dim); margin: 0 0 1.5rem; }
-  .intro {
-    max-width: 36rem;
-    margin: 0 auto 2.5rem;
-    text-align: center;
-    font-size: 1.05rem;
-  }
-  .beta { color: var(--dim); }
-  h2 {
-    margin: 0 0 1rem;
-    text-align: center;
-    font-size: 1.3rem;
-    line-height: 1.3;
-  }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .steps li, .problem {
-    padding: 1.2rem 1.25rem 1.3rem;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-  h3 { font-size: 1.05rem; line-height: 1.3; margin: 0 0 0.35rem; }
-  .steps p, .problem p { margin: 0; color: var(--dim); font-size: 0.95rem; }
-  .problem { margin: 2.5rem 0 0; }
-  .problem p + p { margin-top: 0.5rem; }
-  strong { color: var(--text); font-weight: 600; }
-  a { color: var(--accent); }
-  code {
-    font: 0.85rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    color: var(--text);
-    background: var(--well);
-    border-radius: 4px;
-    padding: 0.1em 0.35em;
-    white-space: nowrap;
-  }
-  .more {
-    margin: 2.5rem auto 0;
-    max-width: 34rem;
-    text-align: center;
-    color: var(--dim);
-  }
-  @media (max-width: 26rem) {
-    /* A long example may break, but only where it holds a plain space. */
-    code { white-space: normal; }
-  }
-</style>
+<link rel="stylesheet" href="/docs.css">
 </head>
 <body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/" aria-current="page">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
 <main>
-  <header>
-    <img src="/vir6il.svg" alt="vir6il's logo" width="96" height="96">
-    <h1>Welcome to vir6il</h1>
-    <p class="say">The start of vir6il's manual</p>
-  </header>
-
-  <p class="intro">
-    In vir6il every app lives in a room of its own. Apps work together only in the ways they
-    are allowed, and what you make stays in the app that keeps it, not in files and folders.
-    <span class="beta">This is a beta: things will change, and some will break.</span>
-  </p>
-
-  <section aria-labelledby="first-title">
-    <h2 id="first-title">The first things to know</h2>
-    <ul class="steps">
-      <li>
-        <h3>Open an app</h3>
-        <p>The square at the start of the dock opens the launcher. It shows every app you can
-        open.</p>
-      </li>
-      <li>
-        <h3>Your things, without files</h3>
-        <p>Each app keeps what you make in it, with as many labels as you like. The
-        <strong>Library</strong> shows it all, and <strong>Pick</strong> and
-        <strong>Share</strong> move things from one app to another.</p>
-      </li>
-      <li>
-        <h3>What an app may reach</h3>
-        <p>An app asks before it reaches something of yours. <strong>Settings › Permissions</strong>
-        lists everything you allowed, and you can take any of it back there.</p>
-      </li>
-      <li>
-        <h3>Apps and updates</h3>
-        <p><strong>Applications</strong> shows what is installed, what else is available, and the
-        updates for the apps, for vir6il and for Fedora. Installing and updating are for an
-        administrator.</p>
-      </li>
-      <li>
-        <h3>The terminal</h3>
-        <p>What an app offers can also be typed, in the <strong>Terminal</strong>: for example
-        <code>calculator/tape evaluate&nbsp;"2&nbsp;+&nbsp;3"</code>. From another computer, the same
-        terminal is reached over ssh with <code>vir6il&nbsp;terminal</code>.</p>
-      </li>
-      <li>
-        <h3>Lock, sign out, turn off</h3>
-        <p>The button at the foot of the launcher locks the screen, signs you out, puts the
-        computer to sleep, restarts it or turns it off.</p>
-      </li>
-    </ul>
-  </section>
-
-  <section class="problem" aria-labelledby="problem-title">
-    <h3 id="problem-title">Something wrong?</h3>
-    <p>Tell us in an issue on GitHub:
-    <a href="https://github.com/VIR6IL/vir6il/issues">github.com/VIR6IL/vir6il/issues</a>. Say what
-    you did, what you saw, and which vir6il you have: <strong>Applications › Updates</strong> shows it
-    under <em>This system</em>.</p>
-    <p>An issue is public. Leave out passwords, and anything you would not show a stranger.</p>
-  </section>
-
-  <p class="more">
-    The rest of this manual, on the desktop, the terminal, each app and administering vir6il,
-    is being written and comes here soon. <a href="/">vir6il.org</a>
-  </p>
+<article>
+<h1 id="welcome-to-vir6il">Welcome to vir6il</h1>
+<p>In vir6il every app lives in a room of its own. Apps work together only in the ways they are allowed, and what you
+make stays in the app that keeps it, not in files and folders.</p>
+<p>This is a beta: things will change, and some will break. <a href="/manual/this-release/">This release</a> says what is in it.</p>
+<h2 id="the-first-things-to-know">The first things to know</h2>
+<p><strong>Open an app.</strong> The square at the start of the dock opens the launcher. It shows every app you can open.</p>
+<p><strong>Your things, without files.</strong> Each app keeps what you make in it, with as many labels as you like. The <strong>Library</strong>
+shows it all, and <strong>Pick</strong> and <strong>Share</strong> move things from one app to another.</p>
+<p><strong>What an app may reach.</strong> An app asks before it reaches something of yours. <strong>Settings › Permissions</strong> lists
+everything you allowed, and you can take any of it back there.</p>
+<p><strong>Apps and updates.</strong> <strong>Applications</strong> shows what is installed, what else is available, and the updates for the apps,
+for vir6il and for Fedora. Installing and updating are for an administrator.</p>
+<p><strong>The terminal.</strong> What an app offers can also be typed, in the <strong>Terminal</strong>: for example
+<code>calculator/tape evaluate "2 + 3"</code>. From another computer, the same terminal is reached over ssh with
+<code>vir6il terminal</code>.</p>
+<p><strong>Lock, sign out, turn off.</strong> The button at the foot of the launcher locks the screen, signs you out, puts the
+computer to sleep, restarts it or turns it off.</p>
+<h2 id="in-this-manual">In this manual</h2>
+<ul>
+<li><strong><a href="/manual/words/">Words</a></strong>: what <em>room</em>, <em>glance</em>, <em>Pick</em> and the rest mean here.</li>
+<li><strong>Installing</strong>: <a href="/manual/before-you-install/">what vir6il needs</a>, <a href="/manual/install/">installing it</a>,
+  <a href="/manual/entering/">entering it</a>, <a href="/manual/sealing/">sealing a machine</a> and <a href="/manual/removing/">removing vir6il</a>.</li>
+<li><strong>Administering</strong>: <a href="/manual/updates/">updates</a>.</li>
+<li><strong>Help</strong>: <a href="/manual/when-something-goes-wrong/">when something goes wrong</a>,
+  <a href="/manual/when-nobody-can-get-in/">when nobody can get in</a>, and <a href="/manual/reporting-a-problem/">reporting a problem</a>.</li>
+</ul>
+<p>The pages on the desktop, the terminal, each app and the rest of administering are being written, and come here as
+they are done.</p>
+</article>
+<p class="steps"><a class="next" href="/manual/this-release/"><span>Next</span>This release</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
 </main>
+</div>
 </body>
 </html>

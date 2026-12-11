@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:shapes — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `types`, `takers`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:shapes</h1>
+<p class="lead">Version 1.0.0. Its interfaces: <code>types</code>, <code>takers</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#types"><code>types</code></a></li><li><a href="#takers"><code>takers</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:shapes@1.0.0;
+
+<span class="d">/// The system&#x27;s shapes: a picture, a text, a table, a link,</span>
+<span class="d">/// and a typed record.</span>
+<span class="d">/// And how far a long work is: no shape a path takes</span>
+<span class="d">/// or gives — it is not in `takers`&#x27; `shape` — but one record for every</span>
+<span class="d">/// protocol whose work takes time.</span>
+<span class="d">/// A protocol uses them for what it takes and gives — a script&#x27;s too — and a</span>
+<span class="d">/// path is found by them: one that takes a picture and gives one is a filter,</span>
+<span class="d">/// one that takes a text a row of the Share sheet for texts.</span>
+<span class="d">///</span>
+<span class="d">/// A shape&#x27;s content is streamed: its `body` is the first chunk of</span>
+<span class="d">/// A small value comes whole, `more` false; a large one goes</span>
+<span class="d">/// on as its receiver asks with `next`, in the `bytes` or `rows` case of the</span>
+<span class="d">/// variant it was sent in, for as long as the conversation lasts, and `stop`</span>
+<span class="d">/// ends it. A protocol that uses a shape carries those cases beside its own.</span>
+<span class="d">///</span>
+<span class="d">/// Kept small on purpose: a major version of this package is one of every</span>
+<span class="d">/// protocol that uses it.</span>
+<span id="types"></span><span class="k">interface</span> types {
+<span class="d">    /// A piece of bytes: the first in a shape&#x27;s `body`, the next ones in the</span>
+<span class="d">    /// `bytes` case of the variant it was sent in.</span>
+<span id="types-bytes-piece"></span>    <span class="k">record</span> bytes-piece { bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+<span class="d">    /// A piece of a table&#x27;s rows, the same way, in `rows`.</span>
+<span id="types-rows-piece"></span>    <span class="k">record</span> rows-piece { items: list&lt;row&gt;, more: bool, %stream: u64 }
+<span id="types-row"></span>    <span class="k">type</span> row = list&lt;cell&gt;;
+
+<span class="d">    /// A picture, encoded: `image/png` where the giver can choose.</span>
+<span id="types-picture"></span>    <span class="k">record</span> picture {
+        media: string,
+<span class="d">        /// Its size in pixels, where the giver knows it before the bytes.</span>
+        width: option&lt;u32&gt;,
+        height: option&lt;u32&gt;,
+        title: option&lt;string&gt;,
+<span class="d">        /// The app it came from.</span>
+        %from: option&lt;string&gt;,
+        body: bytes-piece,
+    }
+
+<span class="d">    /// A text, UTF-8: `text/plain`, `text/markdown`, `text/csv`,</span>
+<span class="d">    /// `application/xml`, `application/json`, ….</span>
+<span id="types-text"></span>    <span class="k">record</span> text {
+        media: string,
+        title: option&lt;string&gt;,
+        %from: option&lt;string&gt;,
+        body: bytes-piece,
+    }
+
+<span class="d">    /// A table: its columns, then its rows as they come.</span>
+<span id="types-table"></span>    <span class="k">record</span> table {
+        columns: list&lt;column&gt;,
+        title: option&lt;string&gt;,
+        %from: option&lt;string&gt;,
+        body: rows-piece,
+    }
+
+<span class="d">    /// A record of a protocol package — a contact, an event, a script — as</span>
+<span class="d">    /// JSON, the package&#x27;s own record by its WIT.</span>
+<span id="types-typed"></span>    <span class="k">record</span> typed {
+<span class="d">        /// &quot;vir6il:contacts@1.0.0&quot;.</span>
+        %<span class="k">package</span>: string,
+<span class="d">        /// &quot;contacts.contact&quot;: the interface and the record.</span>
+        name: string,
+        title: option&lt;string&gt;,
+        %from: option&lt;string&gt;,
+<span class="d">        /// The record as JSON, UTF-8.</span>
+        body: bytes-piece,
+    }
+
+<span class="d">    /// How far a long work is — an install, an update, a machine&#x27;s change —</span>
+<span class="d">    /// as whoever does it knows it. One state; each</span>
+<span class="d">    /// replaces the one before, and nothing is added up by its reader. It is</span>
+<span class="d">    /// drawn the same wherever it is shown: in the terminal&#x27;s line, in a</span>
+<span class="d">    /// window, in a script&#x27;s run.</span>
+<span id="types-progress"></span>    <span class="k">record</span> progress {
+<span class="d">        /// What is done, as a heading: &quot;Installing Notes&quot;.</span>
+        title: string,
+<span class="d">        /// Where it is, in words: &quot;Fetching&quot;, &quot;Asking Fedora for python3.14-libs&quot;.</span>
+        phase: option&lt;string&gt;,
+<span class="d">        /// How much of it is done, where that is known. **None, and no</span>
+<span class="d">        /// outcome: the bar has no length and moves** — its reader never</span>
+<span class="d">        /// guesses one, and it may come and go from state to state.</span>
+        amount: option&lt;amount&gt;,
+<span class="d">        /// The line of the step it is at: a file, a package, a command.</span>
+        line: option&lt;string&gt;,
+<span class="d">        /// It waits for the person, and for what: said by every view of it.</span>
+<span class="d">        /// The question itself is asked where the person is.</span>
+        asks: option&lt;string&gt;,
+<span class="d">        /// Its end. With it the stream ends.</span>
+        outcome: option&lt;outcome&gt;,
+    }
+
+<span id="types-amount"></span>    <span class="k">record</span> amount {
+        done: u64,
+<span class="d">        /// The whole; never less than `done`.</span>
+        %of: u64,
+        counted: counted,
+    }
+
+<span class="d">    /// What an amount counts, for how it is written: &quot;3 of 7&quot;, &quot;12 MB of 40 MB&quot;.</span>
+<span id="types-counted"></span>    <span class="k">enum</span> counted { steps, bytes, items }
+
+<span id="types-outcome"></span>    <span class="k">variant</span> outcome {
+<span class="d">        /// Done, in a sentence.</span>
+        done(string),
+<span class="d">        /// Not done, and why, in a sentence.</span>
+        failed(string),
+<span class="d">        /// Left by the person before its end; the work goes on or was stopped</span>
+<span class="d">        /// as its protocol says.</span>
+        left,
+    }
+
+<span class="d">    /// The states of a work as they come, the same way a shape&#x27;s content</span>
+<span class="d">    /// does: the newest is the last of `items`, and `more` is false with the</span>
+<span class="d">    /// one that carries the outcome.</span>
+<span id="types-progress-piece"></span>    <span class="k">record</span> progress-piece { items: list&lt;progress&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// A link: never large, so never streamed.</span>
+<span id="types-link"></span>    <span class="k">record</span> link {
+        address: string,
+        title: option&lt;string&gt;,
+        %from: option&lt;string&gt;,
+    }
+
+<span class="c">    // A table&#x27;s column, cell and value: the one vocabulary of what is copied,</span>
+<span class="c">    // shared and taken by a path — vir6il:exchange uses these.</span>
+
+<span class="d">    /// A column: OData&#x27;s property, with its measures annotations.</span>
+<span id="types-column"></span>    <span class="k">record</span> column {
+        name: string,
+        kind: value-kind,
+<span class="d">        /// ISO 4217, for `money`: &quot;EUR&quot;.</span>
+        currency: option&lt;string&gt;,
+<span class="d">        /// A unit of measure, as the source wrote it: &quot;kg&quot;, &quot;km/h&quot;, &quot;%&quot;.</span>
+        unit: option&lt;string&gt;,
+<span class="d">        /// Digits after the decimal point, when every value agrees.</span>
+        scale: option&lt;u8&gt;,
+        align: align,
+    }
+
+<span id="types-value-kind"></span>    <span class="k">enum</span> value-kind {
+        text, integer, decimal, money, percent, boolean,
+        date, date-time, time, duration, link,
+    }
+
+<span id="types-align"></span>    <span class="k">enum</span> align { start, end, center }
+
+<span class="d">    /// A cell keeps what was shown and, when its column&#x27;s kind parsed it,</span>
+<span class="d">    /// the value. Nothing is lost by typing it.</span>
+<span id="types-cell"></span>    <span class="k">record</span> cell {
+        shown: string,
+        value: option&lt;value&gt;,
+    }
+
+<span id="types-value"></span>    <span class="k">variant</span> value {
+        integer(s64),
+<span class="d">        /// Canonical: optional sign, digits, optional &quot;.&quot; and digits.</span>
+<span class="d">        /// A string, as OData&#x27;s Edm.Decimal is, so that 0.1 stays 0.1.</span>
+        decimal(string),
+<span class="d">        /// The amount as `decimal`; the currency is the column&#x27;s.</span>
+        money(string),
+<span class="d">        /// 12.5 for &quot;12,5 %&quot;.</span>
+        percent(string),
+        boolean(bool),
+        date(date),
+<span class="d">        /// RFC 3339.</span>
+        date-time(string),
+<span class="d">        /// &quot;hh:mm:ss&quot;.</span>
+        time(string),
+<span class="d">        /// ISO 8601: &quot;PT1H30M&quot;.</span>
+        duration(string),
+        link(string),
+    }
+
+<span id="types-date"></span>    <span class="k">record</span> date { year: s32, month: u8, day: u8 }
+}
+
+<span class="d">/// The paths that take and give the shapes, found by them, spoken by the runtime at `vir6il/takers`. A packaged path&#x27;s shapes</span>
+<span class="d">/// are read from its bundle when it is installed; a told path&#x27;s are told by</span>
+<span class="d">/// the app that tells it, for one person at a time. An answer holds only the</span>
+<span class="d">/// paths the asker&#x27;s person may see: their own, and those of nobody&#x27;s.</span>
+<span id="takers"></span><span class="k">interface</span> takers {
+<span id="takers-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The paths that take `takes`, and give `gives` where it is said. Only</span>
+<span class="d">        /// for an app whose manifest&#x27;s `finds` covers it. In chunks.</span>
+        find(finding),
+<span class="d">        /// The told paths of one person that take or give a shape, replacing</span>
+<span class="d">        /// what this app told for that person before; none, none. Only for an</span>
+<span class="d">        /// app with a `told` entry in its `speaks`.</span>
+        tell(telling),
+<span class="d">        /// The apps whose `finds` a path with these shapes is found by, each</span>
+<span class="d">        /// with what it says: where such a path is shown.</span>
+        shown-in(shapes-of),
+<span class="d">        /// The model of a packaged path found — its bundle&#x27;s, as packaging</span>
+<span class="d">        /// wrote it — in chunks, with the interface and the types it is</span>
+<span class="d">        /// asked in; for an asker whose `finds` finds it. A told path&#x27;s is</span>
+<span class="d">        /// its app&#x27;s to tell (`vir6il:told`).</span>
+        model(string),
+        next(u64),
+        stop(u64),
+    }
+
+<span id="takers-response"></span>    <span class="k">variant</span> response {
+        found(taker-batch),
+        told,
+        shown-in(list&lt;finder&gt;),
+        model(model-piece),
+        refused(string),
+        stopped,
+    }
+
+<span id="takers-shape"></span>    <span class="k">enum</span> shape { picture, text, table, link, typed }
+
+<span id="takers-finding"></span>    <span class="k">record</span> finding {
+        takes: shape,
+        gives: option&lt;shape&gt;,
+    }
+
+<span id="takers-shapes-of"></span>    <span class="k">record</span> shapes-of {
+        takes: option&lt;shape&gt;,
+        gives: list&lt;shape&gt;,
+    }
+
+<span id="takers-telling"></span>    <span class="k">record</span> telling {
+<span class="d">        /// Whose they are, `local/&lt;profile&gt;` as a session&#x27;s subject; none for</span>
+<span class="d">        /// paths of nobody&#x27;s.</span>
+        person: option&lt;string&gt;,
+        takers: list&lt;told-taker&gt;,
+    }
+
+<span class="d">    /// A told path, relative to the app that tells it.</span>
+<span id="takers-told-taker"></span>    <span class="k">record</span> told-taker {
+        path: string,
+<span class="d">        /// What it does, in one sentence.</span>
+        about: string,
+        takes: option&lt;shape&gt;,
+<span class="d">        /// The field it takes its shape in.</span>
+        field: option&lt;string&gt;,
+<span class="d">        /// Asked with the shape alone: every other field is an `option`.</span>
+        as-it-is: bool,
+        gives: list&lt;shape&gt;,
+    }
+
+<span class="d">    /// A path found.</span>
+<span id="takers-taker"></span>    <span class="k">record</span> taker {
+<span class="d">        /// `scripts/paint-it`, `pixels/documents`.</span>
+        url: string,
+<span class="d">        /// The app that speaks it.</span>
+        app: string,
+        about: string,
+        takes: shape,
+        field: string,
+        as-it-is: bool,
+        gives: list&lt;shape&gt;,
+<span class="d">        /// True for a path its app tells: a script.</span>
+        told: bool,
+    }
+
+<span id="takers-taker-batch"></span>    <span class="k">record</span> taker-batch { items: list&lt;taker&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// A piece of a packaged path&#x27;s model, JSON, UTF-8; with it, the</span>
+<span class="d">    /// interface and the types of its request and its response.</span>
+<span id="takers-model-piece"></span>    <span class="k">record</span> model-piece {
+        %<span class="k">interface</span>: string,
+        request: string,
+        response: string,
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span class="d">    /// An app that finds paths of some shapes, and what it says of where.</span>
+<span id="takers-finder"></span>    <span class="k">record</span> finder {
+        app: string,
+<span class="d">        /// The app&#x27;s title: &quot;Pixels&quot;.</span>
+        title: string,
+<span class="d">        /// &quot;A filter, in Effects&quot;.</span>
+        about: string,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

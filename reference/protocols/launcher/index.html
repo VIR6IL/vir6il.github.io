@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:launcher — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Requested by the browser&#x27;s backend.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:launcher</h1>
+<p class="lead">Version 2.1.0. Requested by the browser&#x27;s backend.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:launcher@2.1.0;
+
+<span class="d">/// `launcher/bookmarks`, requested by the browser&#x27;s backend.</span>
+<span class="d">/// The browser speaks first, one request a turn; the launcher answers each at</span>
+<span class="d">/// once, and keeps what it is given in `kv-storage/launcher/bookmarks`.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span class="d">    /// The browser&#x27;s.</span>
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Keep this page as a bookmark, shown beside the launcher&#x27;s apps:</span>
+<span class="d">        /// the website is installed. Answered `failed` for a</span>
+<span class="d">        /// website the launcher has: a website is its origin, and has one</span>
+<span class="d">        /// tile.</span>
+<span class="d">        ///</span>
+<span class="d">        /// Its icon goes in chunks where it does not fit one request:</span>
+<span class="d">        /// a chunk that leaves something says `more` and</span>
+<span class="d">        /// its stream&#x27;s id, which the browser counts from one for each</span>
+<span class="d">        /// conversation, and is answered `next` of it; the chunks after it</span>
+<span class="d">        /// say the same id and need say nothing else again. The last is</span>
+<span class="d">        /// answered `saved`.</span>
+        save(bookmark),
+<span class="d">        /// Every bookmark&#x27;s address, and the name the launcher shows it</span>
+<span class="d">        /// under: what a website a person installed is called.</span>
+<span class="d">        /// It is the title it was saved with until a</span>
+<span class="d">        /// person gives it another in the launcher.</span>
+        names,
+<span class="d">        /// Whether the launcher has a bookmark of this origin: whether the</span>
+<span class="d">        /// website is installed.</span>
+        installed(string),
+<span class="d">        /// Every tile&#x27;s key, first to last: an app&#x27;s app-id, an entry&#x27;s</span>
+<span class="d">        /// app-id, a website&#x27;s address. `launcher/arrangement`, the Library&#x27;s</span>
+<span class="d">        /// alone.</span>
+        arrangement,
+    }
+
+<span id="protocol-named"></span>    <span class="k">record</span> named { uri: string, title: string }
+
+<span class="d">    /// `bytes`: the site&#x27;s icon, chosen for the launcher&#x27;s tile,</span>
+<span class="d">    /// and `mime` what the browser found it to be; an</span>
+<span class="d">    /// empty `mime` is a bookmark with no icon.</span>
+<span id="protocol-bookmark"></span>    <span class="k">record</span> bookmark { uri: string, title: string, mime: string, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// The launcher&#x27;s.</span>
+<span id="protocol-response"></span>    <span class="k">variant</span> response {
+        saved,
+        failed(string),
+<span class="d">        /// In answer to `names`.</span>
+        names(list&lt;named&gt;),
+<span class="d">        /// In answer to `installed`.</span>
+        installed(bool),
+<span class="d">        /// In answer to `arrangement`.</span>
+        arranged(list&lt;string&gt;),
+<span class="d">        /// The chunk of a bookmark&#x27;s icon after the last one is wanted.</span>
+        next(u64),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

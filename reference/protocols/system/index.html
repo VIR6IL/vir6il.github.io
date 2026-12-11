@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:system — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The screen locked, signing out, the machine asleep, restarted or turned off — the last three only on the machine&#x27;s own screen — and vir6il started again.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:system</h1>
+<p class="lead">Version 2.4.0. The screen locked, signing out, the machine asleep, restarted or turned off — the last three only on the machine&#x27;s own screen — and vir6il started again.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:system@2.4.0;
+
+<span class="d">/// `vir6il/system`, answered by the runtime itself. Settings&#x27;</span>
+<span class="d">/// backend and the terminal are the apps the policy grants it. The app speaks,</span>
+<span class="d">/// one request a turn; the runtime answers each at once, on the thread it</span>
+<span class="d">/// answers on.</span>
+<span class="d">///</span>
+<span class="d">/// Its session cases do what the launcher&#x27;s menu does, by the same code:</span>
+<span class="d">/// the screen locked, signing out, the machine asleep,</span>
+<span class="d">/// restarted or turned off — the last three only on the machine&#x27;s own screen</span>
+<span class="d">/// — and vir6il started again.</span>
+<span class="d">///</span>
+<span class="d">/// What runs, what is stored and ending an app are `vir6il/activity`&#x27;s, which</span>
+<span class="d">/// Activity holds and Settings does not.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The idle timeout in effect, and where it comes from.</span>
+        idle-timeout,
+<span class="d">        /// The idle timeout for service instances: seconds, or</span>
+<span class="d">        /// none for never.</span>
+        set-idle-timeout(option&lt;u32&gt;),
+<span class="d">        /// Locks the screen: whoever is signed in signs in again to go on.</span>
+<span class="d">        /// Refused where nobody signs in on this desktop.</span>
+        lock,
+<span class="d">        /// Signs out whoever is signed in; their apps&#x27; windows close.</span>
+        sign-out,
+<span class="d">        /// Puts the computer to sleep. Only on its own screen, and not within</span>
+<span class="d">        /// seconds of waking.</span>
+        sleep,
+<span class="d">        /// Starts the computer again. Only on its own screen. Answered `done`</span>
+<span class="d">        /// before it goes, and everything that runs ends.</span>
+        restart,
+<span class="d">        /// Starts vir6il again, the computer staying on: what an update of</span>
+<span class="d">        /// the window system, of WebKit or of vir6il needs to take effect.</span>
+<span class="d">        /// Answered `done` before it goes, and every window closes. Refused</span>
+<span class="d">        /// where nothing would start vir6il again.</span>
+        restart-vir6il,
+<span class="d">        /// Turns the computer off. Only on its own screen. Answered `done`</span>
+<span class="d">        /// before it goes, and everything that runs ends.</span>
+        turn-off,
+<span class="d">        /// How many seconds the apps woken when the computer goes off are</span>
+<span class="d">        /// given before vir6il stops.</span>
+        stopping-deadline,
+<span class="d">        /// Sets that: 1 to 60 seconds. Answered with what is in effect.</span>
+        set-stopping-deadline(u32),
+<span class="d">        /// The computer&#x27;s time zone, and the zones it may be set to.</span>
+<span class="d">        /// In chunks.</span>
+        time-zone,
+<span class="d">        /// Sets the computer&#x27;s time zone: one of the zones `time-zone` lists.</span>
+<span class="d">        /// Settings only, and only where vir6il runs on the computer&#x27;s own</span>
+<span class="d">        /// screen. Every app&#x27;s times follow at once.</span>
+        set-time-zone(string),
+<span class="d">        /// The store checked — every blob read again against its hash, every</span>
+<span class="d">        /// tree against what it names — at vir6il&#x27;s next start, before</span>
+<span class="d">        /// anything opens it, since it cannot be checked while held; what was</span>
+<span class="d">        /// found is written to vir6il&#x27;s log (`vir6il/logs`). An</span>
+<span class="d">        /// administrator&#x27;s.</span>
+        check-store,
+        next(u64),
+        stop(u64),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        idle-timeout(idle-timeout),
+        refused(string),
+<span class="d">        /// Done, or under way where the computer or vir6il goes.</span>
+        done,
+<span class="d">        /// The seconds the `stopping` wakes are given.</span>
+        stopping-deadline(u32),
+        time-zone(time-zone-batch),
+        stopped,
+    }
+
+<span class="d">    /// The zone in effect, why it cannot be set from here if it cannot, and</span>
+<span class="d">    /// the zones there are, a chunk of them as `items`.</span>
+<span id="conversation-time-zone-batch"></span>    <span class="k">record</span> time-zone-batch {
+        zone: zone-now,
+        fixed: option&lt;string&gt;,
+        items: list&lt;zone-now&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span class="d">    /// A zone by its tz database name (`Europe/Berlin`) and its offset from</span>
+<span class="d">    /// UTC now, in minutes east.</span>
+<span id="conversation-zone-now"></span>    <span class="k">record</span> zone-now { name: string, offset-minutes: s32 }
+
+<span class="d">    /// The timeout in effect, and where it came from: `flag`, `kept` or</span>
+<span class="d">    /// `default`.</span>
+<span id="conversation-idle-timeout"></span>    <span class="k">record</span> idle-timeout { seconds: option&lt;u32&gt;, %from: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

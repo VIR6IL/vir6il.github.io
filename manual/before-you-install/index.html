@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before you install — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="vir6il is installed onto a Fedora that is already there. Check these first; the installer checks them too, and says which one is missing.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/" aria-current="page">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="before-you-install">Before you install</h1>
+<p>vir6il is installed onto a Fedora that is already there. Check these first; the installer checks them too, and says
+which one is missing.</p>
+<h2 id="the-machine">The machine</h2>
+<ul>
+<li><strong>Fedora 45 Workstation or Fedora 45 Server</strong>, on an <strong>x86_64</strong> computer. Fedora's rpm-ostree editions (Silverblue,
+  Kinoite and the like) cannot take it.</li>
+<li><strong>Started by systemd</strong>, as Fedora is. On WSL, systemd is off until it is switched on: add <code>systemd=true</code> under
+  <code>[boot]</code> in <code>/etc/wsl.conf</code>, run <code>wsl --shutdown</code> in Windows, and start the distribution again.</li>
+<li><strong>On the network</strong>, able to reach GitHub: vir6il, its apps and their updates come from there. Fedora's own packages
+  that the apps need come from Fedora's mirrors.</li>
+<li><strong>For the desktop</strong>: a screen and a GPU that Fedora drives. Without them, vir6il is its terminal, reached at the
+  console or over ssh.</li>
+</ul>
+<h2 id="you">You</h2>
+<ul>
+<li><strong>An account on this Fedora that may use <code>sudo</code>.</strong> You install vir6il as yourself, not as root; the installer asks
+  for <code>sudo</code> when it needs it, and makes you vir6il's first administrator.</li>
+<li><strong><code>curl</code></strong>, which Fedora has.</li>
+</ul>
+<h2 id="deciding-beforehand">Deciding beforehand</h2>
+<ul>
+<li><strong>Terminal only, or the desktop too.</strong> A server needs no desktop: it is administered from vir6il's terminal over
+  ssh. The desktop can be added later.</li>
+<li><strong>Whether to seal the machine</strong>, now or later. Sealing is done after installing, and can be undone from inside
+  vir6il. <a href="/manual/sealing/">Sealing</a> says what it changes.</li>
+<li><strong>Whether the disk is encrypted.</strong> Sealing keeps people out of everything but vir6il; it does not keep anyone out of
+  the disk. That is Fedora's disk encryption, chosen when Fedora is installed.</li>
+</ul>
+</article>
+<p class="steps"><a class="prev" href="/manual/words/"><span>Before</span>Words</a><a class="next" href="/manual/install/"><span>Next</span>Installing</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This release — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="This manual describes vir6il 0.2.19. It is a beta: it works, people use it every day, and it will still change in ways that break what was there before. Nothing of it is kept backwards compatible yet.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/" aria-current="page">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="this-release">This release</h1>
+<p>This manual describes vir6il 0.2.19. It is a beta: it works, people use it every day, and it will
+still change in ways that break what was there before. Nothing of it is kept backwards compatible yet.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>One command for Fedora, <code>vir6il</code>. It does four things:</p>
+<ul>
+<li>it enters vir6il's <strong>terminal</strong>, at the machine or over ssh;</li>
+<li>it enters vir6il's <strong>desktop</strong>, where the desktop is installed;</li>
+<li>it <strong>seals a server</strong>: whoever logs in, over ssh or at the console, reaches vir6il and nothing else;</li>
+<li>it <strong>seals a desktop</strong> the same way.</li>
+</ul>
+<p>Everything else, from installing apps to updating the machine, is done inside vir6il.</p>
+<h2 id="where-it-runs">Where it runs</h2>
+<ul>
+<li><strong>Fedora 45</strong>, Workstation or Server, on <strong>x86_64</strong>. Not on Fedora's rpm-ostree editions (Silverblue, Kinoite and
+  the like), whose system cannot be written to.</li>
+<li>With <strong>systemd</strong>, which keeps vir6il running. On WSL that has to be switched on first
+  (<a href="/manual/before-you-install/">Before you install</a>).</li>
+<li>The desktop needs a screen and a GPU. It was tried on a computer with an AMD Radeon RX 5300M. Other GPUs that Fedora
+  supports should work; tell us if yours does not (<a href="/manual/reporting-a-problem/">Reporting a problem</a>).</li>
+</ul>
+<h2 id="the-apps">The apps</h2>
+<p>The apps come from vir6il's catalog, as GitHub releases, each file checked against its SHA-256 before it is installed.
+Among them: Applications, Settings, Activity, Library, Notes, Pixels, Vectors, Calculator, Clock, Recorder, Browser,
+Terminal, Scripts, Inspector, and for AI Agents, Chat and Local Models.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>Signing out of the desktop restarts vir6il.</strong> Whatever runs in it at that moment, for anyone, starts again.</li>
+<li><strong>English only</strong>, for vir6il's own words.</li>
+<li><strong>Apps come from vir6il's catalog only.</strong> Writing your own apps comes with Builder, in 2027.</li>
+</ul>
+<h2 id="planned">Planned</h2>
+<ul>
+<li><strong>Builder</strong>: an app inside vir6il for making apps, with an agent beside you; published to vir6il's catalog first,
+  and to private catalogs with a support subscription.</li>
+<li><strong>Apps in any browser</strong>: an app's windows served to any browser, not only to vir6il's desktop.</li>
+<li><strong>Passkeys and a sign-in server</strong>: signing in with a security key or a passkey kept in the computer's TPM, and
+  Identity, vir6il's own sign-in server for an organisation's machines.</li>
+</ul>
+</article>
+<p class="steps"><a class="prev" href="/manual/"><span>Before</span>Welcome to vir6il</a><a class="next" href="/manual/words/"><span>Next</span>Words</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

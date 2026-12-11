@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:notes — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your notes in Notes: read them, and change them as you would a source file.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:notes</h1>
+<p class="lead">Version 2.0.0. Your notes in Notes: read them, and change them as you would a source file.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>notes/documents</code></td><td><code>documents</code></td><td>Your notes in Notes: read them, and change them as you would a source file</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#documents"><code>documents</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:notes@2.0.0;
+
+<span class="d">/// Your notes in Notes: read them, and change them as you would a source</span>
+<span class="d">/// file. A note is Markdown text; its title is its text&#x27;s — the first</span>
+<span class="d">/// heading, or its first line. It is read whole or by lines, numbered from 1,</span>
+<span class="d">/// and changed by an exact text replaced, by text put in after a line, or by</span>
+<span class="d">/// writing it whole. A note has a version, which every change raises: a</span>
+<span class="d">/// change names the version it was read at, and is refused, saying the</span>
+<span class="d">/// version the note has now, when the note has moved on since — read it</span>
+<span class="d">/// again, then change it. Each change is one step of the note&#x27;s history, kept</span>
+<span class="d">/// with who made it: yours are undone with `undo`, and the person undoes any</span>
+<span class="d">/// in Notes&#x27; window.</span>
+<span id="documents"></span><span class="k">interface</span> documents {
+<span id="documents-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Your notes, the latest changed first, in chunks.</span>
+        %list,
+<span class="d">        /// Your notes whose title, or a line of whose text, holds this, the</span>
+<span class="d">        /// latest changed first, in chunks; each with the line it was found in.</span>
+        find(string),
+<span class="d">        /// A note&#x27;s text, all of it or some of its lines, in chunks, with its</span>
+<span class="d">        /// version and how many lines it has.</span>
+        text(reading),
+<span class="d">        /// A note opened in Notes&#x27; window: the one your work in Notes is</span>
+<span class="d">        /// shown in, else a window opened behind the others. Not needed</span>
+<span class="d">        /// before a change. Answers where it is shown.</span>
+        open(string),
+<span class="d">        /// What was done to a note, the newest first, in chunks: each step&#x27;s</span>
+<span class="d">        /// number, time, who made it and what it did.</span>
+        history(string),
+
+<span class="d">        /// A new note of this text. Answers its id and version.</span>
+        create(new-note),
+<span class="d">        /// A note deleted, with the pictures only it shows.</span>
+        delete(string),
+<span class="d">        /// An exact text of a note replaced by another. The text must be in</span>
+<span class="d">        /// the note exactly once, line breaks and spaces as they are: in none</span>
+<span class="d">        /// or in several places it is refused, saying in how many — give</span>
+<span class="d">        /// more of what stands around it.</span>
+        replace(replacing),
+<span class="d">        /// Text put in after a line of a note, on lines of its own; after</span>
+<span class="d">        /// line 0 it is the note&#x27;s beginning.</span>
+        insert(inserting),
+<span class="d">        /// A note&#x27;s text written whole.</span>
+        write(writing),
+
+<span class="d">        /// The newest change you made to a note undone. Only your own changes</span>
+<span class="d">        /// are undone here; the person undoes any in the window.</span>
+        undo(string),
+<span class="d">        /// The newest change of yours that was undone, done again.</span>
+        redo(string),
+<span class="d">        /// A note&#x27;s history made one step, which nothing can undo.</span>
+        merge-history(string),
+<span class="d">        /// How many steps a note&#x27;s history keeps, 100 to 1000.</span>
+        set-history-length(history-length),
+
+<span class="d">        /// The chunk after the last one of the list, the text or the history with this id.</span>
+        next(u64),
+<span class="d">        /// The list, the text or the history with this id ended early.</span>
+        stop(u64),
+    }
+
+<span id="documents-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Notes, in chunks.</span>
+        notes(note-batch),
+<span class="d">        /// A note&#x27;s text, in chunks.</span>
+        text(text-chunk),
+<span class="d">        /// Where Notes shows the note opened.</span>
+        shown(string),
+<span class="d">        /// History, in chunks.</span>
+        entries(entry-batch),
+<span class="d">        /// A change made: the note, and its version after it.</span>
+        changed(changed),
+<span class="d">        /// The note is deleted.</span>
+        deleted,
+<span class="d">        /// Why it was not done, in a sentence.</span>
+        refused(string),
+        stopped,
+    }
+
+<span class="c">    // --- what is read ------------------------------------------------------------------------</span>
+
+<span id="documents-note-batch"></span>    <span class="k">record</span> note-batch { items: list&lt;note-summary&gt;, more: bool, %stream: u64 }
+
+<span id="documents-note-summary"></span>    <span class="k">record</span> note-summary {
+        id: string,
+        title: string,
+<span class="d">        /// The version: what a change of this note names.</span>
+        version: u64,
+<span class="d">        /// How large its text is, in bytes of UTF-8.</span>
+        bytes: u32,
+<span class="d">        /// The categories it is in, by name.</span>
+        categories: list&lt;string&gt;,
+<span class="d">        /// When it was last changed, ISO 8601.</span>
+        changed: string,
+<span class="d">        /// Asked with `find`: the line of its text that holds what was</span>
+<span class="d">        /// looked for; none for a note found by its title.</span>
+        found: option&lt;string&gt;,
+    }
+
+<span id="documents-reading"></span>    <span class="k">record</span> reading {
+        note: string,
+<span class="d">        /// The first line read, from 1; the note&#x27;s first when left out.</span>
+        %from: option&lt;u32&gt;,
+<span class="d">        /// The last line read; the note&#x27;s last when left out, or when the</span>
+<span class="d">        /// note is shorter.</span>
+        to: option&lt;u32&gt;,
+<span class="d">        /// Each line with its number before it and a tab, as `cat -n` writes</span>
+<span class="d">        /// them; false when left out. The numbers are not the note&#x27;s text: a</span>
+<span class="d">        /// `replace` names the text without them.</span>
+        numbered: option&lt;bool&gt;,
+    }
+
+<span class="d">    /// A note&#x27;s text, as its bytes in UTF-8, cut between two characters.</span>
+<span id="documents-text-chunk"></span>    <span class="k">record</span> text-chunk {
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+<span class="d">        /// The note&#x27;s version, to name in a change.</span>
+        version: u64,
+<span class="d">        /// How many lines the note has, and the first and last of them that</span>
+<span class="d">        /// this answer&#x27;s text is, over all its chunks; 0 and 0 for an empty note.</span>
+        lines: u32,
+        %from: u32,
+        to: u32,
+    }
+
+<span id="documents-entry-batch"></span>    <span class="k">record</span> entry-batch { items: list&lt;entry&gt;, more: bool, %stream: u64 }
+
+<span id="documents-entry"></span>    <span class="k">record</span> entry {
+<span class="d">        /// The step&#x27;s number: the note&#x27;s version after it.</span>
+        n: u64,
+<span class="d">        /// ISO 8601.</span>
+        at: string,
+<span class="d">        /// The person in Notes&#x27; window, or the app that asked: agents,</span>
+<span class="d">        /// terminal.</span>
+        source: string,
+<span class="d">        /// What it did: `typed`, `replace`, `insert`, `write`, `create`,</span>
+<span class="d">        /// `undo of 12`, `redo of 12`.</span>
+        did: string,
+    }
+
+<span class="c">    // --- what is changed ---------------------------------------------------------------------</span>
+
+<span id="documents-changed"></span>    <span class="k">record</span> changed {
+<span class="d">        /// The note: a new one&#x27;s id, from `create`.</span>
+        note: string,
+<span class="d">        /// Its version after the change.</span>
+        version: u64,
+<span class="d">        /// How many lines it has after it.</span>
+        lines: u32,
+<span class="d">        /// Its title after it.</span>
+        title: string,
+    }
+
+<span id="documents-new-note"></span>    <span class="k">record</span> new-note {
+<span class="d">        /// Its text, Markdown; its first heading is its title.</span>
+        text: string,
+    }
+
+<span id="documents-replacing"></span>    <span class="k">record</span> replacing {
+        note: string,
+<span class="d">        /// The version the note was read at.</span>
+        version: u64,
+<span class="d">        /// The text that is there, exactly.</span>
+        old: string,
+<span class="d">        /// The text in its place; empty takes `old` away.</span>
+        new: string,
+    }
+
+<span id="documents-inserting"></span>    <span class="k">record</span> inserting {
+        note: string,
+        version: u64,
+<span class="d">        /// The line it is put in after; 0 for before the first.</span>
+        line: u32,
+        text: string,
+    }
+
+<span id="documents-writing"></span>    <span class="k">record</span> writing {
+        note: string,
+        version: u64,
+        text: string,
+    }
+
+<span id="documents-history-length"></span>    <span class="k">record</span> history-length { note: string, length: u32 }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

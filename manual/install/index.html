@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="On Fedora 45, as the person who will administer vir6il, in a terminal:">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/" aria-current="page">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="installing">Installing</h1>
+<h2 id="the-terminal">The terminal</h2>
+<p>On Fedora 45, as the person who will administer vir6il, in a terminal:</p>
+<pre><code>curl -fsSL https://github.com/VIR6IL/vir6il/releases/latest/download/install.sh | bash
+</code></pre>
+<h2 id="with-the-desktop">With the desktop</h2>
+<pre><code>curl -fsSL https://github.com/VIR6IL/vir6il/releases/latest/download/install.sh | bash -s -- --desktop
+</code></pre>
+<p>On a machine that already has vir6il, the same line adds the desktop.</p>
+<h2 id="what-happens">What happens</h2>
+<ol>
+<li>The installer checks the machine (<a href="/manual/before-you-install/">Before you install</a>), and stops with a sentence that
+   says what is missing.</li>
+<li>It shows, in a few lines, everything it will do, with what it will download, and asks <strong>once</strong>. Answer <code>y</code>.</li>
+<li><code>sudo</code> asks for your password, once.</li>
+<li>It downloads vir6il and checks it against the SHA-256 it was released with: anything else is refused, and nothing
+   is installed.</li>
+<li>It lays vir6il out, starts it, and installs the first apps from vir6il's catalog with the Fedora packages they
+   need. What takes long says what it waits for, and counts the seconds.</li>
+</ol>
+<p>You are vir6il's first administrator.</p>
+<blockquote>
+<p><strong>Log out and in again once</strong>, before you enter vir6il: your login has to pick up its new group, <code>vir6il-users</code>.</p>
+</blockquote>
+<p>Then:</p>
+<pre><code>vir6il status
+</code></pre>
+<p>says whether vir6il runs and whether you may enter. <a href="/manual/entering/">Entering</a> goes on from there.</p>
+<h2 id="the-options">The options</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--desktop</code></td>
+<td>the desktop too: its apps, and how it is entered: vir6il in the list of GNOME's login screen on Fedora Workstation, vir6il's own login screen on Fedora Server</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>asks nothing</td>
+</tr>
+<tr>
+<td><code>--remove</code></td>
+<td>removes vir6il; what people kept in it stays (<a href="/manual/removing/">Removing vir6il</a>)</td>
+</tr>
+<tr>
+<td><code>--remove --purge</code></td>
+<td>removes what people kept too</td>
+</tr>
+</tbody>
+</table>
+<p>Options go after <code>bash -s --</code>, as in <code>… | bash -s -- --desktop --yes</code>.</p>
+<h2 id="reading-the-installer-first">Reading the installer first</h2>
+<p>Download it instead of piping it into <code>bash</code>:</p>
+<pre><code>curl -fsSLO https://github.com/VIR6IL/vir6il/releases/latest/download/install.sh
+less install.sh
+bash install.sh --desktop
+</code></pre>
+<p>Every file it writes is named at its top.</p>
+<h2 id="what-it-changes-on-the-machine">What it changes on the machine</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/opt/vir6il/&lt;version&gt;/</code>, <code>/opt/vir6il/current</code></td>
+<td>the release, and a link to the one in use</td>
+</tr>
+<tr>
+<td><code>/usr/bin/vir6il</code></td>
+<td>the command</td>
+</tr>
+<tr>
+<td>the account <code>vir6il</code>, the groups <code>vir6il-users</code> and <code>vir6il-admins</code></td>
+<td>the account vir6il runs as; who may enter, and who administers</td>
+</tr>
+<tr>
+<td><code>/var/lib/vir6il/</code></td>
+<td>vir6il's state, and what people keep in it</td>
+</tr>
+<tr>
+<td><code>/etc/systemd/system/vir6il.service</code></td>
+<td>vir6il, started with the machine</td>
+</tr>
+<tr>
+<td><code>/etc/systemd/system/vir6il-machine-helper*</code></td>
+<td>what acts as root for an administrator, after their password</td>
+</tr>
+<tr>
+<td><code>/etc/pam.d/vir6il</code></td>
+<td>how that password is checked</td>
+</tr>
+<tr>
+<td><code>/usr/share/polkit-1/rules.d/50-vir6il.rules</code></td>
+<td>lets vir6il change the network, the time zone and the machine's name, for an administrator; nothing else</td>
+</tr>
+<tr>
+<td><code>/etc/systemd/system/getty@.service.d/</code>, <code>kmsconvt@.service.d/</code></td>
+<td>vir6il's sign-in on Linux's text consoles</td>
+</tr>
+<tr>
+<td><code>/etc/systemd/system/vir6il-console-keys.service</code></td>
+<td>the keys vir6il's terminal tells apart on a text console, such as Ctrl+Shift with the arrows</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>--desktop</code>, also vir6il's login screen, or vir6il's entry in GNOME's login screen. The Fedora packages vir6il's
+apps need are installed with them.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/before-you-install/"><span>Before</span>Before you install</a><a class="next" href="/manual/entering/"><span>Next</span>Entering vir6il</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:exchange — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `description`, `table`, `page`, `derive`, `library`, `shares`, `categories`, `category-changes`, `deliveries`, `ids`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:exchange</h1>
+<p class="lead">Version 10.0.0. Its interfaces: <code>description</code>, <code>table</code>, <code>page</code>, <code>derive</code>, <code>library</code>, <code>shares</code>, <code>categories</code>, <code>category-changes</code>, <code>deliveries</code>, <code>ids</code>.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>browser/library</code></td><td><code>library</code></td><td>The files your websites keep, as the Library finds and takes them</td></tr><tr><td><code>notes/library</code></td><td><code>library</code></td><td>Your notes and their pictures, as the Library finds and takes them</td></tr><tr><td><code>pixels/library</code></td><td><code>library</code></td><td>Your images in Pixels, as the Library finds and takes them</td></tr><tr><td><code>recorder/library</code></td><td><code>library</code></td><td>Your screenshots and recordings, as the Library finds and takes them</td></tr><tr><td><code>scripts/library</code></td><td><code>library</code></td><td>Your scripts as the Library finds them, their code taken as text</td></tr><tr><td><code>vectors/library</code></td><td><code>library</code></td><td>Your drawings in Vectors, as the Library finds and takes them</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#description"><code>description</code></a></li><li><a href="#table"><code>table</code></a></li><li><a href="#page"><code>page</code></a></li><li><a href="#derive"><code>derive</code></a></li><li><a href="#library"><code>library</code></a></li><li><a href="#shares"><code>shares</code></a></li><li><a href="#categories"><code>categories</code></a></li><li><a href="#category-changes"><code>category-changes</code></a></li><li><a href="#deliveries"><code>deliveries</code></a></li><li><a href="#ids"><code>ids</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:exchange@10.0.0;
+
+<span class="d">/// What an offer is, before any of its bytes move. Written by</span>
+<span class="d">/// the window system; read by whoever holds a ticket for the offer.</span>
+<span id="description"></span><span class="k">interface</span> description {
+<span class="c">    // A table&#x27;s columns are the system&#x27;s shapes&#x27;: one</span>
+<span class="c">    // vocabulary for what is copied, shared and taken by a path.</span>
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{column, value-kind, align};
+
+<span class="d">    /// Where a share goes with no Share sheet: an app, and a path</span>
+<span class="d">    /// of its window, as that app&#x27;s own answers call it (`shows`).</span>
+<span id="description-target"></span>    <span class="k">record</span> target {
+        app: string,
+        path: string,
+    }
+
+<span class="d">    /// What a receiver made of a share, told back to whoever shared:</span>
+<span class="d">    /// the app it is in, where it shows, the ids it made.</span>
+<span id="description-share-made"></span>    <span class="k">record</span> share-made {
+        app: string,
+        shows: option&lt;string&gt;,
+        ids: list&lt;string&gt;,
+    }
+
+<span id="description-description"></span>    <span class="k">record</span> description {
+<span class="d">        /// Counted up by the window system; a ticket names it.</span>
+        offer: u64,
+        origin: source,
+<span class="d">        /// What the source called it — a page&#x27;s title, a note&#x27;s name.</span>
+        title: option&lt;string&gt;,
+<span class="d">        /// Never shared, never carried to a host, cleared after a minute.</span>
+<span class="d">        /// </span>
+        sensitive: bool,
+        items: list&lt;item&gt;,
+    }
+
+<span id="description-source"></span>    <span class="k">record</span> source {
+<span class="d">        /// The app whose view made the offer, or whose view had the keyboard</span>
+<span class="d">        /// when a Wayland client set the selection.</span>
+        app-id: string,
+<span class="d">        /// An address the source chose to give — the page it shares. Never</span>
+<span class="d">        /// filled in by the window system.</span>
+        address: option&lt;string&gt;,
+    }
+
+<span class="d">    /// One thing offered: what it is, and the ways it can be had.</span>
+<span id="description-item"></span>    <span class="k">record</span> item {
+        shape: shape,
+<span class="d">        /// Most faithful first. At least one is text/plain or image/png.</span>
+<span class="d">        /// </span>
+        forms: list&lt;form&gt;,
+    }
+
+<span class="d">    /// What an item is, independent of any bytes.</span>
+<span id="description-shape"></span>    <span class="k">variant</span> shape {
+        text(text-shape),
+        picture(picture-shape),
+        table(table-shape),
+        link(link-shape),
+<span class="d">        /// A record of a protocol package: a contact, an event, a track.</span>
+        typed(typed-shape),
+    }
+
+<span id="description-text-shape"></span>    <span class="k">record</span> text-shape {
+<span class="d">        /// Markup, not only characters: headings, emphasis, lists, links.</span>
+        rich: bool,
+<span class="d">        /// Unicode scalar values in the plain form, when known.</span>
+        characters: option&lt;u64&gt;,
+    }
+
+<span class="d">    /// A picture: the shapes&#x27; word for it.</span>
+<span id="description-picture-shape"></span>    <span class="k">record</span> picture-shape {
+        width: option&lt;u32&gt;,
+        height: option&lt;u32&gt;,
+<span class="d">        /// Where the image was shown from, when a copy says: its `&lt;img src&gt;`.</span>
+<span class="d">        /// </span>
+        address: option&lt;string&gt;,
+<span class="d">        /// What the page called it: its `alt` text, else its `title`.</span>
+        title: option&lt;string&gt;,
+    }
+
+<span class="d">    /// What a picture or a drawing is made into as it is taken: a format, a size and a resolution. Its proportions stay its</span>
+<span class="d">    /// own: of `width` and `height` one is enough, and the two together are</span>
+<span class="d">    /// refused where they are not the thing&#x27;s shape.</span>
+<span id="description-picture-as"></span>    <span class="k">record</span> picture-as {
+<span class="d">        /// `image/png`, `image/jpeg`, `application/pdf`; `image/svg+xml` for</span>
+<span class="d">        /// a drawing.</span>
+        media: string,
+<span class="d">        /// In pixels. Neither: as large as it is.</span>
+        width: option&lt;u32&gt;,
+        height: option&lt;u32&gt;,
+<span class="d">        /// Pixels an inch: written into the file, and a PDF&#x27;s page is the</span>
+<span class="d">        /// thing printed at it. The thing&#x27;s own where none is said, 96 where</span>
+<span class="d">        /// it has none.</span>
+        dpi: option&lt;u32&gt;,
+<span class="d">        /// A JPEG&#x27;s quality, 1 to 100; 92 where none is said.</span>
+        quality: option&lt;u32&gt;,
+    }
+
+<span id="description-table-shape"></span>    <span class="k">record</span> table-shape {
+<span class="d">        /// What the table is called: its caption.</span>
+        title: option&lt;string&gt;,
+<span class="d">        /// Body rows; the header is `columns`.</span>
+        rows: u32,
+        columns: list&lt;column&gt;,
+    }
+
+<span id="description-link-shape"></span>    <span class="k">record</span> link-shape {
+        address: string,
+        title: option&lt;string&gt;,
+    }
+
+<span id="description-typed-shape"></span>    <span class="k">record</span> typed-shape {
+<span class="d">        /// &quot;vir6il:contacts@1.0.0&quot;</span>
+        <span class="k">package</span>-id: string,
+<span class="d">        /// &quot;contacts.contact&quot;: the interface and the record.</span>
+        name: string,
+    }
+
+<span id="description-form"></span>    <span class="k">record</span> form {
+<span class="d">        /// The item&#x27;s forms are numbered from 0; a take names one.</span>
+        index: u32,
+<span class="d">        /// A MIME type with its parameters (§3).</span>
+        media: string,
+<span class="d">        /// What its source said it is, where it said.</span>
+        size: option&lt;u64&gt;,
+        made: made,
+    }
+
+<span id="description-made"></span>    <span class="k">variant</span> made {
+<span class="d">        /// Written by the source, when taken.</span>
+        given,
+<span class="d">        /// Made by derive.app from another form of the item.</span>
+        derived(derivation),
+    }
+
+<span id="description-derivation"></span>    <span class="k">record</span> derivation {
+<span class="d">        /// The form it is made from.</span>
+        source-form: u32,
+<span class="d">        /// The derivation&#x27;s name: &quot;html-to-markdown&quot;.</span>
+        by: string,
+    }
+}
+
+<span class="d">/// A table&#x27;s value: its columns as the description gave</span>
+<span class="d">/// them, and every cell with the text it was shown as.</span>
+<span id="table"></span><span class="k">interface</span> table {
+    <span class="k">use</span> description.{column};
+<span class="c">    // A cell and its value are the system&#x27;s shapes&#x27;.</span>
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{cell, value, date};
+
+<span id="table-table"></span>    <span class="k">record</span> table {
+<span class="d">        /// What the table is called: its caption.</span>
+        title: option&lt;string&gt;,
+        columns: list&lt;column&gt;,
+        rows: list&lt;list&lt;cell&gt;&gt;,
+    }
+}
+
+<span class="d">/// What a page asks of the exchange through /.vir6il/exchange.</span>
+<span class="d">/// The page&#x27;s view is the request&#x27;s identity; nothing here</span>
+<span class="d">/// names one.</span>
+<span id="page"></span><span class="k">interface</span> page {
+    <span class="k">use</span> description.{description, shape, target, share-made};
+
+<span id="page-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What this view may take now: the offer its ticket names.</span>
+        describe,
+<span class="d">        /// A draft begun, inside a person&#x27;s press: its `offer` or `share`</span>
+<span class="d">        /// is taken for the draft&#x27;s life after, for a page</span>
+<span class="d">        /// that makes its forms first.</span>
+        begin,
+<span class="d">        /// Replace the clipboard.</span>
+        offer(draft),
+<span class="d">        /// Open the share sheet.</span>
+        share(draft),
+<span class="d">        /// Share to a named target, with no sheet, inside a press:</span>
+<span class="d">        /// answered once the receiver says what it made.</span>
+        share-to(sharing),
+<span class="d">        /// The share this window was opened or focused to receive.</span>
+        received,
+<span class="d">        /// What this window made of the share it received, for whoever</span>
+<span class="d">        /// shared it.</span>
+        made(making),
+    }
+
+<span id="page-sharing"></span>    <span class="k">record</span> sharing {
+        draft: draft,
+        to: target,
+    }
+
+<span id="page-making"></span>    <span class="k">record</span> making {
+        shows: option&lt;string&gt;,
+        ids: list&lt;string&gt;,
+    }
+
+<span class="d">    /// The page keeps its forms&#x27; bytes, and gives a form each time it is</span>
+<span class="d">    /// taken: told so on `/.vir6il/exchange/sends`, by</span>
+<span class="d">    /// `given` and the form&#x27;s place, and written to</span>
+<span class="d">    /// `/.vir6il/exchange/sends/&lt;n&gt;` a piece at a time.</span>
+<span id="page-draft"></span>    <span class="k">record</span> draft {
+<span class="d">        /// The page&#x27;s own number for what it keeps of this draft.</span>
+        given: u64,
+        title: option&lt;string&gt;,
+        sensitive: bool,
+<span class="d">        /// Given to the receiver as the source&#x27;s address.</span>
+        address: option&lt;string&gt;,
+        items: list&lt;draft-item&gt;,
+    }
+
+<span id="page-draft-item"></span>    <span class="k">record</span> draft-item {
+<span class="d">        /// Omitted: described from the forms, as a Wayland copy is.</span>
+<span class="d">        /// </span>
+        shape: option&lt;shape&gt;,
+        forms: list&lt;draft-form&gt;,
+    }
+
+<span id="page-draft-form"></span>    <span class="k">record</span> draft-form {
+        media: string,
+<span class="d">        /// Its size, where the page knows it.</span>
+        size: option&lt;u64&gt;,
+    }
+
+<span id="page-answer"></span>    <span class="k">variant</span> answer {
+        described(description),
+<span class="d">        /// No ticket, or nothing on the clipboard. Not told apart.</span>
+<span class="d">        /// </span>
+        nothing,
+<span class="d">        /// `begin`&#x27;s: the draft may be offered.</span>
+        begun,
+        offered(u64),
+        shared(share-outcome),
+<span class="d">        /// `share-to`&#x27;s: what the receiver made, or none where it said nothing</span>
+<span class="d">        /// before its ticket ended.</span>
+        shared-to(option&lt;share-made&gt;),
+        refused(string),
+    }
+
+<span id="page-share-outcome"></span>    <span class="k">enum</span> share-outcome {
+<span class="d">        /// Handed to the target a person picked.</span>
+        sent,
+<span class="d">        /// A person chose Copy in the sheet.</span>
+        copied,
+        cancelled,
+    }
+}
+
+
+<span class="d">/// A derivation: the window system asks `derive.app` to make</span>
+<span class="d">/// one form of an item from another. Only the window system opens it.</span>
+<span id="derive"></span><span class="k">interface</span> derive {
+    <span class="k">use</span> description.{shape, picture-shape, picture-as};
+
+<span id="derive-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// A form made of another given whole.</span>
+        whole(whole),
+<span class="d">        /// A chunk of a form a form is made of as it passes:</span>
+<span class="d">        /// the same case for each chunk, `by` and `longest` beside it.</span>
+<span class="d">        /// Answered `next` while it says `more`, and by `flowed` after the last.</span>
+        flowing(flowing),
+<span class="d">        /// The chunk after the last `flowed` of this stream.</span>
+        next(u64),
+<span class="d">        /// The stream ended early.</span>
+        stop(u64),
+    }
+
+<span id="derive-whole"></span>    <span class="k">record</span> whole {
+<span class="d">        /// A name of stage-3o.4 §1: `html-describe`, `html-to-markdown`,</span>
+<span class="d">        /// `html-to-table`, `table-to-tsv`.</span>
+        by: string,
+<span class="d">        /// The fragment&#x27;s language, when the exchange knows one.</span>
+        lang: option&lt;string&gt;,
+<span class="d">        /// The form it is made from.</span>
+        input: list&lt;u8&gt;,
+    }
+
+<span id="derive-flowing"></span>    <span class="k">record</span> flowing {
+<span class="d">        /// `archive-listed`: a zip&#x27;s entries, as lines of JSON</span>
+<span class="d">        /// (`application/x-ndjson`: `path`, `shown`, `size`, `folder`,</span>
+<span class="d">        /// `encrypted`, `media` each, and a last line `left` where there are</span>
+<span class="d">        /// more than a listing gives). `archive-entry`: the bytes of the file</span>
+<span class="d">        /// `inside` names, unpacked; answered as soon as it is read, though</span>
+<span class="d">        /// the zip says `more`. Both read the zip front to back and keep none</span>
+<span class="d">        /// of it.</span>
+<span class="d">        /// `font-sfnt`: a web font (WOFF, WOFF2) unpacked into the TrueType or</span>
+<span class="d">        /// OpenType file it holds, with its media type.</span>
+<span class="d">        /// `picture-smaller`: a picture made no longer than `longest` on its</span>
+<span class="d">        /// longer side, as a PNG. `markdown-to-html`: a note&#x27;s Markdown as an</span>
+<span class="d">        /// HTML fragment in which nothing loads or runs, a picture only by its</span>
+<span class="d">        /// reference.</span>
+<span class="d">        /// `picture-as`: a picture made what `wanted` says — a PNG or a JPEG</span>
+<span class="d">        /// at a size, its resolution written into it, or a PDF of one page</span>
+<span class="d">        /// that holds its pixels unchanged; at most 40 million</span>
+<span class="d">        /// pixels.</span>
+        by: string,
+        longest: option&lt;u32&gt;,
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+<span class="d">        /// For the two that read an archive: the path of the</span>
+<span class="d">        /// file `archive-entry` gives. None for the others.</span>
+        inside: option&lt;string&gt;,
+<span class="d">        /// For `picture-as`: what is made. None for the others.</span>
+        wanted: option&lt;picture-as&gt;,
+<span class="d">        /// The input&#x27;s whole length, where the asker knows it, with the</span>
+<span class="d">        /// first chunk: by it `making` says how far the</span>
+<span class="d">        /// reading is.</span>
+        size: option&lt;u64&gt;,
+    }
+
+<span class="d">    /// A `picture-as` under way, answered to each of its</span>
+<span class="d">    /// chunks and to each `next` until what it made is `flowed`: how far it</span>
+<span class="d">    /// is, `done` of `of`, in parts Derive chooses — `of` 0 where it cannot</span>
+<span class="d">    /// know. Derive works some tens of milliseconds a turn and answers, so</span>
+<span class="d">    /// that whoever asked may say `stop` between two. While `wants`, the</span>
+<span class="d">    /// chunk is taken and the next one is asked; otherwise `next` of</span>
+<span class="d">    /// `stream` asks it to go on.</span>
+<span id="derive-making"></span>    <span class="k">record</span> making {
+        done: u64,
+        of: u64,
+        wants: bool,
+        %stream: u64,
+    }
+
+<span class="d">    /// What a flowing derivation made, in chunks: its media type and, for a</span>
+<span class="d">    /// picture, its size, beside each (0 and 0 for what is no picture).</span>
+<span id="derive-flowed"></span>    <span class="k">record</span> flowed {
+        media: string,
+        width: u32,
+        height: u32,
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span class="d">    /// What `html-describe` found in a fragment.</span>
+<span id="derive-found"></span>    <span class="k">record</span> found {
+        shape: shape,
+<span class="d">        /// Every image the fragment shows, each with its address, once.</span>
+        images: list&lt;picture-shape&gt;,
+    }
+
+<span id="derive-answer"></span>    <span class="k">variant</span> answer {
+<span class="d">        /// `html-describe`&#x27;s answer.</span>
+        described(found),
+<span class="d">        /// Every other whole derivation&#x27;s: the form it makes.</span>
+        made(made),
+<span class="d">        /// A flowing derivation&#x27;s chunk taken: the next one is asked.</span>
+        next(u64),
+<span class="d">        /// What a flowing derivation made.</span>
+        flowed(flowed),
+        refused(string),
+        stopped,
+<span class="d">        /// A `picture-as` under way, and how far it is.</span>
+        making(making),
+    }
+
+<span class="d">    /// A form&#x27;s bytes: the first `used` of `bytes`. A typed table is written</span>
+<span class="d">    /// in place, and its length is known only once it is.</span>
+<span id="derive-made"></span>    <span class="k">record</span> made {
+        bytes: list&lt;u8&gt;,
+        used: u32,
+    }
+}
+
+<span class="d">/// What an app keeps, for a person to find a thing in, take it, or put one</span>
+<span class="d">/// there. Spoken over `&lt;app-id&gt;/library`, which the Library</span>
+<span class="d">/// opens by rule and every other app as the room&#x27;s offer of it lets, a person</span>
+<span class="d">/// deciding; the shared tree&#x27;s notices are the Library&#x27;s alone.</span>
+<span class="d">/// The asker writes a `request` on its turn; the app answers each with a</span>
+<span class="d">/// `response` on its own.</span>
+<span class="d">///</span>
+<span class="d">/// A room is who keeps an item, exactly one; a category is a label assigned to</span>
+<span class="d">/// it, any number. Nothing is put in a category.</span>
+<span class="d">///</span>
+<span class="d">/// An item taken is its bytes, in chunks, given by the app as it reads them:</span>
+<span class="d">/// nothing is copied to be handed over. Until a page&#x27;s Pick</span>
+<span class="d">/// takes so too, `lend` answers a path blob storage lent the app,</span>
+<span class="d">/// for WebKit&#x27;s file field. One put is a ticket blob storage gave the asker.</span>
+<span class="d">///</span>
+<span class="d">/// A listing comes in chunks. A chunk says `more`, and</span>
+<span class="d">/// `stream`, the id of what is left: `next` of that id asks for the chunk</span>
+<span class="d">/// after, and `stop` ends it early. Several streams of one conversation are</span>
+<span class="d">/// read in any order; an app holds sixty-four of them and refuses one more.</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the generated views name it</span>
+<span class="d">/// as usual.</span>
+<span id="library"></span><span class="k">interface</span> library {
+    <span class="k">use</span> description.{form, target, share-made, picture-as};
+
+<span id="library-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The rooms this app keeps: one for an app, one per website for the</span>
+<span class="d">        /// browser. The text names a website that asks, listed though it</span>
+<span class="d">        /// keeps nothing yet.</span>
+        rooms(option&lt;string&gt;),
+<span class="d">        /// A room&#x27;s categories: one level, or what a search finds.</span>
+        categories(category-query),
+<span class="d">        /// A room&#x27;s items, narrowed.</span>
+        items(item-query),
+<span class="d">        /// An item&#x27;s form as its bytes, in chunks; a picture made no longer</span>
+<span class="d">        /// than `longest` on its longer side, as a PNG, where it says one.</span>
+        take(taking),
+<span class="d">        /// A path blob storage lent the app, for WebKit&#x27;s file field: until a</span>
+<span class="d">        /// page&#x27;s Pick takes from the room. In a format</span>
+<span class="d">        /// (`wanted`), the file is made first, and the answer is `lending`,</span>
+<span class="d">        /// in chunks: `next` of its stream makes it on and says how far,</span>
+<span class="d">        /// `stop` ends the making there.</span>
+        lend(taking),
+<span class="d">        /// Where a person opens an item: answered `opens`, a path of this app.</span>
+        opens(item-ref),
+<span class="d">        /// Shares an item of this room to a named app, with no sheet:</span>
+<span class="d">        /// the app&#x27;s window at the path shows what it made of</span>
+<span class="d">        /// it, and the answer says what that is. A change: asked first.</span>
+        share(sharing-item),
+        put(putting),
+        change(changing),
+        remove(item-ref),
+<span class="d">        /// A local category. A shared one is made over `library/categories`.</span>
+        make-category(category-making),
+<span class="d">        /// How many distinct items have any of these categories assigned.</span>
+        count(counting),
+<span class="d">        /// Shared categories are gone: `stage-4c.A.7`.</span>
+        deleted(deletion),
+<span class="d">        /// What a local subtree is, to become shared. Writes nothing.</span>
+        hand-over(handing),
+<span class="d">        /// These ids are shared now: any local record of them is dropped.</span>
+        handed-over(list&lt;string&gt;),
+        next(u64),
+        stop(u64),
+<span class="d">        /// What is inside an item that is an archive: its files</span>
+<span class="d">        /// and folders, in chunks, read from it as it passes and unpacked</span>
+<span class="d">        /// nowhere. Refused for what is no archive this room looks into.</span>
+        contents(item-ref),
+    }
+
+<span id="library-category-query"></span>    <span class="k">record</span> category-query {
+        room: string,
+<span class="d">        /// `none` is the room&#x27;s top level.</span>
+        parent: option&lt;string&gt;,
+<span class="d">        /// With it, what the room finds under `parent`, at any depth.</span>
+        search: option&lt;string&gt;,
+    }
+
+<span class="d">    /// Items with **all** of `categories`. With none and no search: the</span>
+<span class="d">    /// items that have no category assigned, the room&#x27;s top level.</span>
+<span class="d">    /// With a search and none: the whole room.</span>
+<span id="library-item-query"></span>    <span class="k">record</span> item-query {
+        room: string,
+        categories: list&lt;string&gt;,
+<span class="d">        /// Whether an item assigned one below each category counts too.</span>
+<span class="d">        /// A search always does.</span>
+        below: bool,
+        search: option&lt;string&gt;,
+<span class="d">        /// Media types, `*` for a subtype. Empty: anything.</span>
+        accepts: list&lt;string&gt;,
+    }
+
+<span id="library-room"></span>    <span class="k">record</span> room {
+<span class="d">        /// The app&#x27;s own, stable: its app-id, or `sites/&lt;site&gt;`.</span>
+        id: string,
+        title: string,
+<span class="d">        /// What it is kept under, shown behind a room&#x27;s **i**.</span>
+        kept: string,
+    }
+
+<span id="library-scope"></span>    <span class="k">enum</span> scope { local, shared }
+
+<span class="d">    /// A local category as a room answers it. A shared one is answered by</span>
+<span class="d">    /// id alone: the room stores no shared name or colour.</span>
+<span id="library-category"></span>    <span class="k">record</span> category {
+        id: string,
+        title: string,
+<span class="d">        /// A patina palette name.</span>
+        colour: option&lt;string&gt;,
+        parent: option&lt;string&gt;,
+<span class="d">        /// Whether it has categories below it: a row&#x27;s chevron.</span>
+        has-children: bool,
+    }
+
+<span id="library-category-listing"></span>    <span class="k">record</span> category-listing {
+<span class="d">        /// The room&#x27;s own, cut from chunk to chunk.</span>
+        items: list&lt;category&gt;,
+<span class="d">        /// Shared ids assigned to something of the room&#x27;s at or below this</span>
+<span class="d">        /// level, as `library/categories` is asked to `describe`: all of them</span>
+<span class="d">        /// in the first chunk.</span>
+        shared: list&lt;string&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span id="library-item"></span>    <span class="k">record</span> item {
+<span class="d">        /// The room&#x27;s own, opaque: the same item for as long as it exists.</span>
+        id: string,
+<span class="d">        /// As a file would be named, with its extension.</span>
+        name: string,
+<span class="d">        /// ISO 8601 in UTC, where the room knows.</span>
+        modified: option&lt;string&gt;,
+<span class="d">        /// Every category assigned. `path` is empty for a shared one.</span>
+        categories: list&lt;assigned&gt;,
+<span class="d">        /// Most faithful first.</span>
+        forms: list&lt;form&gt;,
+<span class="d">        /// A website holds a handle to it.</span>
+        held: bool,
+<span class="d">        /// The app can open it in a window: `opens` says where.</span>
+        opens: bool,
+    }
+
+<span class="d">    /// `path`: the chain of titles from the top, as a list: no app&#x27;s</span>
+<span class="d">    /// separator travels.</span>
+<span id="library-assigned"></span>    <span class="k">record</span> assigned { id: string, path: list&lt;string&gt; }
+
+<span id="library-item-listing"></span>    <span class="k">record</span> item-listing { items: list&lt;item&gt;, more: bool, %stream: u64 }
+
+<span id="library-item-ref"></span>    <span class="k">record</span> item-ref { room: string, item: string }
+<span id="library-sharing-item"></span>    <span class="k">record</span> sharing-item {
+        room: string,
+        item: string,
+        form: u32,
+        to: target,
+    }
+
+<span id="library-taking"></span>    <span class="k">record</span> taking {
+        room: string,
+        item: string,
+        form: u32,
+<span class="d">        /// For a picture: its longer side at most, in pixels; then a PNG.</span>
+        longest: option&lt;u32&gt;,
+<span class="d">        /// A file inside the item, where the item is an archive:</span>
+<span class="d">        /// its path as `contents` answered it. Its bytes are</span>
+<span class="d">        /// then what is given, of `form` 0, and no `longest` with it.</span>
+        inside: option&lt;string&gt;,
+<span class="d">        /// For a picture or a drawing: the format, size and resolution it is</span>
+<span class="d">        /// given in, and no `longest` with it. Refused in words</span>
+<span class="d">        /// by a room that keeps nothing it can be made of.</span>
+        wanted: option&lt;picture-as&gt;,
+    }
+
+<span class="d">    /// One file or folder inside an archive, as `contents`</span>
+<span class="d">    /// answers it.</span>
+<span id="library-inside-entry"></span>    <span class="k">record</span> inside-entry {
+<span class="d">        /// As the archive names it: what `taking`&#x27;s `inside` says to take it.</span>
+        path: string,
+<span class="d">        /// The same made harmless, to show: no part of it climbs or is</span>
+<span class="d">        /// empty, its parts joined by `/`.</span>
+        shown: string,
+<span class="d">        /// Its bytes unpacked; 0 for a folder.</span>
+        size: u64,
+        folder: bool,
+<span class="d">        /// Kept encrypted: listed, and not taken.</span>
+        encrypted: bool,
+<span class="d">        /// Its media type, by its name.</span>
+        media: string,
+    }
+
+<span class="d">    /// An archive&#x27;s entries, in chunks. `left`: how many it has past those a</span>
+<span class="d">    /// listing gives.</span>
+<span id="library-inside-listing"></span>    <span class="k">record</span> inside-listing { items: list&lt;inside-entry&gt;, left: u32, more: bool, %stream: u64 }
+
+<span class="d">    /// An item&#x27;s bytes, in chunks.</span>
+<span id="library-taken"></span>    <span class="k">record</span> taken {
+<span class="d">        /// The media type of what is given: the form&#x27;s, or `image/png` for</span>
+<span class="d">        /// a picture made smaller.</span>
+        media: string,
+<span class="d">        /// The whole&#x27;s length, where it is known before it is read.</span>
+        size: option&lt;u64&gt;,
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+    }
+<span class="d">    /// A file made to be lent, answered as it is made:</span>
+<span class="d">    /// how far its making is, `done` of `of` — `of` 0 where it is not known.</span>
+<span class="d">    /// The last says `path`, the path blob storage lent the app; until it</span>
+<span class="d">    /// does, `next` of `stream` makes it on and `stop` ends the making.</span>
+<span id="library-lending"></span>    <span class="k">record</span> lending {
+        done: u64,
+        of: u64,
+        path: option&lt;string&gt;,
+        %stream: u64,
+    }
+<span id="library-putting"></span>    <span class="k">record</span> putting {
+        room: string,
+        name: string,
+        media: string,
+        size: u64,
+<span class="d">        /// Blob storage&#x27;s `pass`, taken with `adopt`.</span>
+        ticket: string,
+<span class="d">        /// Assigned to what is kept: this room&#x27;s own, or shared. Empty: none.</span>
+        categories: list&lt;string&gt;,
+    }
+<span id="library-changing"></span>    <span class="k">record</span> changing {
+        room: string,
+        item: string,
+        name: option&lt;string&gt;,
+<span class="d">        /// The whole list, where it changes.</span>
+        categories: option&lt;list&lt;string&gt;&gt;,
+<span class="d">        /// Whether a website still holds a handle: only `false` is asked.</span>
+        held: option&lt;bool&gt;,
+    }
+<span id="library-category-making"></span>    <span class="k">record</span> category-making { room: string, title: string, parent: option&lt;string&gt;, colour: option&lt;string&gt; }
+<span id="library-counting"></span>    <span class="k">record</span> counting { room: string, categories: list&lt;string&gt; }
+<span id="library-deletion"></span>    <span class="k">record</span> deletion { records: list&lt;shared-<span class="k">record</span>&gt; }
+<span id="library-handing"></span>    <span class="k">record</span> handing { room: string, category: string }
+
+<span class="d">    /// A shared category as the tree has it.</span>
+<span id="library-shared-record"></span>    <span class="k">record</span> shared-<span class="k">record</span> {
+        id: string,
+        title: string,
+        colour: option&lt;string&gt;,
+        parent: option&lt;string&gt;,
+    }
+
+<span id="library-response"></span>    <span class="k">variant</span> response {
+        rooms(list&lt;room&gt;),
+        categories(category-listing),
+        items(item-listing),
+<span class="d">        /// In answer to `take`: the item&#x27;s bytes, in chunks.</span>
+        taken(taken),
+<span class="d">        /// In answer to `lend`: a path blob storage lent the app.</span>
+        lent(string),
+<span class="d">        /// In answer to `lend` in a format: the file being made, how far.</span>
+        lending(lending),
+<span class="d">        /// In answer to `opens`: a path of this app, from `/`.</span>
+        opens(string),
+<span class="d">        /// In answer to `share`: what the receiver made, or none where it</span>
+<span class="d">        /// said nothing.</span>
+        shared(option&lt;share-made&gt;),
+<span class="d">        /// In answer to `put`: the new item&#x27;s id.</span>
+        kept(string),
+        changed,
+        removed,
+<span class="d">        /// One the room had by that title there is answered as it is.</span>
+        made(category),
+        counted(u64),
+<span class="d">        /// In answer to `deleted`: the ids kept as the room&#x27;s own.</span>
+        kept-own(list&lt;string&gt;),
+<span class="d">        /// In answer to `hand-over`: the subtree, its root first.</span>
+        handing(list&lt;shared-<span class="k">record</span>&gt;),
+        done,
+        failed(failure),
+        stopped,
+<span class="d">        /// In answer to `contents`.</span>
+        contents(inside-listing),
+    }
+
+<span id="library-failure"></span>    <span class="k">variant</span> failure {
+        not-found(string),
+        invalid(string),
+<span class="d">        /// What was put is nothing the room keeps. The sentence is shown.</span>
+        refused(string),
+        unavailable(string),
+    }
+}
+
+<span class="d">/// The shared tree, for an app&#x27;s backend. `library/categories`, for any app</span>
+<span class="d">/// that declares `exchange.offers`. The Library answers each at once.</span>
+<span class="d">/// A room&#x27;s item shared to a named app, asked by the room&#x27;s own backend over</span>
+<span class="d">/// `desktop/shares/&lt;app&gt;/&lt;nonce&gt;`: the window system makes it an</span>
+<span class="d">/// offer whose form is taken from the room when the receiver reads it, hands</span>
+<span class="d">/// it to the target&#x27;s window behind, and answers with what the receiver made.</span>
+<span id="shares"></span><span class="k">interface</span> shares {
+    <span class="k">use</span> description.{target, share-made};
+
+<span id="shares-request"></span>    <span class="k">variant</span> request {
+        share(sharing),
+    }
+
+<span id="shares-sharing"></span>    <span class="k">record</span> sharing {
+        room: string,
+        item: string,
+        form: u32,
+<span class="d">        /// What the form is, and what the item is called: the receiver&#x27;s</span>
+<span class="d">        /// description of it.</span>
+        media: string,
+        name: string,
+        to: target,
+    }
+
+<span id="shares-answer"></span>    <span class="k">variant</span> answer {
+<span class="d">        /// What the receiver made, or none where it said nothing before the</span>
+<span class="d">        /// share&#x27;s ticket ended.</span>
+        shared(option&lt;share-made&gt;),
+        refused(string),
+    }
+}
+
+<span id="categories"></span><span class="k">interface</span> categories {
+    <span class="k">use</span> library.{shared-<span class="k">record</span>, failure};
+
+<span id="categories-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Those of these ids that exist, each with its path.</span>
+        describe(list&lt;string&gt;),
+<span class="d">        /// One level of the tree, or what a search finds.</span>
+        level(shared-query),
+<span class="d">        /// A category and every id below it: for an app that filters with</span>
+<span class="d">        /// what is below, as Identity does.</span>
+        below(string),
+<span class="d">        /// A new shared category. One by that title there is answered as it is.</span>
+        make(shared-making),
+        next(u64),
+        stop(u64),
+    }
+
+<span id="categories-shared-query"></span>    <span class="k">record</span> shared-query { parent: option&lt;string&gt;, search: option&lt;string&gt; }
+<span id="categories-shared-making"></span>    <span class="k">record</span> shared-making { title: string, parent: option&lt;string&gt;, colour: option&lt;string&gt; }
+<span id="categories-described"></span>    <span class="k">record</span> described {
+        %<span class="k">record</span>: shared-<span class="k">record</span>,
+        path: list&lt;string&gt;,
+<span class="d">        /// Whether it has categories below it: a row&#x27;s chevron.</span>
+        has-children: bool,
+    }
+<span id="categories-shared-listing"></span>    <span class="k">record</span> shared-listing { items: list&lt;described&gt;, more: bool, %stream: u64 }
+
+<span id="categories-response"></span>    <span class="k">variant</span> response {
+        described(list&lt;described&gt;),
+        listed(shared-listing),
+        below(list&lt;string&gt;),
+        made(described),
+        failed(failure),
+        stopped,
+    }
+}
+
+<span class="d">/// `library/categories/events/&lt;n&gt;`: a wait, one path to a</span>
+<span class="d">/// page&#x27;s stream. It says only that the tree changed: a page reads again.</span>
+<span id="category-changes"></span><span class="k">interface</span> category-changes {
+<span id="category-changes-request"></span>    <span class="k">variant</span> request { wait(u64) }
+<span id="category-changes-response"></span>    <span class="k">variant</span> response { changed(u64) }
+}
+
+<span class="d">/// `library/deliveries`, for every app: what a person shared into a room,</span>
+<span class="d">/// handed on with its ticket. The room, the name and the categories are what</span>
+<span class="d">/// the person pressed Share here on: the Library keeps them under `delivery`,</span>
+<span class="d">/// once. No delivery, no write. `stage-4c.A.6` §4.</span>
+<span id="deliveries"></span><span class="k">interface</span> deliveries {
+    <span class="k">use</span> library.{failure};
+
+<span id="deliveries-request"></span>    <span class="k">variant</span> request { deliver(delivery) }
+<span id="deliveries-delivery"></span>    <span class="k">record</span> delivery {
+<span class="d">        /// The one-time id the sheet answered.</span>
+        delivery: string,
+        media: string,
+        size: u64,
+<span class="d">        /// Blob storage&#x27;s `pass`.</span>
+        ticket: string,
+    }
+<span id="deliveries-response"></span>    <span class="k">variant</span> response { kept(string), failed(failure) }
+}
+
+<span class="d">/// `library/ids`, for every app. The one place an id is made: a UUID v4&#x27;s 16</span>
+<span class="d">/// bytes in base58, always 22 characters.</span>
+<span id="ids"></span><span class="k">interface</span> ids {
+<span id="ids-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// This many new ids, at most sixty-four.</span>
+        new(u32),
+    }
+<span id="ids-response"></span>    <span class="k">variant</span> response { ids(list&lt;string&gt;), refused(string) }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

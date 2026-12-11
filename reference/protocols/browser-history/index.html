@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:browser-history — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `site-icons`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:browser-history</h1>
+<p class="lead">Version 3.0.0. Its interfaces: <code>site-icons</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#site-icons"><code>site-icons</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:browser-history@3.0.0;
+
+<span class="c">// `desktop/history`, over which the window system asked for suggestions,</span>
+<span class="c">// reported visits and asked for a save, went with stage-3c.7 §6: the browser&#x27;s</span>
+<span class="c">// window page asks its own backend. Its interface went from this package</span>
+<span class="c">// with stage-3u.1, and the package moved on a major version.</span>
+
+<span class="d">/// `desktop/site-icons` and `desktop/site-icon-bytes`, both</span>
+<span class="d">/// requested by the browser&#x27;s backend. On each the backend</span>
+<span class="d">/// writes `ready` once; from then on the window system speaks, holding the turn</span>
+<span class="d">/// while it has nothing to say. `find` goes over `site-icons` alone and may</span>
+<span class="d">/// take fetches; `piece` over `site-icon-bytes` alone, and is answered at once.</span>
+<span class="d">///</span>
+<span class="d">/// A kept icon&#x27;s bytes come in chunks. A chunk says `more`,</span>
+<span class="d">/// and `stream`, the id of what is left: `next` of that id asks for the chunk</span>
+<span class="d">/// after, and `stop` ends it early. Several streams of `site-icon-bytes` are</span>
+<span class="d">/// read in any order; the backend holds sixty-four of them and refuses one</span>
+<span class="d">/// more. `stream` is a WIT keyword, written `%stream`; the generated views</span>
+<span class="d">/// name it as usual.</span>
+<span id="site-icons"></span><span class="k">interface</span> site-icons {
+<span class="d">    /// The window system&#x27;s.</span>
+<span id="site-icons-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The icon of a page with these links that fits `size` device pixels,</span>
+<span class="d">        /// fetched and kept if it is not yet (§2).</span>
+        find(page-icons),
+<span class="d">        /// A kept icon&#x27;s bytes, in chunks of up to `max`.</span>
+        piece(piece-range),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+    }
+
+<span id="site-icons-page-icons"></span>    <span class="k">record</span> page-icons { uri: string, links: list&lt;icon-link&gt;, size: u32 }
+
+<span class="d">    /// One `&lt;link&gt;` of the page, as its view read it (§4).</span>
+<span id="site-icons-icon-link"></span>    <span class="k">record</span> icon-link { rel: string, sizes: string, mime: string, href: string }
+
+<span id="site-icons-piece-range"></span>    <span class="k">record</span> piece-range { url: string, max: u32 }
+
+<span class="d">    /// The backend&#x27;s.</span>
+<span id="site-icons-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// The first message on each conversation, and the only one sent unasked.</span>
+        ready,
+<span class="d">        /// The icon that fits, kept.</span>
+        found(site-icon),
+<span class="d">        /// None of the page&#x27;s icons could be fetched.</span>
+        none,
+        piece(icon-piece),
+        failed(string),
+        stopped,
+    }
+
+<span class="d">    /// `mime` is what the icon&#x27;s bytes say it is (§3.2).</span>
+<span id="site-icons-site-icon"></span>    <span class="k">record</span> site-icon { url: string, mime: string, total: u32 }
+
+<span class="d">    /// `total` is the icon&#x27;s whole length, said with every chunk.</span>
+<span id="site-icons-icon-piece"></span>    <span class="k">record</span> icon-piece { url: string, mime: string, total: u32, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

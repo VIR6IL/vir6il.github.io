@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:net-service — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `http`, `client`, `server`, `local`, `proxy`, `traffic`, `outbound`, `filter`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:net-service</h1>
+<p class="lead">Version 2.2.0. Its interfaces: <code>http</code>, <code>client</code>, <code>server</code>, <code>local</code>, <code>proxy</code>, <code>traffic</code>, <code>outbound</code>, <code>filter</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#http"><code>http</code></a></li><li><a href="#client"><code>client</code></a></li><li><a href="#server"><code>server</code></a></li><li><a href="#local"><code>local</code></a></li><li><a href="#proxy"><code>proxy</code></a></li><li><a href="#traffic"><code>traffic</code></a></li><li><a href="#outbound"><code>outbound</code></a></li><li><a href="#filter"><code>filter</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:net-service@2.2.0;
+
+<span class="d">/// A body longer than one message comes in chunks, in</span>
+<span class="d">/// either direction. A chunk says `more`, and `stream`, the id of what is</span>
+<span class="d">/// left: whoever received it writes `next` of that id for the chunk after, or</span>
+<span class="d">/// `stop` of it to end the body early. A body that came whole says `stream`</span>
+<span class="d">/// zero.</span>
+<span class="d">///</span>
+<span class="d">/// Whoever sends a body counts its ids, from one for each conversation. A</span>
+<span class="d">/// conversation here carries one exchange at a time, so one body each way is</span>
+<span class="d">/// open at most, and an id says little more than which of the two it is.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the generated views name it</span>
+<span class="d">/// as usual.</span>
+<span id="http"></span><span class="k">interface</span> http {
+<span id="http-header"></span>    <span class="k">record</span> header { name: string, value: list&lt;u8&gt; }
+
+<span id="http-body-chunk"></span>    <span class="k">record</span> body-chunk {
+        bytes: list&lt;u8&gt;,
+<span class="d">        /// More of this body follows, in a later turn.</span>
+        more: bool,
+        %stream: u64,
+    }
+
+<span id="http-request-head"></span>    <span class="k">record</span> request-head {
+        method: string,
+<span class="d">        /// For fetch, an absolute http or https URL; for an inbound request,</span>
+<span class="d">        /// the path and query as received.</span>
+        target: string,
+        headers: list&lt;header&gt;,
+    }
+
+<span id="http-response-head"></span>    <span class="k">record</span> response-head { status: u16, headers: list&lt;header&gt; }
+}
+
+<span class="d">/// A conversation over `clients/&lt;app-id&gt;`: the app fetches.</span>
+<span id="client"></span><span class="k">interface</span> client {
+    <span class="k">use</span> http.{request-head, response-head, body-chunk};
+
+<span id="client-request"></span>    <span class="k">variant</span> request {
+        fetch(outbound),
+<span class="d">        /// The next chunk of the request body, after the service&#x27;s `next`.</span>
+        body(body-chunk),
+<span class="d">        /// The next chunk of the response body, whose stream this is.</span>
+        next(u64),
+<span class="d">        /// The exchange ended early: the response body with this id read no</span>
+<span class="d">        /// further, or the request body with it sent no further. Answered</span>
+<span class="d">        /// `stopped`.</span>
+        stop(u64),
+    }
+<span id="client-outbound"></span>    <span class="k">record</span> outbound { head: request-head, body: body-chunk }
+
+<span id="client-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Send the next chunk of the request body, whose stream this is.</span>
+        next(u64),
+        response(inbound-response),
+        body(body-chunk),
+        failed(failure),
+        stopped,
+    }
+<span id="client-inbound-response"></span>    <span class="k">record</span> inbound-response { head: response-head, body: body-chunk }
+
+<span id="client-failure"></span>    <span class="k">variant</span> failure {
+        invalid-url(string),
+        connect(string),
+        tls(string),
+        timeout,
+        too-many-redirects,
+        protocol(string),
+    }
+}
+
+<span class="d">/// A conversation over `routes/&lt;app-id&gt;`: the app serves.</span>
+<span id="server"></span><span class="k">interface</span> server {
+    <span class="k">use</span> http.{request-head, response-head, body-chunk};
+
+<span id="server-request"></span>    <span class="k">variant</span> request {
+        listen(list&lt;route&gt;),
+<span class="d">        /// Ready for the first inbound request, after `listening`.</span>
+        serve,
+        respond(outgoing),
+<span class="d">        /// The next chunk of the response body, after the service&#x27;s `next`.</span>
+        body(body-chunk),
+<span class="d">        /// The next chunk of the inbound request&#x27;s body, whose stream this</span>
+<span class="d">        /// is.</span>
+        next(u64),
+<span class="d">        /// The inbound request&#x27;s body with this id read no further.</span>
+<span class="d">        /// Answered `stopped`; the request is still this slot&#x27;s to answer.</span>
+        stop(u64),
+<span class="d">        /// Serve GET and HEAD under each prefix from the app&#x27;s own package,</span>
+<span class="d">        /// without a turn of the app&#x27;s. Before `listen`, over</span>
+<span class="d">        /// `hosts/&lt;app-id&gt;` only.</span>
+        serve-<span class="k">static</span>(list&lt;<span class="k">static</span>-route&gt;),
+    }
+<span id="server-route"></span>    <span class="k">record</span> route { method: string, pattern: string }
+<span id="server-static-route"></span>    <span class="k">record</span> <span class="k">static</span>-route { prefix: string, dir: string }
+<span id="server-outgoing"></span>    <span class="k">record</span> outgoing { head: response-head, body: body-chunk }
+
+<span id="server-response"></span>    <span class="k">variant</span> response {
+        listening,
+        inbound(incoming),
+        body(body-chunk),
+<span class="d">        /// Send the next chunk of the response body, whose stream this is.</span>
+        next(u64),
+        failed(failure),
+<span class="d">        /// The request this slot was answering went away:</span>
+<span class="d">        /// the response body with this id is taken no further. The slot&#x27;s</span>
+<span class="d">        /// `serve` comes next.</span>
+        stop(u64),
+        stopped,
+    }
+<span id="server-incoming"></span>    <span class="k">record</span> incoming { head: request-head, params: list&lt;tuple&lt;string, string&gt;&gt;, body: body-chunk }
+
+<span id="server-failure"></span>    <span class="k">variant</span> failure {
+        no-listener,
+        bad-pattern(string),
+        conflict(route-conflict),
+        protocol(string),
+    }
+<span id="server-route-conflict"></span>    <span class="k">record</span> route-conflict { pattern: string, owner: string }
+}
+
+<span class="d">/// A conversation over `local/&lt;app-id&gt;/&lt;n&gt;`: the runtime delivers requests for</span>
+<span class="d">/// the app&#x27;s host that arrived as `app://` loads, and reads the responses.</span>
+<span class="d">/// </span>
+<span id="local"></span><span class="k">interface</span> local {
+    <span class="k">use</span> http.{request-head, response-head, body-chunk};
+    <span class="k">use</span> client.{failure};
+
+<span id="local-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// head.target is the path and query; the service adds `Host: &lt;app-id&gt;`.</span>
+        fetch(outbound),
+<span class="d">        /// The next chunk of the request body, after the service&#x27;s `next`.</span>
+        body(body-chunk),
+<span class="d">        /// The next chunk of the response body, whose stream this is.</span>
+        next(u64),
+<span class="d">        /// The load went away: the dispatch ends, whichever body the id is</span>
+<span class="d">        /// of. Answered `stopped`.</span>
+        stop(u64),
+    }
+<span id="local-outbound"></span>    <span class="k">record</span> outbound { head: request-head, body: body-chunk }
+
+<span id="local-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Send the next chunk of the request body, whose stream this is.</span>
+        next(u64),
+        stopped,
+        response(inbound-response),
+<span class="d">        /// A static file: the runtime opens it from the same pinned tree.</span>
+        file(file-response),
+        body(body-chunk),
+        failed(failure),
+    }
+<span id="local-inbound-response"></span>    <span class="k">record</span> inbound-response { head: response-head, body: body-chunk }
+<span id="local-file-response"></span>    <span class="k">record</span> file-response { head: response-head, path: string }
+}
+
+<span class="d">/// A conversation over `proxy/browser`, the app&#x27;s: net-service answers the first</span>
+<span class="d">/// turn with where it listens, then holds the turn until the conversation</span>
+<span class="d">/// closes.</span>
+<span id="proxy"></span><span class="k">interface</span> proxy {
+<span id="proxy-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The opening request: listen.</span>
+        start,
+    }
+
+<span id="proxy-response"></span>    <span class="k">variant</span> response {
+        ready(proxy-ready),
+        failed(string),
+    }
+<span id="proxy-proxy-ready"></span>    <span class="k">record</span> proxy-ready {
+        port: u16,
+<span class="d">        /// 64 hex digits; the proxy&#x27;s SOCKS5 password, with username `v6l`.</span>
+        credential: string,
+    }
+}
+
+<span class="d">/// A conversation over `traffic/&lt;app-id&gt;`, granted to Activity alone:</span>
+<span class="d">/// what net-service has carried for each app since it started —</span>
+<span class="d">/// a view&#x27;s and a browser window&#x27;s loads through its proxy, and an app&#x27;s own</span>
+<span class="d">/// fetches. `app://` loads are not network traffic, and are not in it.</span>
+<span id="traffic"></span><span class="k">interface</span> traffic {
+<span id="traffic-request"></span>    <span class="k">variant</span> request {
+        get,
+    }
+
+<span id="traffic-response"></span>    <span class="k">variant</span> response {
+        traffic(traffic-page),
+    }
+
+<span id="traffic-traffic-page"></span>    <span class="k">record</span> traffic-page { apps: list&lt;app-traffic&gt; }
+
+<span class="d">    /// Cumulative bytes, for the life of net-service&#x27;s load: a reading lower</span>
+<span class="d">    /// than the one before is a net-service that started again.</span>
+<span id="traffic-app-traffic"></span>    <span class="k">record</span> app-traffic { app-id: string, received: u64, sent: u64 }
+}
+
+<span class="d">/// `outbound/settings`, granted to `settings` alone: how every</span>
+<span class="d">/// connection vir6il opens to the outside leaves the machine. An app&#x27;s `fetch`</span>
+<span class="d">/// and a browser view&#x27;s tunnel both take this path; the listening ports and the</span>
+<span class="d">/// local transport do not.</span>
+<span id="outbound"></span><span class="k">interface</span> outbound {
+<span id="outbound-request"></span>    <span class="k">variant</span> request {
+        get,
+        set(outbound-settings),
+<span class="d">        /// Open a connection to `url` with the settings given, not the ones in</span>
+<span class="d">        /// effect, and report how it went: the Network page&#x27;s Test.</span>
+        test(test-request),
+    }
+
+<span id="outbound-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// As in effect; the password only as whether one is set.</span>
+        settings(outbound-view),
+        tested(result&lt;test-ok, string&gt;),
+        refused(string),
+    }
+
+<span id="outbound-outbound-settings"></span>    <span class="k">record</span> outbound-settings {
+        proxy: proxy-mode,
+<span class="d">        /// Hosts reached directly even with a proxy: `example.org` (and its</span>
+<span class="d">        /// subdomains), `10.0.0.0/8`, `*.local`. Loopback is always direct.</span>
+        direct: list&lt;string&gt;,
+<span class="d">        /// 1 to 600.</span>
+        timeout-seconds: u32,
+<span class="d">        /// 0 to 20.</span>
+        max-redirects: u32,
+    }
+
+<span id="outbound-proxy-mode"></span>    <span class="k">variant</span> proxy-mode {
+<span class="d">        /// Every connection directly.</span>
+        direct,
+<span class="d">        /// The runtime&#x27;s environment: HTTPS_PROXY, HTTP_PROXY, ALL_PROXY, NO_PROXY.</span>
+        environment,
+<span class="d">        /// One proxy for every scheme.</span>
+        manual(proxy-server),
+    }
+
+<span id="outbound-proxy-server"></span>    <span class="k">record</span> proxy-server {
+        kind: proxy-kind,
+        host: string,
+        port: u16,
+<span class="d">        /// Empty for none.</span>
+        username: string,
+<span class="d">        /// Write-only: never read back. `some(&quot;&quot;)` clears it, `none` keeps it.</span>
+        password: option&lt;string&gt;,
+    }
+
+<span id="outbound-proxy-kind"></span>    <span class="k">enum</span> proxy-kind { http, socks5 }
+
+<span class="d">    /// The settings as they are, with what the environment says when that is</span>
+<span class="d">    /// what governs, and whether a password is kept.</span>
+<span id="outbound-outbound-view"></span>    <span class="k">record</span> outbound-view {
+        settings: outbound-settings,
+        password-set: bool,
+<span class="d">        /// What `environment` reads now, for the page to show: empty when the</span>
+<span class="d">        /// environment names no proxy.</span>
+        environment: string,
+<span class="d">        /// Whether the kept settings have been read yet (§3).</span>
+        kept-read: bool,
+    }
+
+<span id="outbound-test-request"></span>    <span class="k">record</span> test-request { settings: outbound-settings, url: string }
+
+<span class="d">    /// `via`: `direct`, `socks5 10.0.0.1:1080`, `http proxy.example:3128`.</span>
+<span id="outbound-test-ok"></span>    <span class="k">record</span> test-ok { status: u16, via: string, milliseconds: u32 }
+}
+
+<span class="d">/// `filter/&lt;app-id&gt;`, granted to the browser alone, for itself: the hosts its websites are not let reach. net-service keeps these</span>
+<span class="d">/// settings, fetches the lists they name, and refuses a tunnel of the app&#x27;s</span>
+<span class="d">/// proxy to a host a list names, or to any host under it, unless it is</span>
+<span class="d">/// allowed; and one a person blocks, whatever the lists say. A list is read as a hosts file (`0.0.0.0 example.org`), as one</span>
+<span class="d">/// host a line, or as Adblock Plus rules, of which `||example.org^` with no</span>
+<span class="d">/// options is taken, and `@@||example.org^` allows. A rule that needs to know</span>
+<span class="d">/// the page, or the path, is not: a tunnel says its host and nothing else.</span>
+<span id="filter"></span><span class="k">interface</span> filter {
+<span id="filter-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// Answered once they are kept, or refused with why not.</span>
+        set(filter-settings),
+<span class="d">        /// Every list fetched again now.</span>
+        refresh,
+<span class="d">        /// Answered with the filter once its `generation` is no longer the</span>
+<span class="d">        /// one given: a list fetched, failed or begun, or the settings set.</span>
+<span class="d">        /// The turn is held until then, and a conversation that waits so</span>
+<span class="d">        /// asks nothing else meanwhile.</span>
+        wait(u64),
+    }
+
+<span id="filter-response"></span>    <span class="k">variant</span> response {
+        filter(filter-view),
+        refused(string),
+    }
+
+<span id="filter-filter-settings"></span>    <span class="k">record</span> filter-settings {
+<span class="d">        /// Whether anything is refused at all.</span>
+        on: bool,
+<span class="d">        /// The lists, by their http or https address; at most 16.</span>
+        lists: list&lt;string&gt;,
+<span class="d">        /// Hosts never refused, and the hosts under them; at most 1000.</span>
+        allowed: list&lt;string&gt;,
+<span class="d">        /// Hosts always refused, and the hosts under them, whatever a list</span>
+<span class="d">        /// excepts; at most 1000, none of them allowed too.</span>
+        blocked: list&lt;string&gt;,
+    }
+
+<span id="filter-filter-view"></span>    <span class="k">record</span> filter-view {
+        settings: filter-settings,
+<span class="d">        /// Each list named, in the settings&#x27; order.</span>
+        lists: list&lt;list-state&gt;,
+<span class="d">        /// How many hosts are refused, every list together.</span>
+        hosts: u32,
+<span class="d">        /// Tunnels refused since net-service started.</span>
+        refused: u64,
+<span class="d">        /// Whether the kept settings have been read yet.</span>
+        kept-read: bool,
+<span class="d">        /// Moves with every change but the count of tunnels refused.</span>
+        generation: u64,
+    }
+
+<span id="filter-list-state"></span>    <span class="k">record</span> list-state {
+        address: string,
+<span class="d">        /// The hosts taken from it.</span>
+        hosts: u32,
+<span class="d">        /// When it was last fetched, ISO 8601 in UTC; empty while it never was.</span>
+        fetched: string,
+<span class="d">        /// Why the last fetch failed; empty when it did not.</span>
+        problem: string,
+<span class="d">        /// Being fetched now.</span>
+        fetching: bool,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

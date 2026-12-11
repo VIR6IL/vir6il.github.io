@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:seal — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Whether this machine is sealed — every way a person logs in enters vir6il, and nothing else — since when, and what unsealing would do now; what sealing it would do; and the seal and the unseal, an administrator&#x27;s root acts from within vir6il.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:seal</h1>
+<p class="lead">Version 2.0.0. Whether this machine is sealed — every way a person logs in enters vir6il, and nothing else — since when, and what unsealing would do now; what sealing it would do; and the seal and the unseal, an administrator&#x27;s root acts from within vir6il.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:seal@2.0.0;
+
+<span class="d">/// `vir6il/seal`, answered by the runtime: whether</span>
+<span class="d">/// this machine is sealed — every way a person logs in enters vir6il, and</span>
+<span class="d">/// nothing else — since when, and what unsealing would do now; what sealing</span>
+<span class="d">/// it would do; and the seal and the unseal, an administrator&#x27;s root acts</span>
+<span class="d">/// from within vir6il. The root helper reads what to do as root (some of what</span>
+<span class="d">/// it compares is root&#x27;s alone), the administrator who asks proves it at</span>
+<span class="d">/// their entry, and the helper carries it out: the same plan</span>
+<span class="d">/// `sudo vir6il seal` runs. What was changed by hand since a seal is left as</span>
+<span class="d">/// it is, and said.</span>
+<span class="d">///</span>
+<span class="d">/// Sealing and unsealing take a while, and their answer goes on while they</span>
+<span class="d">/// do: a stream of `progress`, the last item with the outcome. Ending the stream early (`stop`) leaves the act going.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{progress-piece};
+
+<span id="conversation-seal-view"></span>    <span class="k">record</span> seal-view {
+<span class="d">        /// Whether it is sealed.</span>
+        sealed: bool,
+<span class="d">        /// When it was sealed, ISO 8601, UTC; empty where it is not.</span>
+        since: string,
+<span class="d">        /// Sealed as a desktop; else as a server.</span>
+        desktop: bool,
+<span class="d">        /// What unsealing does, each step as a person reads it.</span>
+        steps: list&lt;string&gt;,
+<span class="d">        /// What was changed by hand since the seal, which unsealing leaves.</span>
+        left: list&lt;string&gt;,
+    }
+
+<span class="d">    /// What is chosen of a seal.</span>
+<span id="conversation-seal-choices"></span>    <span class="k">record</span> seal-choices {
+<span class="d">        /// A GRUB password set, so that changing how the machine starts needs</span>
+<span class="d">        /// it. The password itself is no part of this: it is typed with the</span>
+<span class="d">        /// proof, at the entry of the administrator who seals.</span>
+        grub-password: bool,
+<span class="d">        /// Fedora&#x27;s security updates applied by themselves, every morning.</span>
+        security-updates: bool,
+    }
+
+<span class="d">    /// What sealing would do, with these choices.</span>
+<span id="conversation-seal-plan"></span>    <span class="k">record</span> seal-plan {
+<span class="d">        /// Sealed as a desktop, which it is where vir6il&#x27;s desktop is</span>
+<span class="d">        /// installed; else as a server.</span>
+        desktop: bool,
+<span class="d">        /// What stands in the seal&#x27;s way, each said with what to do about</span>
+<span class="d">        /// it. While this is not empty, `seal` is refused.</span>
+        checks: list&lt;string&gt;,
+<span class="d">        /// The accounts that can log in afterwards: into vir6il.</span>
+        admitted: list&lt;string&gt;,
+<span class="d">        /// The accounts that have a login now and are not admitted to</span>
+<span class="d">        /// vir6il: locked by the seal, they log in nowhere.</span>
+        locked: list&lt;string&gt;,
+<span class="d">        /// What it does as root, each step as a person reads it.</span>
+        steps: list&lt;string&gt;,
+<span class="d">        /// What Fedora says of how long it gets updates, where it says.</span>
+        fedora: option&lt;string&gt;,
+<span class="d">        /// A GRUB password can be set: the machine starts through GRUB.</span>
+<span class="d">        /// Where it does not, a seal asked with one is refused by a check.</span>
+        grub: bool,
+    }
+
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Whether it is sealed, and what unsealing would do now.</span>
+        get,
+<span class="d">        /// What sealing would do with these choices: changes nothing.</span>
+        plan(seal-choices),
+<span class="d">        /// Sealed, an administrator&#x27;s: proved by them at their entry, where</span>
+<span class="d">        /// a GRUB password is typed too if one was chosen. Answers</span>
+<span class="d">        /// `progress`, to its end. Whoever seals stays in: the seal holds</span>
+<span class="d">        /// from the next login on.</span>
+        seal(seal-choices),
+<span class="d">        /// Unsealed: what `get` shows, proved by the administrator who asks,</span>
+<span class="d">        /// run as root. Answers `progress`, to its end.</span>
+        unseal,
+
+<span class="d">        /// Where the seal or the unseal of the `progress` with this id</span>
+<span class="d">        /// stands once that is further.</span>
+        next(u64),
+<span class="d">        /// The `progress` with this id ended early: its act goes on.</span>
+        stop(u64),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        seal(seal-view),
+        planned(seal-plan),
+<span class="d">        /// A seal or an unseal as it goes, in chunks: each item is where it</span>
+<span class="d">        /// stands, and replaces the one before.</span>
+        progress(progress-piece),
+        refused(string),
+        stopped,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

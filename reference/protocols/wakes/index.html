@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:wakes — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="When the system is to start an app and tell it so.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:wakes</h1>
+<p class="lead">Version 1.2.0. When the system is to start an app and tell it so.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>clock/wake</code></td><td><code>wake</code></td><td>Told by the system that an alarm is due</td></tr><tr><td><code>scripts/wake</code></td><td><code>wake</code></td><td>Told by the system that a script is due</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#wakes"><code>wakes</code></a></li><li><a href="#wake"><code>wake</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:wakes@1.2.0;
+
+<span class="d">/// `vir6il/wakes`, answered by the runtime itself: when the</span>
+<span class="d">/// system is to start an app and tell it so. Every app may ask it</span>
+<span class="d">/// for its own wakes; Applications for another app&#x27;s too. And `wake`, what an</span>
+<span class="d">/// app speaks on the path a wake names, written by the runtime alone.</span>
+
+<span class="d">/// When the system is to start this app and tell it so: at a time, again and</span>
+<span class="d">/// again, when the computer comes on or goes off, when you sign in.</span>
+<span class="d">///</span>
+<span class="d">/// A wake has a name of the app&#x27;s choosing and belongs to the app and to the</span>
+<span class="d">/// person who was at the screen when it was set.</span>
+<span id="wakes"></span><span class="k">interface</span> wakes {
+<span id="wakes-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Sets a wake, or replaces this app&#x27;s wake of the same name.</span>
+        set(wake),
+<span class="d">        /// Removes this app&#x27;s wake of this name.</span>
+        remove(string),
+<span class="d">        /// This app&#x27;s wakes, each with when it is next due. In chunks.</span>
+        %list,
+<span class="d">        /// Another app&#x27;s wakes. Applications only.</span>
+        of(string),
+<span class="d">        /// Removes another app&#x27;s wake. Applications only.</span>
+        remove-of(named),
+<span class="d">        /// Asks the person, once, to allow this app these paths all the</span>
+<span class="d">        /// time: what the work of a wake will open, when no window of the</span>
+<span class="d">        /// app&#x27;s is on screen to ask over. Only what the app is not allowed</span>
+<span class="d">        /// so already is asked, in one question, over a window of the app&#x27;s;</span>
+<span class="d">        /// with nothing left to ask it is answered `allowed` at once.</span>
+<span class="d">        /// `refused` where the person said no, or no window of the app&#x27;s is</span>
+<span class="d">        /// on screen: nothing is allowed then, and all is as it was.</span>
+        allow-always(list&lt;string&gt;),
+        next(u64),
+        stop(u64),
+    }
+<span id="wakes-wake"></span>    <span class="k">record</span> wake {
+<span class="d">        /// Lower-case letters, digits, `-` and `.`; at most 64.</span>
+        name: string,
+        when: when,
+<span class="d">        /// A path of this app&#x27;s own that it speaks as `vir6il:wakes/wake`.</span>
+        path: string,
+<span class="d">        /// Also while its person is not signed in. Needs</span>
+<span class="d">        /// `vir6il/wakes/unattended`.</span>
+        unattended: bool,
+    }
+<span id="wakes-when"></span>    <span class="k">variant</span> when {
+<span class="d">        /// At a time, or at times.</span>
+        time(schedule),
+<span class="d">        /// The computer came on.</span>
+        started,
+<span class="d">        /// The computer is going off. Answered within the deadline.</span>
+        stopping,
+<span class="d">        /// Its person signed in.</span>
+        signed-in,
+    }
+<span class="d">    /// ISO 8601 throughout.</span>
+<span id="wakes-schedule"></span>    <span class="k">record</span> schedule {
+<span class="d">        /// The first time it is due: an instant (`2026-12-01T06:00:00Z`, or</span>
+<span class="d">        /// with an offset), or a time on this computer&#x27;s clock with neither</span>
+<span class="d">        /// (`2026-12-01T07:00`).</span>
+        start: string,
+<span class="d">        /// How long from one to the next, as a duration: `P1D`, `PT10M`,</span>
+<span class="d">        /// `P1M`. None: once.</span>
+        every: option&lt;string&gt;,
+<span class="d">        /// The last time it may be due: a time as `start` is one, or a</span>
+<span class="d">        /// duration from `start`. None: until it is removed.</span>
+        until: option&lt;string&gt;,
+<span class="d">        /// Only on these days.</span>
+        days: option&lt;weekdays&gt;,
+    }
+<span id="wakes-weekdays"></span>    <span class="k">flags</span> weekdays { mon, tue, wed, thu, fri, sat, sun }
+<span id="wakes-named"></span>    <span class="k">record</span> named { app: string, name: string }
+
+<span id="wakes-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Set. When it is next due, as an instant; none for a moment, and</span>
+<span class="d">        /// for a schedule that is over.</span>
+        set(option&lt;string&gt;),
+        removed,
+<span class="d">        /// Every path asked is allowed all the time, as far as a person</span>
+<span class="d">        /// allows it.</span>
+        allowed,
+        wakes(wake-batch),
+        refused(string),
+        stopped,
+    }
+<span id="wakes-wake-batch"></span>    <span class="k">record</span> wake-batch { items: list&lt;kept&gt;, more: bool, %stream: u64 }
+<span id="wakes-kept"></span>    <span class="k">record</span> kept {
+        wake: wake,
+<span class="d">        /// When it is next due.</span>
+        next: option&lt;string&gt;,
+<span class="d">        /// When the app last answered `done`.</span>
+        answered: option&lt;string&gt;,
+<span class="d">        /// Why it was last not answered `done`, if it was not: what the app</span>
+<span class="d">        /// answered `failed`, or why it could not be asked.</span>
+        failed: option&lt;string&gt;,
+<span class="d">        /// Whose it is, for `of`.</span>
+        subject: string,
+    }
+}
+
+<span class="d">/// What an app speaks on the path a wake names. The system writes first.</span>
+<span id="wake"></span><span class="k">interface</span> wake {
+<span id="wake-request"></span>    <span class="k">record</span> request {
+        name: string,
+<span class="d">        /// The time this wake was due, as an instant. For a moment, when it</span>
+<span class="d">        /// happened.</span>
+        due: string,
+<span class="d">        /// Due times before `due` that the app was not told of.</span>
+        missed: option&lt;missed&gt;,
+<span class="d">        /// Milliseconds the app has to finish its job and answer.</span>
+        within: u32,
+    }
+<span class="d">    /// Exactly the schedule&#x27;s due times from `first` to `last`, `count` of them.</span>
+<span id="wake-missed"></span>    <span class="k">record</span> missed { count: u32, first: string, last: string }
+<span id="wake-response"></span>    <span class="k">variant</span> response { done, failed(string) }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:machine — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `sound`, `wifi`, `network`, `disk-room`, `bluetooth`, `about`, `updates`, `needs`, `desktop`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:machine</h1>
+<p class="lead">Version 9.0.0. Its interfaces: <code>sound</code>, <code>wifi</code>, <code>network</code>, <code>disk-room</code>, <code>bluetooth</code>, <code>about</code>, <code>updates</code>, <code>needs</code>, <code>desktop</code>.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>machine/about</code></td><td><code>about</code></td><td>What this machine is: its system, its name, how long it has run, its memory and its disks&#x27; room; its name set by an administrator</td></tr><tr><td><code>machine/desktop</code></td><td><code>desktop</code></td><td>vir6il&#x27;s desktop on this machine: whether it is installed and how it is entered, what installing it would do; installed and removed by an administrator, each step as root proved by them</td></tr><tr><td><code>machine/network</code></td><td><code>network</code></td><td>This machine&#x27;s wired and Wi-Fi devices and their addresses; how one is addressed set by an administrator, and kept only once confirmed</td></tr><tr><td><code>machine/updates</code></td><td><code>updates</code></td><td>What is due of this system, Fedora&#x27;s and vir6il&#x27;s own; updated and restarted by an administrator</td></tr><tr><td><code>machine/wifi</code></td><td><code>wifi</code></td><td>This machine&#x27;s Wi-Fi: the networks in reach, the one joined and those remembered; joined at its screen, or by an administrator</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#sound"><code>sound</code></a></li><li><a href="#wifi"><code>wifi</code></a></li><li><a href="#network"><code>network</code></a></li><li><a href="#disk-room"><code>disk-room</code></a></li><li><a href="#bluetooth"><code>bluetooth</code></a></li><li><a href="#about"><code>about</code></a></li><li><a href="#updates"><code>updates</code></a></li><li><a href="#needs"><code>needs</code></a></li><li><a href="#desktop"><code>desktop</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:machine@9.0.0;
+
+<span class="d">/// `sound`, granted to Settings and to the window system: this</span>
+<span class="d">/// machine&#x27;s sound outputs as PipeWire has them, and what is changed of them.</span>
+<span class="d">/// A volume is what a person hears, from 0 to 1 — the cube root of PipeWire&#x27;s</span>
+<span class="d">/// own, as `wpctl` shows it — and 1 at the most.</span>
+<span id="sound"></span><span class="k">interface</span> sound {
+<span id="sound-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// Answered with the sound once its `generation` is no longer the one</span>
+<span class="d">        /// given: a volume, a mute, an output, a device&#x27;s profile changed,</span>
+<span class="d">        /// here or anywhere else. The turn is held until then, and a</span>
+<span class="d">        /// conversation that waits so asks nothing else meanwhile.</span>
+        wait(u64),
+<span class="d">        /// An output&#x27;s volume set; answered once it is.</span>
+        set-volume(set-volume),
+        set-mute(set-mute),
+<span class="d">        /// The output sound goes to, by its id.</span>
+        set-output(u32),
+<span class="d">        /// A device&#x27;s profile chosen: how a monitor&#x27;s loudspeakers are made an</span>
+<span class="d">        /// output, its HDMI or DisplayPort profile, or `off` again.</span>
+        set-profile(set-profile),
+<span class="d">        /// The volume keys: the output in use louder or softer</span>
+<span class="d">        /// by `step` (0.05 a press), or its mute turned over.</span>
+        step(volume-step),
+    }
+
+<span id="sound-response"></span>    <span class="k">variant</span> response {
+        sound(sound-view),
+        refused(string),
+    }
+
+<span id="sound-set-volume"></span>    <span class="k">record</span> set-volume { output: u32, volume: f32 }
+<span id="sound-set-mute"></span>    <span class="k">record</span> set-mute { output: u32, mute: bool }
+<span id="sound-set-profile"></span>    <span class="k">record</span> set-profile { device: u32, profile: u32 }
+
+<span id="sound-volume-step"></span>    <span class="k">variant</span> volume-step {
+        louder(f32),
+        softer(f32),
+        mute,
+    }
+
+<span id="sound-sound-view"></span>    <span class="k">record</span> sound-view {
+<span class="d">        /// Every output, the one in use marked.</span>
+        outputs: list&lt;output&gt;,
+<span class="d">        /// Every device whose outputs come and go with its profile — a</span>
+<span class="d">        /// monitor&#x27;s over HDMI or DisplayPort among them.</span>
+        devices: list&lt;device&gt;,
+<span class="d">        /// Whether PipeWire answered: without it there is nothing to show.</span>
+        running: bool,
+<span class="d">        /// Moves with every change.</span>
+        generation: u64,
+    }
+
+<span id="sound-output"></span>    <span class="k">record</span> output {
+        id: u32,
+<span class="d">        /// What PipeWire calls it for a person: &quot;400 Series Chipset Family</span>
+<span class="d">        /// HD Audio Stereo&quot;.</span>
+        name: string,
+        volume: f32,
+        mute: bool,
+<span class="d">        /// The output sound goes to now.</span>
+        in-<span class="k">use</span>: bool,
+<span class="d">        /// Its device&#x27;s id, 0 where it has none.</span>
+        device: u32,
+    }
+
+<span id="sound-device"></span>    <span class="k">record</span> device {
+        id: u32,
+        name: string,
+<span class="d">        /// The profile in use, by its index.</span>
+        profile: u32,
+<span class="d">        /// Each profile it has, `off` among them.</span>
+        profiles: list&lt;profile&gt;,
+    }
+
+<span id="sound-profile"></span>    <span class="k">record</span> profile {
+        index: u32,
+        name: string,
+        description: string,
+<span class="d">        /// Whether it can be used now: an HDMI profile with no monitor that</span>
+<span class="d">        /// takes sound on that port cannot.</span>
+        available: bool,
+<span class="d">        /// Whether it gives an output.</span>
+        output: bool,
+    }
+}
+
+<span class="d">/// `wifi`, granted to Settings: this machine&#x27;s Wi-Fi as</span>
+<span class="d">/// NetworkManager has it — the networks in reach, the one joined, the ones</span>
+<span class="d">/// remembered — and what is changed of it. Read and changed with `nmcli`,</span>
+<span class="d">/// which a person in the seat&#x27;s session may use for all of it without a</span>
+<span class="d">/// password (§1).</span>
+<span class="d">///</span>
+<span class="d">/// Looking for networks and joining one take a while, and their answer goes</span>
+<span class="d">/// on while they do: a stream of `progress`, the last item with the outcome.</span>
+<span class="d">/// Ending the stream early (`stop`) leaves the scan or</span>
+<span class="d">/// the join going. `wait` is a window&#x27;s: a page that shows the networks</span>
+<span class="d">/// follows them by it.</span>
+<span id="wifi"></span><span class="k">interface</span> wifi {
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{progress-piece};
+
+<span id="wifi-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// Answered once its `generation` is no longer the one given, as the</span>
+<span class="d">        /// sound&#x27;s `wait` is.</span>
+        wait(u64),
+<span class="d">        /// Wi-Fi&#x27;s radio on or off.</span>
+        set-enabled(bool),
+<span class="d">        /// The networks in reach looked for again. Answers `progress`, to</span>
+<span class="d">        /// the scan&#x27;s end: `get` then lists what was found.</span>
+        scan,
+<span class="d">        /// A network joined by its name: one remembered, with what it was</span>
+<span class="d">        /// remembered with; another, with `password` where it is locked.</span>
+<span class="d">        /// Answers `progress`, until the network has answered: joined, or</span>
+<span class="d">        /// why not — a wrong password among the reasons.</span>
+        join(join),
+<span class="d">        /// A remembered network forgotten, by its connection&#x27;s uuid: never</span>
+<span class="d">        /// joined by itself again, and left if it is the one joined.</span>
+        forget(string),
+
+<span class="d">        /// Where the scan or the join of the `progress` with this id stands</span>
+<span class="d">        /// once that is further.</span>
+        next(u64),
+<span class="d">        /// The `progress` with this id ended early: what it follows goes on.</span>
+        stop(u64),
+    }
+
+<span id="wifi-response"></span>    <span class="k">variant</span> response {
+        wifi(wifi-view),
+<span class="d">        /// A scan or a join as it goes, in chunks: each item is where it</span>
+<span class="d">        /// stands, and replaces the one before.</span>
+        progress(progress-piece),
+        refused(string),
+        stopped,
+    }
+
+<span id="wifi-join"></span>    <span class="k">record</span> join {
+        ssid: string,
+        password: option&lt;string&gt;,
+    }
+
+<span id="wifi-wifi-view"></span>    <span class="k">record</span> wifi-view {
+<span class="d">        /// Whether NetworkManager answered: without it there is nothing to show.</span>
+        running: bool,
+<span class="d">        /// The Wi-Fi device, `wlp0s20f3`; empty where the machine has none.</span>
+        device: string,
+<span class="d">        /// Whether its radio is on.</span>
+        enabled: bool,
+<span class="d">        /// Each network in reach once, by its name, strongest first; a hidden</span>
+<span class="d">        /// one, which has no name, not at all.</span>
+        networks: list&lt;network&gt;,
+<span class="d">        /// Each network remembered, the one used last first.</span>
+        remembered: list&lt;remembered&gt;,
+<span class="d">        /// The network joined, and how this machine is on it.</span>
+        joined: option&lt;joined&gt;,
+<span class="d">        /// Moves with every change.</span>
+        generation: u64,
+    }
+
+<span id="wifi-network"></span>    <span class="k">record</span> network {
+        ssid: string,
+<span class="d">        /// 0 to 100, of its strongest access point.</span>
+        signal: u8,
+<span class="d">        /// As NetworkManager says it: `WPA2`, `WPA2 WPA3`; empty where it is open.</span>
+        security: string,
+<span class="d">        /// Whether it is the one joined.</span>
+        joined: bool,
+<span class="d">        /// Whether a remembered connection joins it.</span>
+        remembered: bool,
+    }
+
+<span id="wifi-remembered"></span>    <span class="k">record</span> remembered {
+        uuid: string,
+<span class="d">        /// The connection&#x27;s name, which a person may have given it.</span>
+        name: string,
+        ssid: string,
+<span class="d">        /// When it was last used, seconds since 1970; 0 never.</span>
+        last-used: u64,
+    }
+
+<span id="wifi-joined"></span>    <span class="k">record</span> joined {
+        ssid: string,
+<span class="d">        /// The connection that joined it.</span>
+        uuid: string,
+        signal: u8,
+        security: string,
+<span class="d">        /// `192.168.178.52/24`; empty until it has one.</span>
+        address: string,
+        gateway: string,
+        dns: list&lt;string&gt;,
+    }
+}
+
+<span class="d">/// `network`: this machine&#x27;s wired and Wi-Fi devices as</span>
+<span class="d">/// NetworkManager has them, each with its connection&#x27;s addresses, read by</span>
+<span class="d">/// everyone; how a connection is addressed changed by an administrator. A</span>
+<span class="d">/// change can cut off whoever made it over the network, so it is made under</span>
+<span class="d">/// NetworkManager&#x27;s checkpoint: unless `confirm` keeps it within two minutes,</span>
+<span class="d">/// NetworkManager puts the old settings back by itself, whether or not vir6il</span>
+<span class="d">/// still runs.</span>
+<span id="network"></span><span class="k">interface</span> network {
+<span id="network-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// How a device&#x27;s connection is addressed, changed: an</span>
+<span class="d">        /// administrator&#x27;s, refused while an earlier change waits to be</span>
+<span class="d">        /// confirmed. Answered with `changed`.</span>
+        set-addressing(set-addressing),
+<span class="d">        /// The change that waits, kept: an administrator&#x27;s.</span>
+        confirm,
+    }
+
+<span id="network-response"></span>    <span class="k">variant</span> response {
+        network(network-view),
+<span class="d">        /// A change made: what to do next, and the network as it is after.</span>
+        changed(changed),
+        refused(string),
+    }
+
+<span id="network-set-addressing"></span>    <span class="k">record</span> set-addressing {
+<span class="d">        /// The device whose connection changes: `enp1s0`.</span>
+        device: string,
+        addressing: addressing,
+    }
+
+<span id="network-addressing"></span>    <span class="k">variant</span> addressing {
+<span class="d">        /// Given by the network: DHCP, and IPv6&#x27;s own.</span>
+        automatic,
+<span class="d">        /// Fixed, for each family it names an address of; a family it does</span>
+<span class="d">        /// not name stays as it is.</span>
+        fixed(fixed),
+    }
+
+<span id="network-fixed"></span>    <span class="k">record</span> fixed {
+<span class="d">        /// `192.168.1.20/24`, `2001:db8::20/64`: one at least.</span>
+        addresses: list&lt;string&gt;,
+<span class="d">        /// Empty for none.</span>
+        gateway: string,
+        dns: list&lt;string&gt;,
+    }
+
+<span id="network-network-view"></span>    <span class="k">record</span> network-view {
+<span class="d">        /// Whether NetworkManager answered: without it there is nothing to show.</span>
+        running: bool,
+<span class="d">        /// Each wired and Wi-Fi device, by its name.</span>
+        devices: list&lt;device&gt;,
+<span class="d">        /// A change made and not yet confirmed: the seconds left before the</span>
+<span class="d">        /// old settings come back.</span>
+        waiting: option&lt;u32&gt;,
+<span class="d">        /// Whether the one who asked may change it: an administrator.</span>
+        may-change: bool,
+    }
+
+<span id="network-device"></span>    <span class="k">record</span> device {
+<span class="d">        /// `enp1s0`, `wlp2s0`.</span>
+        name: string,
+<span class="d">        /// `ethernet`, `wifi`.</span>
+        kind: string,
+<span class="d">        /// As NetworkManager says it: `connected`, `disconnected`, `unavailable`.</span>
+        state: string,
+<span class="d">        /// Its connection&#x27;s name and uuid; empty where none is active.</span>
+        connection: string,
+        uuid: string,
+<span class="d">        /// Whether its IPv4 addresses are given by the network.</span>
+        automatic: bool,
+<span class="d">        /// What it has now, IPv4 first; a link&#x27;s own IPv6 address left out.</span>
+        addresses: list&lt;string&gt;,
+<span class="d">        /// Empty for none.</span>
+        gateway: string,
+        dns: list&lt;string&gt;,
+    }
+
+<span id="network-changed"></span>    <span class="k">record</span> changed {
+<span class="d">        /// Where the machine is reached now, and how long is left to confirm.</span>
+        said: string,
+        network: network-view,
+    }
+}
+
+<span class="d">/// `disk-room`: which of this machine&#x27;s filesystems are</span>
+<span class="d">/// nearly full — 90% or more — for Settings&#x27; glance, which shows it to an</span>
+<span class="d">/// administrator (as `network`&#x27;s `may-change` says who is one). A disk fills without a word from anything, so while a</span>
+<span class="d">/// conversation waits for a change, Machine reads them again every few</span>
+<span class="d">/// minutes.</span>
+<span id="disk-room"></span><span class="k">interface</span> disk-room {
+<span id="disk-room-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// Answered once its `generation` is no longer the one given, as the</span>
+<span class="d">        /// Wi-Fi&#x27;s `wait` is.</span>
+        wait(u64),
+    }
+
+<span id="disk-room-response"></span>    <span class="k">variant</span> response {
+        room(room-view),
+        refused(string),
+    }
+
+<span id="disk-room-room-view"></span>    <span class="k">record</span> room-view {
+<span class="d">        /// Each filesystem nearly full, in the order they are mounted.</span>
+        nearly-full: list&lt;nearly-full&gt;,
+<span class="d">        /// Moves with every change of which are nearly full.</span>
+        generation: u64,
+    }
+
+<span id="disk-room-nearly-full"></span>    <span class="k">record</span> nearly-full {
+<span class="d">        /// Where it is mounted: `/boot`.</span>
+        mount: string,
+<span class="d">        /// `/boot is 93% full: 75.2 MB free of 1.1 GB`.</span>
+        said: string,
+    }
+}
+
+<span class="d">/// `bluetooth`, granted to Settings: this machine&#x27;s Bluetooth as</span>
+<span class="d">/// BlueZ has it — its controller, the devices paired with it, those found</span>
+<span class="d">/// nearby while it looks — and what is changed of it. Read and changed with</span>
+<span class="d">/// `bluetoothctl`; pairing goes through one session of it that `machine`</span>
+<span class="d">/// keeps, whose agent asks what a device asks: a code to confirm, a PIN to</span>
+<span class="d">/// type, a passkey to type on the device.</span>
+<span id="bluetooth"></span><span class="k">interface</span> bluetooth {
+<span id="bluetooth-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// Answered once its `generation` is no longer the one given, as the</span>
+<span class="d">        /// sound&#x27;s `wait` is.</span>
+        wait(u64),
+<span class="d">        /// The controller on or off.</span>
+        set-powered(bool),
+<span class="d">        /// Devices nearby looked for, or no longer: found ones come as changes.</span>
+        scan(bool),
+<span class="d">        /// A device found paired with, by its address: answered at once, and</span>
+<span class="d">        /// what the pairing asks comes as `pairing` in a change.</span>
+        pair(string),
+<span class="d">        /// What the pairing asked, answered.</span>
+        answer(pairing-answer),
+        connect(string),
+        disconnect(string),
+<span class="d">        /// A paired device forgotten: unpaired, and gone from the list.</span>
+        forget(string),
+    }
+
+<span id="bluetooth-response"></span>    <span class="k">variant</span> response {
+        bluetooth(bluetooth-view),
+        refused(string),
+    }
+
+<span id="bluetooth-pairing-answer"></span>    <span class="k">variant</span> pairing-answer {
+<span class="d">        /// The code shown matches, or does not: the pairing goes on, or ends.</span>
+        confirm(bool),
+<span class="d">        /// The PIN or passkey the device asked to be typed here.</span>
+        code(string),
+<span class="d">        /// The pairing given up.</span>
+        cancel,
+    }
+
+<span id="bluetooth-bluetooth-view"></span>    <span class="k">record</span> bluetooth-view {
+<span class="d">        /// Whether BlueZ answered: without `bluetoothctl` or `bluetoothd`</span>
+<span class="d">        /// there is nothing to show.</span>
+        running: bool,
+<span class="d">        /// The controller&#x27;s address; empty where the machine has none.</span>
+        controller: string,
+        powered: bool,
+<span class="d">        /// Whether devices nearby are looked for now.</span>
+        discovering: bool,
+<span class="d">        /// The devices paired with it, by name.</span>
+        paired: list&lt;device&gt;,
+<span class="d">        /// Devices found nearby that are not paired, each with a name a</span>
+<span class="d">        /// person can read, nearest first.</span>
+        found: list&lt;device&gt;,
+<span class="d">        /// The pairing going on, or the one that ended last.</span>
+        pairing: option&lt;pairing&gt;,
+<span class="d">        /// Moves with every change.</span>
+        generation: u64,
+    }
+
+<span id="bluetooth-device"></span>    <span class="k">record</span> device {
+        address: string,
+        name: string,
+<span class="d">        /// What BlueZ says it is: `audio-headset`, `input-mouse`,</span>
+<span class="d">        /// `input-keyboard`, `phone`, `computer`; empty where it says nothing.</span>
+        icon: string,
+        connected: bool,
+<span class="d">        /// Its battery, 0 to 100, where it says.</span>
+        battery: option&lt;u8&gt;,
+    }
+
+<span id="bluetooth-pairing"></span>    <span class="k">record</span> pairing {
+        address: string,
+        name: string,
+<span class="d">        /// `pairing`; `confirm` (the code is shown on both: does it match?);</span>
+<span class="d">        /// `enter-pin`, `enter-passkey` (to be typed here); `show-code` (to be</span>
+<span class="d">        /// typed on the device); `failed`; `paired`.</span>
+        step: string,
+<span class="d">        /// The code to confirm or to type on the device.</span>
+        code: string,
+<span class="d">        /// Why it failed.</span>
+        why: string,
+    }
+}
+
+<span class="d">/// `about`, granted to Settings: what this machine is, as</span>
+<span class="d">/// Settings&#x27; *Machine* shows it — its system, its release of vir6il, the</span>
+<span class="d">/// people with accounts, its displays and its PCI and USB devices. Read from</span>
+<span class="d">/// files, as `GET /api/machine` says it; one `get`, answered at once, and</span>
+<span class="d">/// nothing in it is changed.</span>
+<span id="about"></span><span class="k">interface</span> about {
+<span id="about-request"></span>    <span class="k">variant</span> request {
+        get,
+<span class="d">        /// The machine&#x27;s static name set, through</span>
+<span class="d">        /// `hostnamed`: an administrator&#x27;s. Answered with what this machine</span>
+<span class="d">        /// is after it.</span>
+        set-hostname(string),
+    }
+
+<span id="about-response"></span>    <span class="k">variant</span> response {
+        about(about-view),
+        refused(string),
+    }
+
+<span id="about-about-view"></span>    <span class="k">record</span> about-view {
+<span class="d">        /// `/etc/os-release`&#x27;s `PRETTY_NAME`: `Fedora Linux 43 (Workstation</span>
+<span class="d">        /// Edition)`; empty where it has none.</span>
+        system: string,
+<span class="d">        /// `x86_64`.</span>
+        architecture: string,
+<span class="d">        /// The kernel running: `6.17.1-300.fc43.x86_64`.</span>
+        kernel: string,
+<span class="d">        /// vir6il&#x27;s release, its directory under `/opt/vir6il/`: `0.2.0`;</span>
+<span class="d">        /// empty where the runtime runs from no release.</span>
+        release: string,
+<span class="d">        /// Whether it is the live image.</span>
+        live: bool,
+<span class="d">        /// The people with accounts, by name.</span>
+        people: list&lt;string&gt;,
+<span class="d">        /// Each DRM card.</span>
+        displays: list&lt;display&gt;,
+<span class="d">        /// Every PCI device, by its address.</span>
+        pci: list&lt;pci-device&gt;,
+<span class="d">        /// Every USB device, not its interfaces.</span>
+        usb: list&lt;usb-device&gt;,
+<span class="d">        /// Its name on the network, as the kernel has it.</span>
+        hostname: string,
+<span class="d">        /// How long it has run, in seconds.</span>
+        uptime: u64,
+<span class="d">        /// Memory, total and available, in bytes, as `/proc/meminfo` says.</span>
+        memory-total: u64,
+        memory-available: u64,
+<span class="d">        /// Every real filesystem mounted: not `proc`, `sysfs`, `tmpfs` and</span>
+<span class="d">        /// the like.</span>
+        filesystems: list&lt;filesystem&gt;,
+    }
+
+<span id="about-filesystem"></span>    <span class="k">record</span> filesystem {
+<span class="d">        /// Where it is mounted: `/`, `/boot`.</span>
+        mount: string,
+<span class="d">        /// What is mounted: `/dev/nvme0n1p3`.</span>
+        device: string,
+<span class="d">        /// Its type: `btrfs`, `ext4`, `xfs`, `vfat`.</span>
+        kind: string,
+<span class="d">        /// Its size and what is free of it to a person, in bytes.</span>
+        size: u64,
+        free: u64,
+<span class="d">        /// Whether it is 90% full or more.</span>
+        nearly-full: bool,
+    }
+
+<span id="about-display"></span>    <span class="k">record</span> display {
+<span class="d">        /// `card1`.</span>
+        card: string,
+<span class="d">        /// `amdgpu`; empty where none is bound.</span>
+        driver: string,
+        connectors: list&lt;connector&gt;,
+    }
+
+<span id="about-connector"></span>    <span class="k">record</span> connector {
+<span class="d">        /// `eDP-1`.</span>
+        name: string,
+<span class="d">        /// `connected`, `disconnected`.</span>
+        status: string,
+<span class="d">        /// Its first mode, `1920x1080`; empty where it has none.</span>
+        mode: string,
+    }
+
+<span id="about-pci-device"></span>    <span class="k">record</span> pci-device {
+<span class="d">        /// `0000:03:00.0`.</span>
+        address: string,
+<span class="d">        /// The ids as the kernel has them: `0x1002`, `0x7340`, `0x030000`.</span>
+        vendor: string,
+        device: string,
+        class: string,
+<span class="d">        /// Empty where none is bound.</span>
+        driver: string,
+    }
+
+<span id="about-usb-device"></span>    <span class="k">record</span> usb-device {
+<span class="d">        /// `1-4`.</span>
+        path: string,
+<span class="d">        /// What the device calls itself; empty where it says nothing.</span>
+        name: string,
+<span class="d">        /// `04f2`, `1469`.</span>
+        vendor: string,
+        product: string,
+<span class="d">        /// The drivers its interfaces are bound to.</span>
+        drivers: list&lt;string&gt;,
+    }
+}
+
+<span class="d">/// `updates`, granted to Applications: what is due of the</span>
+<span class="d">/// system itself — Fedora&#x27;s packages and vir6il&#x27;s runtime — and their update,</span>
+<span class="d">/// downloaded while the system runs and applied when it next starts. Apps&#x27;</span>
+<span class="d">/// updates are `vir6il/packages`&#x27;. Not on the live image, which keeps nothing.</span>
+<span class="d">///</span>
+<span class="d">/// An update takes a while, and its answer goes on while it does: a stream</span>
+<span class="d">/// of `progress`, each item where it stands, the last one with its outcome.</span>
+<span class="d">/// Ending the stream early (`stop`) leaves the update</span>
+<span class="d">/// going. `wait` is a window&#x27;s: a page that shows both rows follows them by it.</span>
+<span id="updates"></span><span class="k">interface</span> updates {
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{progress-piece};
+
+<span id="updates-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What is due, as last looked; a look is made where none was in</span>
+<span class="d">        /// this run.</span>
+        get,
+<span class="d">        /// Answered once its `generation` is no longer the one given, as the</span>
+<span class="d">        /// Wi-Fi&#x27;s `wait` is.</span>
+        wait(u64),
+<span class="d">        /// Look again now: answered at once, what is found comes as a change.</span>
+        check,
+<span class="d">        /// Fedora&#x27;s packages downloaded and set to be applied when the system</span>
+<span class="d">        /// next starts: the one root action (`/usr/libexec/vir6il/fedora-update`).</span>
+<span class="d">        /// What is due is looked up first where it was not yet. Answers</span>
+<span class="d">        /// `progress`, to its end; with nothing due, that it is so.</span>
+        update-fedora,
+<span class="d">        /// vir6il&#x27;s newer release downloaded, checked, laid beside the running</span>
+<span class="d">        /// one and named `current`: the runtime of the next start. Answers</span>
+<span class="d">        /// `progress`, as `update-fedora` does.</span>
+        update-vir6il,
+<span class="d">        /// The computer restarted, for Fedora&#x27;s update laid in to be applied</span>
+<span class="d">        /// (2026-11-10): `systemctl reboot`, as the launcher&#x27;s Restart does.</span>
+<span class="d">        /// Refused unless Fedora&#x27;s row is `ready`.</span>
+        restart-computer,
+
+<span class="d">        /// Where the update of the `progress` with this id stands once that</span>
+<span class="d">        /// is further.</span>
+        next(u64),
+<span class="d">        /// The `progress` with this id ended early: its update goes on.</span>
+        stop(u64),
+    }
+
+<span id="updates-response"></span>    <span class="k">variant</span> response {
+        updates(updates-view),
+<span class="d">        /// An update as it goes, in chunks: each item is where it stands, and</span>
+<span class="d">        /// replaces the one before.</span>
+        progress(progress-piece),
+        refused(string),
+        stopped,
+    }
+
+<span id="updates-updates-view"></span>    <span class="k">record</span> updates-view {
+        fedora: part,
+        vir6il: part,
+<span class="d">        /// Moves with every change.</span>
+        generation: u64,
+    }
+
+<span class="d">    /// One of the two.</span>
+<span id="updates-part"></span>    <span class="k">record</span> part {
+<span class="d">        /// `checking`; `current` (nothing due); `due`; `downloading`; `ready`</span>
+<span class="d">        /// (applied when the system next starts); `failed`; `unavailable` (not</span>
+<span class="d">        /// here: the live image, or what it needs is missing); for Fedora,</span>
+<span class="d">        /// `ended`: past `ends` with nothing due, and nothing more will come.</span>
+<span class="d">        /// </span>
+        state: string,
+<span class="d">        /// What runs: `Fedora 43`, `vir6il 0.2.0`.</span>
+        installed: string,
+<span class="d">        /// What is offered: `vir6il 0.3.0`; for Fedora, empty.</span>
+        offered: string,
+<span class="d">        /// How many packages are updated; for vir6il, 0.</span>
+        count: u32,
+<span class="d">        /// What is downloaded, in bytes, where it is known.</span>
+        bytes: u64,
+<span class="d">        /// The packages updated, by name; for vir6il, empty.</span>
+        items: list&lt;string&gt;,
+<span class="d">        /// Why it failed or is unavailable; empty otherwise.</span>
+        why: string,
+<span class="d">        /// For Fedora: the day it gets no more updates, as it says itself</span>
+<span class="d">        /// (`SUPPORT_END` in `/etc/os-release`), ISO 8601; none where it does</span>
+<span class="d">        /// not say, and for vir6il.</span>
+        ends: option&lt;string&gt;,
+<span class="d">        /// For Fedora: what came of the update last set here, once the system</span>
+<span class="d">        /// has started again; none while one waits, where</span>
+<span class="d">        /// none was set, and for vir6il. The lines behind it are `dnf5`&#x27;s,</span>
+<span class="d">        /// in Inspector&#x27;s Logs.</span>
+        last-result: option&lt;last-result&gt;,
+    }
+
+<span id="updates-last-result"></span>    <span class="k">record</span> last-result {
+<span class="d">        /// `applied`; `failed` (`dnf5` began it and it did not end well);</span>
+<span class="d">        /// `not-applied` (the system started again and `dnf5` records none:</span>
+<span class="d">        /// it was taken back, or never began).</span>
+        outcome: string,
+<span class="d">        /// When it ended, ISO 8601, UTC; for `not-applied`, when it was set.</span>
+        time: string,
+<span class="d">        /// How many packages it changed.</span>
+        count: u32,
+    }
+}
+
+<span class="d">/// `needs`, granted to Applications: what an app needs of</span>
+<span class="d">/// this machine and it lacks — the system packages a native app&#x27;s</span>
+<span class="d">/// `requires` names — and their install, as root: the helper runs it for the</span>
+<span class="d">/// owner&#x27;s touch or PIN, asked over Applications&#x27; window. One plan at a time,</span>
+<span class="d">/// for one app or for several: what several apps need is one plan, one</span>
+<span class="d">/// install and one proof.</span>
+<span id="needs"></span><span class="k">interface</span> needs {
+<span id="needs-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What these apps need that this machine lacks, planned now: what</span>
+<span class="d">        /// Applications&#x27; page shows beside its *Install*.</span>
+        plan(list&lt;string&gt;),
+<span class="d">        /// Answered once its `generation` is no longer the one given.</span>
+        wait(u64),
+<span class="d">        /// What was planned for these apps installed, the plan&#x27;s digest</span>
+<span class="d">        /// naming it: answered at once, `installing`; what follows comes as a</span>
+<span class="d">        /// change.</span>
+        install(install-needs),
+    }
+
+<span id="needs-response"></span>    <span class="k">variant</span> response {
+        needs(needs-view),
+        refused(string),
+    }
+
+<span id="needs-install-needs"></span>    <span class="k">record</span> install-needs { apps: list&lt;string&gt;, digest: string }
+
+<span id="needs-needs-view"></span>    <span class="k">record</span> needs-view {
+<span class="d">        /// The apps the plan is for, as they were named.</span>
+        apps: list&lt;string&gt;,
+<span class="d">        /// `none` (they need nothing, or nothing they lack); `due`;</span>
+<span class="d">        /// `installing`; `installed`; `failed`; `unavailable` (nothing here</span>
+<span class="d">        /// installs as root: a machine without vir6il&#x27;s helper, where a</span>
+<span class="d">        /// terminal does).</span>
+        state: string,
+<span class="d">        /// What it lacks, as a person reads it: `libfido2.so.1 ≥ 1.16`.</span>
+        lacks: list&lt;string&gt;,
+<span class="d">        /// The packages that provide it.</span>
+        packages: list&lt;string&gt;,
+<span class="d">        /// The plan&#x27;s: what `install` names.</span>
+        digest: string,
+<span class="d">        /// Why it failed or is unavailable; empty otherwise.</span>
+        why: string,
+<span class="d">        /// Moves with every change.</span>
+        generation: u64,
+    }
+}
+
+<span class="d">/// `desktop`, spoken to an administrator in the terminal:</span>
+<span class="d">/// vir6il&#x27;s desktop on this machine — whether it is installed and how it is</span>
+<span class="d">/// entered, what installing it would do, and its install and removal, as</span>
+<span class="d">/// root. The plan is the one `install.sh --desktop` carries out: the</span>
+<span class="d">/// release&#x27;s desktop apps, the Fedora packages they need, the hardware&#x27;s,</span>
+<span class="d">/// and the way in (vir6il&#x27;s login screen, or *vir6il* in GNOME&#x27;s list). Each</span>
+<span class="d">/// root step is proved by the administrator who asked, at their entry. One</span>
+<span class="d">/// job at a time, Machine&#x27;s window&#x27;s included.</span>
+<span class="d">///</span>
+<span class="d">/// Installing and taking off take a while, and their answer goes on while</span>
+<span class="d">/// they do: a stream of `progress`, each item where the job stands, the last</span>
+<span class="d">/// one with its outcome. Ending the stream early</span>
+<span class="d">/// (`stop`) leaves the job going: `get` says where it is, and `cancel` ends</span>
+<span class="d">/// it.</span>
+<span id="desktop"></span><span class="k">interface</span> desktop {
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{progress-piece};
+
+<span id="desktop-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Whether it is installed, and the job there is: answered at once.</span>
+        get,
+<span class="d">        /// What installing it here would do, planned now: answered once</span>
+<span class="d">        /// Fedora&#x27;s repositories have been asked what the apps need. Nothing</span>
+<span class="d">        /// is kept: `install` plans again.</span>
+        check(desktop-options),
+<span class="d">        /// Planned again with these options, as `check` plans, and carried</span>
+<span class="d">        /// out. Answers `progress`: how far it is, as it goes, to its end.</span>
+<span class="d">        /// Each step as root is named at the asker&#x27;s entry and proved by</span>
+<span class="d">        /// them there. Refused where a job runs.</span>
+        install(desktop-options),
+<span class="d">        /// Taken off again: the way in, its files and units. Its apps and the</span>
+<span class="d">        /// Fedora packages stay. Answers `progress`, as `install` does.</span>
+        remove,
+<span class="d">        /// The install or the removal that runs ended between two of its</span>
+<span class="d">        /// steps: what it had done already stays. Its `progress` ends as</span>
+<span class="d">        /// failed, saying it was cancelled. Refused where none runs.</span>
+        cancel,
+
+<span class="d">        /// Where the job of the `progress` with this id stands once that is</span>
+<span class="d">        /// further.</span>
+        next(u64),
+<span class="d">        /// The `progress` with this id ended early: its job goes on.</span>
+        stop(u64),
+    }
+
+<span id="desktop-response"></span>    <span class="k">variant</span> response {
+        desktop(desktop-view),
+<span class="d">        /// An install or a removal as it goes, in chunks: each item is where</span>
+<span class="d">        /// it stands, and replaces the one before.</span>
+        progress(progress-piece),
+        refused(string),
+        stopped,
+    }
+
+<span id="desktop-desktop-options"></span>    <span class="k">record</span> desktop-options {
+<span class="d">        /// `&lt;layout&gt;` or `&lt;layout&gt;(&lt;variant&gt;)`: `de(nodeadkeys)`; none: the</span>
+<span class="d">        /// machine&#x27;s own, else `us`.</span>
+        keyboard: option&lt;string&gt;,
+<span class="d">        /// RPM Fusion&#x27;s builds where Fedora&#x27;s leave out what the hardware can</span>
+<span class="d">        /// do: asked for, never assumed.</span>
+        rpmfusion: bool,
+    }
+
+<span id="desktop-desktop-view"></span>    <span class="k">record</span> desktop-view {
+<span class="d">        /// `absent`; `installed`; `planned` (`check` made a plan);</span>
+<span class="d">        /// `installing`; `removing`; `failed`; `unavailable` (nothing here</span>
+<span class="d">        /// installs as root, or this is no machine&#x27;s own runtime).</span>
+        state: string,
+<span class="d">        /// How it is entered once installed: `login` (vir6il&#x27;s login screen at</span>
+<span class="d">        /// the machine&#x27;s start), `gdm` (*vir6il* in GNOME&#x27;s list), `console`</span>
+<span class="d">        /// (`vir6il desktop` at a console login); empty where it is not.</span>
+        entered: string,
+<span class="d">        /// What `check` planned, a line each: what `install` does.</span>
+        plan: list&lt;string&gt;,
+<span class="d">        /// What the job did and does, a line each.</span>
+        lines: list&lt;string&gt;,
+<span class="d">        /// Why it failed or is unavailable; what to do next once installed.</span>
+        said: string,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

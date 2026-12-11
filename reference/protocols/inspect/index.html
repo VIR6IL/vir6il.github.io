@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:inspect — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `conversation`, `terminal`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:inspect</h1>
+<p class="lead">Version 4.1.0. Its interfaces: <code>conversation</code>, <code>terminal</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li><li><a href="#terminal"><code>terminal</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:inspect@4.1.0;
+
+<span class="d">/// `vir6il/inspect` and `vir6il/inspect/next`, answered by the runtime itself.</span>
+<span class="d">/// Inspector&#x27;s backend is the one app the policy grants them.</span>
+<span class="d">/// The app speaks, one request a turn; the runtime answers each on the</span>
+<span class="d">/// conversation&#x27;s own answer thread.</span>
+<span class="d">///</span>
+<span class="d">/// The two paths speak the same requests. They are two conversations so that</span>
+<span class="d">/// `arrivals`, which waits, never holds up a `send`: the backend keeps one</span>
+<span class="d">/// `arrivals` outstanding on `vir6il/inspect/next` and asks everything else</span>
+<span class="d">/// on `vir6il/inspect`. Sessions belong to the app, not to either</span>
+<span class="d">/// conversation, and end when its last conversation closes.</span>
+<span class="d">///</span>
+<span class="d">/// All three ways a conversation goes on are here. The</span>
+<span class="d">/// targets and a file of the Web Inspector come in chunks, each saying `more`</span>
+<span class="d">/// and its `stream`: `next` of that id asks for the chunk after, `stop` ends</span>
+<span class="d">/// it. A message to a target is sent in chunks the other way, the asker</span>
+<span class="d">/// giving the id, and answered `next` of it until its last. And `arrivals` is</span>
+<span class="d">/// a wait with a mark: asked with `after`, answered with `last`.</span>
+<span class="d">///</span>
+<span class="d">/// Every run is inspectable: there is no mode, and no</span>
+<span class="d">/// access token for another machine. Who may inspect what is the runtime&#x27;s to</span>
+<span class="d">/// decide for the asking session.</span>
+<span class="d">///</span>
+<span class="d">/// The path speaks one of two interfaces, by who asks: Inspector&#x27;s backend</span>
+<span class="d">/// `conversation`, the frontend&#x27;s, below; any other app the policy grants it</span>
+<span class="d">/// — the terminal — `terminal`, shaped for a person.</span>
+<span class="d">/// And each target says whose it is (4.0): a window&#x27;s or a view&#x27;s person is</span>
+<span class="d">/// the desktop&#x27;s, which no instance address names. `asker` says who the</span>
+<span class="d">/// runtime takes the asking session for (4.1): what Inspector offers an</span>
+<span class="d">/// administrator alone.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the views name it as usual.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Whether WebKit&#x27;s inspector server is reached.</span>
+        status,
+<span class="d">        /// Whose the asking session is, as the runtime decides what it may</span>
+<span class="d">        /// inspect and read (4.1).</span>
+        asker,
+<span class="d">        /// Every target, grouped by app.</span>
+        targets,
+<span class="d">        /// A session on a target; answered with its id.</span>
+        attach(string),
+        detach(u64),
+<span class="d">        /// One protocol message from a session&#x27;s frontend, in chunks when it</span>
+<span class="d">        /// does not fit the region: answered `next` while more follow, and</span>
+<span class="d">        /// `sent` for its last.</span>
+        send(message-chunk),
+<span class="d">        /// What arrived after `after`, waiting up to `wait-ms` for the first.</span>
+        arrivals(arrivals-wait),
+<span class="d">        /// A file of the engine&#x27;s Web Inspector, by its path.</span>
+        frontend-file(string),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+    }
+
+<span class="d">    /// A message&#x27;s UTF-8, cut between characters.</span>
+<span id="conversation-message-chunk"></span>    <span class="k">record</span> message-chunk { session: u64, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+<span class="d">    /// `listing` is the listing&#x27;s number as the asker last saw it: `arrivals`</span>
+<span class="d">    /// returns at once when the listing has changed since.</span>
+<span id="conversation-arrivals-wait"></span>    <span class="k">record</span> arrivals-wait { after: u64, wait-ms: u32, listing: u64 }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        status(status),
+        asker(asker-info),
+        targets(target-page),
+        attached(u64),
+        sent,
+        arrived(arrival-page),
+        file(file-chunk),
+        refused(string),
+<span class="d">        /// The chunk of a message after the last one is wanted.</span>
+        next(u64),
+        stopped,
+    }
+
+<span id="conversation-status"></span>    <span class="k">record</span> status { webkit: webkit-state }
+<span class="d">    /// The person&#x27;s account, none for a session that is nobody&#x27;s; and</span>
+<span class="d">    /// whether they administer this machine: everything, and the machine&#x27;s</span>
+<span class="d">    /// own journal, are then theirs to inspect and read.</span>
+<span id="conversation-asker-info"></span>    <span class="k">record</span> asker-info { person: option&lt;string&gt;, administers: bool }
+<span id="conversation-webkit-state"></span>    <span class="k">enum</span> webkit-state { absent, reachable, unreachable }
+
+<span class="d">    /// `listing` is the listing&#x27;s number: counted up whenever a target comes,</span>
+<span class="d">    /// goes, or changes what is said of it.</span>
+<span id="conversation-target-page"></span>    <span class="k">record</span> target-page { items: list&lt;target&gt;, more: bool, %stream: u64, listing: u64 }
+<span id="conversation-target"></span>    <span class="k">record</span> target {
+        id: string,
+<span class="d">        /// Empty for a target nobody could attribute.</span>
+        app-id: string,
+<span class="d">        /// `backend`, `component`, `window`, `view`, `guest` or `instance`.</span>
+        kind: string,
+<span class="d">        /// `web-page` or `service-worker`.</span>
+        debuggable: string,
+        title: string,
+        url: string,
+        instance: option&lt;string&gt;,
+<span class="d">        /// Whose it is: a person&#x27;s account; none for the system&#x27;s, which</span>
+<span class="d">        /// serve everyone, and for what nobody could attribute.</span>
+        person: option&lt;string&gt;,
+<span class="d">        /// The window system&#x27;s view id, for a `window` or a `view`.</span>
+        view: option&lt;u64&gt;,
+        sessions: u32,
+    }
+
+<span class="d">    /// Protocol messages for this app&#x27;s sessions, in order. `last` is what</span>
+<span class="d">    /// the next `arrivals` passes as `after`. `ended` names sessions whose</span>
+<span class="d">    /// target went away; `dropped` counts what a slow reader lost (§6.1).</span>
+<span id="conversation-arrival-page"></span>    <span class="k">record</span> arrival-page { pieces: list&lt;message-piece&gt;, ended: list&lt;u64&gt;, last: u64, dropped: u32, listing: u64 }
+
+<span class="d">    /// A message, or the part of one that an answer had room for:</span>
+<span class="d">    /// `continues` says its rest follows in a piece of a later answer. It is</span>
+<span class="d">    /// no stream of its own — nothing says `next` for it; what goes on with</span>
+<span class="d">    /// it is the wait.</span>
+<span id="conversation-message-piece"></span>    <span class="k">record</span> message-piece { session: u64, text: string, continues: bool }
+
+<span class="d">    /// `total` is the file&#x27;s length and `etag` what it holds, in every chunk.</span>
+<span id="conversation-file-chunk"></span>    <span class="k">record</span> file-chunk { total: u64, etag: string, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+}
+
+<span class="d">/// `vir6il/inspect` as a person speaks it, in the terminal: what one may inspect, a target&#x27;s console and its uncaught</span>
+<span class="d">/// exceptions followed, and an expression run in it. The same rules as the</span>
+<span class="d">/// graphical Inspector&#x27;s decide every request (§4): a person their own</span>
+<span class="d">/// instances alone; an administrator everything, each reach into another</span>
+<span class="d">/// person&#x27;s app one entry in the trail.</span>
+<span class="d">///</span>
+<span class="d">/// A target is named by its id, as `targets` lists it, or by its app&#x27;s id</span>
+<span class="d">/// where that names one target alone of those one may inspect.</span>
+<span class="d">///</span>
+<span class="d">/// `console` and `exceptions` are streams that do not run out: their first answer and each `next` say what was written since,</span>
+<span class="d">/// waiting a while for it when nothing was, until `stop` or the target&#x27;s</span>
+<span class="d">/// end. A page&#x27;s console begins with what WebKit has kept of it. A target&#x27;s</span>
+<span class="d">/// network is not here yet: net-service does not report an app&#x27;s exchanges.</span>
+<span class="d">/// </span>
+<span id="terminal"></span><span class="k">interface</span> terminal {
+<span id="terminal-level"></span>    <span class="k">enum</span> level { error, warn, info, debug }
+
+<span id="terminal-target"></span>    <span class="k">record</span> target {
+<span class="d">        /// What `console`, `exceptions` and `evaluate` name it by.</span>
+        id: string,
+        app: string,
+<span class="d">        /// `backend`, `window`, `view`, `guest`, `instance` or `component`.</span>
+        kind: string,
+        title: string,
+<span class="d">        /// Whose it is: a person&#x27;s account; none for the system&#x27;s.</span>
+        person: option&lt;string&gt;,
+    }
+
+<span id="terminal-console-ask"></span>    <span class="k">record</span> console-ask {
+        target: string,
+<span class="d">        /// This level and worse.</span>
+        level: level,
+    }
+
+<span id="terminal-line"></span>    <span class="k">record</span> line {
+<span class="d">        /// When it was written, ISO 8601, UTC.</span>
+        at: string,
+        level: level,
+        text: string,
+<span class="d">        /// Where it was written, as `notes.ts:12:5`, mapped through the</span>
+<span class="d">        /// app&#x27;s source maps where it has them.</span>
+        source: option&lt;string&gt;,
+<span class="d">        /// An exception&#x27;s stack, a frame a line, mapped.</span>
+        stack: option&lt;string&gt;,
+    }
+
+<span id="terminal-line-page"></span>    <span class="k">record</span> line-page {
+        items: list&lt;line&gt;,
+        more: bool,
+<span class="d">        /// The id to say `next` or `stop` with.</span>
+        %stream: u64,
+    }
+
+<span id="terminal-evaluate-ask"></span>    <span class="k">record</span> evaluate-ask {
+        target: string,
+<span class="d">        /// JavaScript, run in the target&#x27;s page or backend.</span>
+        expression: string,
+    }
+
+<span id="terminal-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What the asking session may inspect (§4).</span>
+        targets,
+<span class="d">        /// The target&#x27;s console, `level` and worse.</span>
+        console(console-ask),
+<span class="d">        /// A page&#x27;s or a backend&#x27;s uncaught exceptions from now on, with</span>
+<span class="d">        /// their stacks.</span>
+        exceptions(string),
+<span class="d">        /// The expression run in the target: a page&#x27;s or a backend&#x27;s of</span>
+<span class="d">        /// WebKit&#x27;s, not an instance&#x27;s of Wasm, native or Python.</span>
+        evaluate(evaluate-ask),
+<span class="d">        /// What a stream has written since its last answer.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended: answered `stopped`.</span>
+        stop(u64),
+    }
+
+<span id="terminal-response"></span>    <span class="k">variant</span> response {
+        targets(list&lt;target&gt;),
+        lines(line-page),
+<span class="d">        /// What the expression came to, a promise&#x27;s once it settles: JSON</span>
+<span class="d">        /// where it is data; where it is not, as the console names it</span>
+<span class="d">        /// (`undefined`, `function draw()`, `div#app`).</span>
+        value(string),
+<span class="d">        /// What it threw instead, as the page would show it.</span>
+        thrown(string),
+        stopped,
+        refused(string),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

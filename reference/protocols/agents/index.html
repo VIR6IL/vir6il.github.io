@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:agents — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `conversation`, `directory`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:agents</h1>
+<p class="lead">Version 3.0.0. Its interfaces: <code>conversation</code>, <code>directory</code>.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>agents/*</code></td><td><code>conversation</code></td><td>An agent: what it is, and a turn of talking to it</td></tr><tr><td><code>agents/all</code></td><td><code>directory</code></td><td>Every agent there is: its name, its model, where it runs</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li><li><a href="#directory"><code>directory</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:agents@3.0.0;
+
+<span class="d">/// `agents/&lt;name&gt;`: an agent, a named configuration of a model, where it</span>
+<span class="d">/// runs, its instructions and the spoken paths it may use.</span>
+<span class="d">///</span>
+<span class="d">/// Agents keeps the thread while the conversation lasts: the</span>
+<span class="d">/// first turn carries the thread so far, and every turn after it only what is</span>
+<span class="d">/// new. What a turn said is kept as the provider said it, so that the next</span>
+<span class="d">/// turn goes on where it ended, and what the provider keeps of the thread —</span>
+<span class="d">/// its cache, its stored conversation — holds. What Agents keeps ends with the</span>
+<span class="d">/// conversation. A turn&#x27;s events are answered in chunks as they happen.</span>
+<span class="d">/// `next` is answered when there is something new, or with an empty chunk</span>
+<span class="d">/// after half a second, so that `stop` can be said.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the views name it as usual.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What this agent is: its model, where it runs, and what it may speak to.</span>
+        about,
+<span class="d">        /// One turn: the newest message, and the thread before it, sent in</span>
+<span class="d">        /// chunks when it does not fit. Answered in chunks of events until the</span>
+<span class="d">        /// turn ends.</span>
+        respond(turn),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The turn, or the thread being sent, with this id ended early:</span>
+<span class="d">        /// answered `stopped`. A turn stopped runs nothing more.</span>
+        stop(u64),
+<span class="d">        /// The images, by their hashes (SHA-256 of the bytes, hex), that no</span>
+<span class="d">        /// thread of the asker&#x27;s holds any more: what was uploaded of them to</span>
+<span class="d">        /// a provider is deleted there. Answered `forgot`.</span>
+        forget(list&lt;string&gt;),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        about(agent),
+<span class="d">        /// What the turn did, as it happened.</span>
+        turn(event-batch),
+<span class="d">        /// The chunk of the thread after the last one is wanted.</span>
+        next(u64),
+        refused(string),
+        stopped,
+        forgot,
+    }
+
+<span class="d">    /// A turn. `text` is the newest message, the person&#x27;s; `items` what of</span>
+<span class="d">    /// the thread this conversation has not carried yet, oldest first: on its</span>
+<span class="d">    /// first turn the thread before the newest message, and then whatever</span>
+<span class="d">    /// else of the newest message there is, its images; on every turn after</span>
+<span class="d">    /// it, those images alone.</span>
+<span class="d">    ///</span>
+<span class="d">    /// Items of one role one after the other are one message: an image is</span>
+<span class="d">    /// sent in items of its own, a part of it in each, so that each fits a</span>
+<span class="d">    /// request.</span>
+<span id="conversation-turn"></span>    <span class="k">record</span> turn { text: string, items: list&lt;message&gt;, more: bool, %stream: u64 }
+<span id="conversation-event-batch"></span>    <span class="k">record</span> event-batch { items: list&lt;event&gt;, more: bool, %stream: u64 }
+
+<span id="conversation-agent"></span>    <span class="k">record</span> agent {
+        name: string,
+<span class="d">        /// The provider&#x27;s name, as Agents&#x27; window shows it.</span>
+        provider: string,
+        model: string,
+<span class="d">        /// `remote` or `local`.</span>
+        runs: string,
+<span class="d">        /// The spoken URLs it may use: patterns, as `calculator/tape`.</span>
+        scope: list&lt;string&gt;,
+    }
+
+<span id="conversation-role"></span>    <span class="k">enum</span> role { person, agent }
+
+<span id="conversation-message"></span>    <span class="k">record</span> message { role: role, parts: list&lt;part&gt; }
+
+<span id="conversation-part"></span>    <span class="k">variant</span> part {
+        text(string),
+<span class="d">        /// A call an agent made, as it was shown.</span>
+        call(call),
+<span class="d">        /// What came of it, as the model was given it.</span>
+        %result(call-result),
+<span class="d">        /// An image the person put in, or a part of one: its parts one after</span>
+<span class="d">        /// the other, the last saying so. Given to a model that reads images</span>
+<span class="d">        /// as one, and to any other as a word that it was there.</span>
+        image(image),
+    }
+
+<span id="conversation-image"></span>    <span class="k">record</span> image {
+<span class="d">        /// `image/png`, `image/jpeg`, `image/gif` or `image/webp`.</span>
+        media: string,
+        bytes: list&lt;u8&gt;,
+<span class="d">        /// This part is the image&#x27;s last: its bytes end here.</span>
+        last: bool,
+    }
+
+<span id="conversation-call"></span>    <span class="k">record</span> call {
+<span class="d">        /// The provider&#x27;s id for it, which its result answers.</span>
+        id: string,
+        url: string,
+<span class="d">        /// The line that says the same at the terminal.</span>
+        line: string,
+<span class="d">        /// Whether it changes nothing, and so ran without being asked.</span>
+        reads: bool,
+<span class="d">        /// Whether the app it reaches has windows: what a split session shows</span>
+<span class="d">        /// beside the asker&#x27;s window.</span>
+        windows: bool,
+    }
+
+<span id="conversation-call-result"></span>    <span class="k">record</span> call-result {
+        id: string,
+<span class="d">        /// What the model was given, as JSON.</span>
+        given: string,
+<span class="d">        /// Whether more was there than it was given.</span>
+        cut: bool,
+    }
+
+<span id="conversation-approval"></span>    <span class="k">record</span> approval {
+        call: call,
+<span class="d">        /// Where a person answers it: a page of Agents&#x27;.</span>
+        address: string,
+<span class="d">        /// What the case&#x27;s doc comment says it does.</span>
+        about: string,
+    }
+
+<span id="conversation-usage"></span>    <span class="k">record</span> usage {
+<span class="d">        /// Tokens read and written, as the provider counted them; of those</span>
+<span class="d">        /// read, the ones read from what it kept of the thread.</span>
+        input: u64,
+        output: u64,
+        cached: u64,
+        calls: u32,
+        ms: u32,
+<span class="d">        /// `done`, `stopped`, or why it ended otherwise.</span>
+        why: string,
+    }
+
+<span id="conversation-event"></span>    <span class="k">variant</span> event {
+<span class="d">        /// A piece of the agent&#x27;s answer, as it is written.</span>
+        text(string),
+        called(call),
+        answered(call-result),
+        asking(approval),
+<span class="d">        /// A person said no to the call with this id; the model is told so.</span>
+        declined(string),
+<span class="d">        /// The turn is over.</span>
+        ended(usage),
+    }
+}
+
+<span class="d">/// `agents/all`: every agent there is, for an app to choose one from — Chat&#x27;s</span>
+<span class="d">/// new thread. `all` is no agent&#x27;s name: Agents&#x27; window</span>
+<span class="d">/// refuses it.</span>
+<span id="directory"></span><span class="k">interface</span> directory {
+    <span class="k">use</span> conversation.{agent};
+
+<span id="directory-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Every agent, by name, in chunks. `list` is a WIT keyword, written</span>
+<span class="d">        /// `%list`; the views name it as usual.</span>
+        %list,
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`.</span>
+        stop(u64),
+    }
+
+<span id="directory-response"></span>    <span class="k">variant</span> response {
+        agents(agent-batch),
+        refused(string),
+        stopped,
+    }
+
+<span id="directory-agent-batch"></span>    <span class="k">record</span> agent-batch { items: list&lt;agent&gt;, more: bool, %stream: u64 }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

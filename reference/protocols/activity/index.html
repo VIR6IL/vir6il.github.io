@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:activity — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `conversation`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:activity</h1>
+<p class="lead">Version 3.3.0. Its interfaces: <code>conversation</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:activity@3.3.0;
+
+<span class="d">/// `vir6il/activity`, answered by the runtime itself. The</span>
+<span class="d">/// Activity app&#x27;s backend is the one app the policy grants it. It asks what</span>
+<span class="d">/// runs, what each app holds, what it costs, and it ends what runs. The app</span>
+<span class="d">/// speaks, one request a turn; the runtime answers each at once, on the thread</span>
+<span class="d">/// it answers on.</span>
+<span class="d">///</span>
+<span class="d">/// A list longer than one answer holds comes in chunks. Its</span>
+<span class="d">/// record says `more`, and `stream`, the id of what is left: `next` of that id</span>
+<span class="d">/// asks for the chunk after, and `stop` ends it early. Each stream is one</span>
+<span class="d">/// reading, taken when it was asked for: no row comes twice and none is</span>
+<span class="d">/// missing between two chunks, and what stands beside the rows is that</span>
+<span class="d">/// reading&#x27;s in every chunk. Several streams of one conversation are read in</span>
+<span class="d">/// any order; the runtime holds sixty-four of them and refuses one more.</span>
+<span class="d">///</span>
+<span class="d">/// Every counter is cumulative and comes with the monotonic time it was read</span>
+<span class="d">/// at: a reader computes rates from two answers, so the runtime keeps nothing</span>
+<span class="d">/// between them.</span>
+<span class="d">///</span>
+<span class="d">/// `from`, `package` and `stream` are WIT keywords, written `%from`,</span>
+<span class="d">/// `%package` and `%stream`; the generated views name them as usual.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Every running instance.</span>
+        services,
+<span class="d">        /// The store&#x27;s and each app&#x27;s use of the data root.</span>
+        storage,
+<span class="d">        /// One app&#x27;s paths, by its app-id.</span>
+        paths(string),
+<span class="d">        /// The processes of one app, of `webkit` (what no app accounts for) or</span>
+<span class="d">        /// of `vir6il` (the runtime&#x27;s own), or every process the system has.</span>
+<span class="d">        /// </span>
+        processes(processes-request),
+<span class="d">        /// The machine&#x27;s figures, for the Resources page.</span>
+        resources,
+<span class="d">        /// One instance stopped, by address. Idempotent. A</span>
+<span class="d">        /// person stops only their own.</span>
+        stop-instance(string),
+<span class="d">        /// Every instance of one app stopped, its views closed first</span>
+<span class="d">        /// — for a person, every instance of it that is</span>
+<span class="d">        /// theirs.</span>
+        quit-app(string),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        services(service-page),
+        storage(storage-page),
+        paths(path-page),
+        processes(process-page),
+        resources(<span class="k">resource</span>-page),
+        ended(ended),
+        stopped,
+        refused(string),
+    }
+
+<span class="c">    // --- what runs ---------------------------------------------------------</span>
+
+<span id="conversation-service-page"></span>    <span class="k">record</span> service-page {
+        items: list&lt;service&gt;,
+        more: bool,
+<span class="d">        /// The id to say `next` or `stop` with while `more`; zero in an</span>
+<span class="d">        /// answer that came whole.</span>
+        %stream: u64,
+        idle: idle-timeout,
+<span class="d">        /// Every window&#x27;s web process the runtime knows, by the view that</span>
+<span class="d">        /// reported it: what an app&#x27;s windows cost, without a walk</span>
+<span class="d">        /// of `/proc`.</span>
+        views: list&lt;view-process&gt;,
+<span class="d">        /// The runtime&#x27;s own process, whole.</span>
+        runtime: runtime-figures,
+<span class="d">        /// `CLOCK_MONOTONIC` when the counters were read.</span>
+        sampled-nanos: u64,
+        online-cpus: u32,
+    }
+
+<span class="d">    /// One view&#x27;s web process.</span>
+<span id="conversation-view-process"></span>    <span class="k">record</span> view-process {
+        app-id: string,
+<span class="d">        /// The window system&#x27;s name for the window it is drawn in: `w3`.</span>
+        window: string,
+<span class="d">        /// `window` for a window&#x27;s own page, `webview` for a view inside one.</span>
+        role: string,
+        pid: u32,
+        figures: figures,
+    }
+
+<span class="d">    /// What a thread or a process has spent, cumulatively.</span>
+<span id="conversation-figures"></span>    <span class="k">record</span> figures {
+<span class="d">        /// utime + stime; for a thread, its on-CPU time from `schedstat`.</span>
+        cpu-nanos: u64,
+<span class="d">        /// `read_bytes` and `write_bytes` of its `io`.</span>
+        disk-read: u64,
+        disk-written: u64,
+<span class="d">        /// `RssAnon` of a process; none for a thread, which has no memory of</span>
+<span class="d">        /// its own.</span>
+        %private: option&lt;u64&gt;,
+    }
+
+<span class="d">    /// The runtime&#x27;s process: its CPU is what no instance&#x27;s thread accounts</span>
+<span class="d">    /// for; its memory is the whole process&#x27;s, every native app&#x27;s included.</span>
+<span id="conversation-runtime-figures"></span>    <span class="k">record</span> runtime-figures { pid: u32, figures: figures }
+
+<span class="d">    /// The timeout in effect, and where it came from: `flag`, `kept` or</span>
+<span class="d">    /// `default`. Read-only here; it is set on</span>
+<span class="d">    /// `vir6il/system`.</span>
+<span id="conversation-idle-timeout"></span>    <span class="k">record</span> idle-timeout { seconds: option&lt;u32&gt;, %from: string }
+
+<span class="d">    /// One running instance, as `v6l list running` names it, with what the</span>
+<span class="d">    /// Apps page shows beside it.</span>
+<span id="conversation-service"></span>    <span class="k">record</span> service {
+<span class="d">        /// `kv-storage/desktop/app-settings`; a person&#x27;s instance&#x27;s with its</span>
+<span class="d">        /// person first, `~ana/notes`.</span>
+        address: string,
+<span class="d">        /// The person whose instance it is, by account; empty for the</span>
+<span class="d">        /// system&#x27;s. A person is shown their own instances and the system&#x27;s,</span>
+<span class="d">        /// and ends only their own; an administrator, everyone&#x27;s.</span>
+<span class="d">        /// </span>
+        person: string,
+<span class="d">        /// What the app is written in: `native`, `wasm`, or a kind a runtime</span>
+<span class="d">        /// claims, like `python` or `typescript`.</span>
+        kind: string,
+<span class="d">        /// `singleton`, `multi-instance` or `runtime`.</span>
+        lifecycle: string,
+<span class="d">        /// A system service (system services §1).</span>
+        system: bool,
+        started-seconds-ago: u64,
+        conversations: u32,
+<span class="d">        /// How long it has had no conversation, if it is a candidate for the</span>
+<span class="d">        /// idle sweep.</span>
+        idle-seconds: option&lt;u64&gt;,
+<span class="d">        /// The app this instance belongs to, where it is another app&#x27;s: a</span>
+<span class="d">        /// system service&#x27;s instance whose path names one, or a guest a</span>
+<span class="d">        /// runtime hosts, which speaks as the app rather than as its host</span>
+<span class="d">        /// (`runtime.rs`, `belongs_to`). This is what the page groups by; an</span>
+<span class="d">        /// instance that is its own app has none.</span>
+        serves: option&lt;string&gt;,
+<span class="d">        /// Windows of this app the window system holds.</span>
+        windows: u32,
+<span class="d">        /// The bytes of the arena regions its conversations hold.</span>
+<span class="d">        /// </span>
+        regions: u64,
+<span class="d">        /// The package bytes mapped for it, read-only.</span>
+        mapped: u64,
+<span class="d">        /// A Wasm guest&#x27;s linear memory.</span>
+        linear-memory: option&lt;u64&gt;,
+<span class="d">        /// The process it is, where it is one at all: a hosted page&#x27;s. `none`</span>
+<span class="d">        /// means it is a thread of the runtime&#x27;s process.</span>
+        pid: option&lt;u32&gt;,
+<span class="d">        /// Its thread&#x27;s figures, or its process&#x27;s. PSS is not</span>
+<span class="d">        /// here, because it costs a page-table walk: that is `processes`.</span>
+        figures: figures,
+<span class="d">        /// A wake of its app&#x27;s being answered now: what holds</span>
+<span class="d">        /// it, so that one that hangs is seen, and stopped, here.</span>
+        woken: option&lt;woken-by&gt;,
+<span class="d">        /// What keeps it running, in words that follow &quot;kept by&quot;: `its</span>
+<span class="d">        /// window`, `its glance`, `notes&#x27;s request`, `an agent&#x27;s turn`.</span>
+<span class="d">        /// None: nothing does, and it is stopped a grace</span>
+<span class="d">        /// after it was last held.</span>
+        held-by: option&lt;string&gt;,
+    }
+
+<span class="d">    /// A wake being answered: its name, and since when, as an instant.</span>
+<span id="conversation-woken-by"></span>    <span class="k">record</span> woken-by { name: string, since: string }
+
+<span class="c">    // --- what is stored ----------------------------------------------------</span>
+
+<span id="conversation-storage-page"></span>    <span class="k">record</span> storage-page {
+<span class="d">        /// The data root&#x27;s filesystem, as `statvfs` reports it.</span>
+        filesystem-total: u64,
+        filesystem-free: u64,
+<span class="d">        /// Every blob file and tree, each counted once.</span>
+        store: u64,
+        items: list&lt;app-storage&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span id="conversation-app-storage"></span>    <span class="k">record</span> app-storage {
+        app-id: string,
+<span class="d">        /// The blobs its root reaches, each counted once for the app.</span>
+        %<span class="k">package</span>: u64,
+<span class="d">        /// Of those, the ones no other root reaches.</span>
+        <span class="k">package</span>-own: u64,
+<span class="d">        /// `v6l_data/&lt;app-id&gt;/`, website data included, and</span>
+<span class="d">        /// its indexes in blob storage.</span>
+        data: u64,
+<span class="d">        /// The blobs its indexes in blob storage keep: each counted for every</span>
+<span class="d">        /// app that keeps it, and on disk once.</span>
+        blobs: u64,
+    }
+
+<span id="conversation-path-page"></span>    <span class="k">record</span> path-page { app-id: string, items: list&lt;app-path&gt;, more: bool, %stream: u64 }
+
+<span id="conversation-app-path"></span>    <span class="k">record</span> app-path {
+<span class="d">        /// Relative to the data root: `settings/kv-storage/default.redb`.</span>
+        path: string,
+        bytes: u64,
+        kind: path-kind,
+<span class="d">        /// The files the row stands for, where it stands for more than one: a</span>
+<span class="d">        /// package&#x27;s blobs, the blobs it keeps in blob storage, a subtree&#x27;s</span>
+<span class="d">        /// files.</span>
+        entries: option&lt;u32&gt;,
+<span class="d">        /// The instance that has it open, where the runtime knows which:</span>
+<span class="d">        /// `kv-storage/settings` for the file its resource path names.</span>
+<span class="d">        /// </span>
+        opened-by: option&lt;string&gt;,
+<span class="d">        /// Whose the row is, where an app keeps something for another: the</span>
+<span class="d">        /// website a row of the browser&#x27;s files is of, as what they are kept</span>
+<span class="d">        /// under — `app.repath.studio`, `http://localhost:8080`.</span>
+<span class="d">        /// </span>
+        of: option&lt;string&gt;,
+    }
+
+<span class="d">    /// `blobs`: the blobs an app&#x27;s indexes keep in blob storage, not under its</span>
+<span class="d">    /// directory and not part of `data`; for blob storage itself, the one</span>
+<span class="d">    /// directory every app&#x27;s blobs are in.</span>
+<span id="conversation-path-kind"></span>    <span class="k">enum</span> path-kind { storage-file, website-data, service-directory, unaccounted, %<span class="k">package</span>, blobs }
+
+<span class="c">    // --- what it costs -----------------------------------------------------</span>
+
+<span id="conversation-processes-request"></span>    <span class="k">record</span> processes-request {
+<span class="d">        /// `none` for every process; an app-id, `webkit` or `vir6il` for one</span>
+<span class="d">        /// page&#x27;s.</span>
+        app-id: option&lt;string&gt;,
+<span class="d">        /// Whether to read PSS, which is a page-table walk.</span>
+        proportional: bool,
+    }
+
+<span id="conversation-process-page"></span>    <span class="k">record</span> process-page { items: list&lt;process&gt;, more: bool, %stream: u64, sampled-nanos: u64 }
+
+<span id="conversation-process"></span>    <span class="k">record</span> process {
+        pid: u32,
+<span class="d">        /// `webkit/settings` for a hosted page, `notes/window/w3` for a</span>
+<span class="d">        /// window&#x27;s web process, `vir6il` for the runtime itself.</span>
+        what: string,
+<span class="d">        /// The app it is: a hosted page&#x27;s or a view&#x27;s; none for</span>
+<span class="d">        /// the runtime and for WebKit&#x27;s own.</span>
+        app: option&lt;string&gt;,
+        resident: u64,
+        figures: figures,
+<span class="d">        /// `Pss` from `/proc/&lt;pid&gt;/smaps_rollup`, when asked for and readable.</span>
+<span class="d">        /// </span>
+        proportional: option&lt;u64&gt;,
+    }
+
+<span class="c">    // --- the machine -------------------------------------------------------</span>
+
+<span id="conversation-resource-page"></span>    <span class="k">record</span> <span class="k">resource</span>-page {
+        sampled-nanos: u64,
+        online-cpus: u32,
+<span class="d">        /// `/proc/stat`&#x27;s `cpu` line: busy and total, in nanoseconds.</span>
+        cpu-busy-nanos: u64,
+        cpu-total-nanos: u64,
+<span class="d">        /// The runtime&#x27;s process and every process it started.</span>
+        vir6il-cpu-nanos: u64,
+        memory-total: u64,
+        memory-available: u64,
+        vir6il-private: u64,
+        filesystem-total: u64,
+        filesystem-free: u64,
+<span class="d">        /// `/proc/diskstats`, whole disks only.</span>
+        disk-read: u64,
+        disk-written: u64,
+        vir6il-disk-read: u64,
+        vir6il-disk-written: u64,
+<span class="d">        /// `/proc/net/dev`, every interface but `lo`.</span>
+        net-received: u64,
+        net-sent: u64,
+<span class="d">        /// The machine is a WSL VM: every figure above is the VM&#x27;s.</span>
+        wsl: bool,
+    }
+
+<span class="c">    // --- ending ------------------------------------------------------------</span>
+
+<span id="conversation-ended"></span>    <span class="k">record</span> ended {
+<span class="d">        /// The addresses that are gone.</span>
+        stopped: list&lt;string&gt;,
+        views-closed: u32,
+<span class="d">        /// An instance whose turn did not return within the stop deadline: its</span>
+<span class="d">        /// thread is left running and its bundle kept.</span>
+        left-running: list&lt;string&gt;,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

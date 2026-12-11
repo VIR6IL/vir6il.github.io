@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:desktop — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The page (or the launcher&#x27;s backend) speaks, holding the turn until it has something to say.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:desktop</h1>
+<p class="lead">Version 18.0.0. The page (or the launcher&#x27;s backend) speaks, holding the turn until it has something to say.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:desktop@18.0.0;
+
+<span class="d">/// `&lt;name&gt;`: the page (or the launcher&#x27;s backend) speaks, holding the turn until</span>
+<span class="d">/// it has something to say. `&lt;name&gt;/events`: the window system speaks, holding</span>
+<span class="d">/// the turn likewise. Each side answers the other at once.</span>
+<span class="d">///</span>
+<span class="d">/// An app&#x27;s icon, a site&#x27;s icon and the keyboard layouts come in chunks.</span>
+<span class="d">/// A chunk says `more`, and `stream`, the id of what is</span>
+<span class="d">/// left: `next` of that id asks for the chunk after, and `stop` ends it early.</span>
+<span class="d">/// Several streams of one conversation are read in any order; the window</span>
+<span class="d">/// system holds sixty-four of them and refuses one more. `stream` is a WIT</span>
+<span class="d">/// keyword, written `%stream`; the generated views name it as usual.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// dock: raise the window named, restoring it if minimized.</span>
+        raise(string),
+<span class="d">        /// dock: show (true) or hide the overview.</span>
+        overview(bool),
+<span class="d">        /// overview: hide it, raising the window named, if any.</span>
+        leave(option&lt;string&gt;),
+<span class="d">        /// launcher&#x27;s backend: expand (true) or collapse the launcher.</span>
+        panel(bool),
+<span class="d">        /// over windows/&lt;app-id&gt;/&lt;nonce&gt;: a window of that app, placed.</span>
+<span class="d">        /// Who may place where is the window system&#x27;s to</span>
+<span class="d">        /// decide, by who asks and for whom (§3).</span>
+        open(opening),
+<span class="d">        /// an answer to an event: nothing to say.</span>
+        ack,
+<span class="d">        /// dock: show the tile menu of window `window`, hanging out of the</span>
+<span class="d">        /// band from its tile at `at`, or hide it. It is the one place a person can always</span>
+<span class="d">        /// close a window, whatever its page draws.</span>
+        tile-menu(option&lt;tile-menu&gt;),
+<span class="d">        /// overlay: hide, nothing chosen.</span>
+        dismiss,
+<span class="d">        /// overlay: a menu item&#x27;s id.</span>
+        choose(string),
+<span class="d">        /// dock: where it has put the focused maximized window&#x27;s titlebar, and</span>
+<span class="d">        /// what of it is on the screen. Sent when any of it</span>
+<span class="d">        /// changes, never per frame.</span>
+        dock(dock-layout),
+<span class="d">        /// dock: `app-id`&#x27;s icon, in chunks; or an entry&#x27;s, by an item&#x27;s</span>
+<span class="d">        /// `entry`. Refused when it has none.</span>
+        icon(string),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+<span class="d">        /// launcher&#x27;s backend: end the desktop — the compositor stops, as when</span>
+<span class="d">        /// its host window is closed.</span>
+        turn-off,
+<span class="d">        /// the runtime, over `settings`, once an app is uninstalled: every</span>
+<span class="d">        /// setting kept for it goes — its own, and for the browser every</span>
+<span class="d">        /// website&#x27;s. Answered `done` once the store has</span>
+<span class="d">        /// dropped them.</span>
+        forget-settings(string),
+<span class="d">        /// dock: the site icon at this address, in chunks: the one its `item`</span>
+<span class="d">        /// names.</span>
+        site-icon(string),
+<span class="d">        /// launcher&#x27;s backend: what this system is, for its About page.</span>
+<span class="d">        /// Answered `about`.</span>
+        about,
+<span class="d">        /// settings&#x27; backend, over `system-settings`: every group as it is in</span>
+<span class="d">        /// effect, with what may be chosen. Answered</span>
+<span class="d">        /// `system-settings`.</span>
+        system-settings,
+<span class="d">        /// settings&#x27; backend: change one group. Answered `system-settings` once</span>
+<span class="d">        /// it is applied and kept, or `refused` with why, nothing changed.</span>
+        set-system-setting(system-setting),
+<span class="d">        /// settings&#x27; backend: the display change on trial kept, or reverted to</span>
+<span class="d">        /// what was in effect before it. Answered</span>
+<span class="d">        /// `system-settings`, or `refused` when none is on trial.</span>
+        display-trial(trial-answer),
+<span class="d">        /// settings&#x27; backend: the keyboard layouts this system lists, in</span>
+<span class="d">        /// chunks; the exotic ones too if `true`. Answered</span>
+<span class="d">        /// `layouts`.</span>
+        keyboard-layouts(bool),
+<span class="d">        /// settings&#x27; backend: every XKB option group and its options.</span>
+<span class="d">        /// Answered `keyboard-options`.</span>
+        keyboard-options,
+<span class="d">        /// dock: the next keyboard layout, as its layout label is pressed.</span>
+<span class="d">        /// </span>
+        next-layout,
+<span class="d">        /// launcher&#x27;s backend: what of the system settings its panel shows —</span>
+<span class="d">        /// the same `shell-settings` a shell page is told, which the launcher</span>
+<span class="d">        /// asks for because its page is a view, not a shell page.</span>
+<span class="d">        /// Answered `shell-settings`.</span>
+        shell-settings,
+<span class="d">        /// dock: a square in the band was pressed, and this is where the page</span>
+<span class="d">        /// drew it. The owner decides what opens; the window</span>
+<span class="d">        /// system&#x27;s part is the rect.</span>
+        glance-pressed(glance-press),
+<span class="d">        /// dock: the menu of the square `glance` belongs to, hanging from `x`.</span>
+<span class="d">        /// It is where a person takes a glance away, and it</span>
+<span class="d">        /// is the way out for a glance whose app has no window at all.</span>
+        glance-menu(option&lt;glance-press&gt;),
+<span class="d">        /// dock: how wide each end of the band the page has drawn squares in,</span>
+<span class="d">        /// so the compositor never has to guess how many there are.</span>
+<span class="d">        /// Sent with `dock`, in the same layout.</span>
+        glance-zones(glance-zones),
+<span class="d">        /// dock: the square of glance `id`, whole. Asked when a `glances`</span>
+<span class="d">        /// event says its face is `written`, and answered `glance-square`</span>
+<span class="d">        /// with the bytes the app wrote — written straight from the app&#x27;s</span>
+<span class="d">        /// region into this one, so nothing between the two ends ever owns</span>
+<span class="d">        /// them. Refused when the app has stopped.</span>
+        glance-square(string),
+<span class="d">        /// the runtime, over `settings`: apps were installed or uninstalled,</span>
+<span class="d">        /// so what each one declares is read again. Without</span>
+<span class="d">        /// it `installed` is read once at boot and an app installed since</span>
+<span class="d">        /// declares nothing the window system can see — not its `glance`, not</span>
+<span class="d">        /// its `windows`, not its `webviews`. Answered `done`.</span>
+        apps-changed,
+<span class="d">        /// dock: a square was dragged to `index` of one side&#x27;s own order, and</span>
+<span class="d">        /// released. Sent when the drag ends, never while it</span>
+<span class="d">        /// runs: the arrangement is a setting, and a setting written per frame</span>
+<span class="d">        /// is a setting written wrong. Refused for one of the window system&#x27;s</span>
+<span class="d">        /// own squares, which do not move.</span>
+        glance-moved(glance-move),
+<span class="d">        /// applications&#x27; backend, over `settings`: what is kept for `app-id`</span>
+<span class="d">        /// — its own zoom and tints, and for an app whose webviews load</span>
+<span class="d">        /// websites each website&#x27;s. Answered `app-settings`.</span>
+<span class="d">        /// `forget-settings` drops them, as it does for the runtime.</span>
+        list-settings(string),
+<span class="d">        /// overview: add an empty arrangement of this preset, by its id.</span>
+<span class="d">        /// Refused when the output has no room for it.</span>
+        arrange(string),
+<span class="d">        /// overlay: where it drew its menu, which is see-through, and none once</span>
+<span class="d">        /// it shows no menu. The window system draws a blur of</span>
+<span class="d">        /// what is under the menu on the screen there: the page cannot see it.</span>
+        frosted(option&lt;frosted-box&gt;),
+<span class="d">        /// settings&#x27; backend, over `system-settings`: every glance that can</span>
+<span class="d">        /// be shown, an app&#x27;s and a website&#x27;s, shown or not.</span>
+<span class="d">        /// Answered `glance-offers`.</span>
+        glance-offers,
+<span class="d">        /// settings&#x27; backend, over `system-settings`: a person shows a</span>
+<span class="d">        /// glance, or takes it away. It is the grant, as the</span>
+<span class="d">        /// tick in a window&#x27;s menu is. Answered</span>
+<span class="d">        /// `glance-offers`, or `refused`.</span>
+        show-glance(show-glance),
+<span class="d">        /// settings&#x27; backend, over `system-settings`: a website&#x27;s glance</span>
+<span class="d">        /// forgotten — taken away, its window kept behind it closed, and its</span>
+<span class="d">        /// offer dropped, so that it is listed no more until the site asks</span>
+<span class="d">        /// again. An app&#x27;s glance is not forgotten. Answered</span>
+<span class="d">        /// `glance-offers`, or `refused`.</span>
+        forget-glance(string),
+<span class="d">        /// dock: a window&#x27;s or an arrangement&#x27;s tile was dragged to `index`</span>
+<span class="d">        /// of the tiles&#x27; order, itself not counted, and released.</span>
+<span class="d">        /// Sent when the drag ends. The order is the dock&#x27;s</span>
+<span class="d">        /// from then on: a tile that comes later comes after the others.</span>
+        tile-moved(tile-move),
+<span class="d">        /// launcher: the screen locked, where `login` signs people in.</span>
+<span class="d">        /// The panel is collapsed first; the lock is</span>
+<span class="d">        /// `login`&#x27;s to make, and the runtime asks it.</span>
+        lock-screen,
+<span class="d">        /// launcher: whoever is signed in signs out, the same way.</span>
+        sign-out,
+<span class="d">        /// launcher&#x27;s backend: the machine sleeps, as at its sleep key — on</span>
+<span class="d">        /// the machine&#x27;s own screen only, and not within seconds of waking.</span>
+<span class="d">        /// Answered `done` or `refused`.</span>
+        sleep,
+<span class="d">        /// launcher&#x27;s backend: start the machine again — on the machine&#x27;s own</span>
+<span class="d">        /// screen only. Last, so that</span>
+<span class="d">        /// every request before it keeps its place for a page built with the</span>
+<span class="d">        /// version before.</span>
+        restart,
+<span class="d">        /// overlay: what a person chose on the marked screen</span>
+<span class="d">        /// — `window &lt;id&gt;`, or `area &lt;x&gt;,&lt;y&gt;,&lt;w&gt;,&lt;h&gt;` in the output&#x27;s</span>
+<span class="d">        /// coordinates. It shares nothing: the mode, Share and Cancel are the</span>
+<span class="d">        /// asking app&#x27;s own controls (its window&#x27;s `pick-mode`, `pick-share`,</span>
+<span class="d">        /// `pick-cancel`).</span>
+        chose(string),
+<span class="d">        /// over split: the split session beside the asker&#x27;s Chat window, as</span>
+<span class="d">        /// it is. Answered `split` or `no-split`.</span>
+        split,
+<span class="d">        /// over split: the same, answered once it differs from the version</span>
+<span class="d">        /// given — the right column&#x27;s window changed, or the session ended.</span>
+        split-wait(u64),
+<span class="d">        /// over split, the window&#x27;s own app: a split session</span>
+<span class="d">        /// begun beside its window, the app shown there. Answered `split`.</span>
+        split-begin(split-begin),
+<span class="d">        /// over split, the window&#x27;s own app: the session beside this window</span>
+<span class="d">        /// ended, its arrangement released. Answered `done`.</span>
+        split-end(string),
+    }
+
+<span class="d">    /// A split session begun beside an app&#x27;s own window.</span>
+<span id="protocol-split-begin"></span>    <span class="k">record</span> split-begin {
+<span class="d">        /// The window: one of the requester&#x27;s own.</span>
+        window: string,
+<span class="d">        /// The app shown beside it, and where; none for an empty column.</span>
+        app: option&lt;string&gt;,
+        path: string,
+    }
+
+<span class="d">    /// A window to open, and where.</span>
+<span id="protocol-opening"></span>    <span class="k">record</span> opening {
+        path: string,
+        place: place,
+<span class="d">        /// A window of the app already showing `path` is used, not a second one.</span>
+        reuse: bool,
+    }
+
+<span id="protocol-place"></span>    <span class="k">enum</span> place {
+<span class="d">        /// Above every window, with the keyboard.</span>
+        front,
+<span class="d">        /// Under every window, without the keyboard.</span>
+        behind,
+<span class="d">        /// Into the right column of the split session the asker&#x27;s Chat window</span>
+<span class="d">        /// is in, without the keyboard; the window that was there goes</span>
+<span class="d">        /// behind, still open. Only for a request made for an asker.</span>
+        beside,
+    }
+
+<span class="d">    /// A split session: Chat&#x27;s column and the one beside it.</span>
+<span id="protocol-split-session"></span>    <span class="k">record</span> split-session {
+<span class="d">        /// Its version, for `split-wait`.</span>
+        seen: u64,
+<span class="d">        /// Chat&#x27;s column. Not the agent&#x27;s to place into.</span>
+        chat: column,
+<span class="d">        /// The column beside it: what it shows, if anything.</span>
+        beside: option&lt;column&gt;,
+    }
+
+<span id="protocol-column"></span>    <span class="k">record</span> column { window: string, app: string, title: string }
+
+<span id="protocol-event"></span>    <span class="k">variant</span> event {
+<span class="d">        /// dock: every window, in the order of their tiles: the order they</span>
+<span class="d">        /// opened in, until a person drags one.</span>
+        windows(list&lt;item&gt;),
+<span class="d">        /// overview: what it draws around the thumbnails.</span>
+        grid(overview-grid),
+<span class="d">        /// in answer to `open`: the window opened, or why not.</span>
+        opened(string),
+        refused(string),
+<span class="d">        /// an answer to a request: done.</span>
+        done,
+<span class="d">        /// overlay: what to show, or nothing.</span>
+        overlay(overlay-state),
+<span class="d">        /// dock: a chunk of an icon, in answer to `icon` and to `next` of its</span>
+<span class="d">        /// stream.</span>
+        icon(icon-chunk),
+<span class="d">        /// in answer to `stop`.</span>
+        stopped,
+<span class="d">        /// dock: a chunk of a site icon, in answer to `site-icon` and to</span>
+<span class="d">        /// `next` of its stream.</span>
+        site-icon(site-icon-chunk),
+<span class="d">        /// launcher&#x27;s backend: in answer to `about`.</span>
+        about(about-info),
+<span class="d">        /// settings&#x27; backend: in answer to `system-settings` and</span>
+<span class="d">        /// `set-system-setting`.</span>
+        system-settings(system-settings),
+<span class="d">        /// settings&#x27; backend: in answer to `keyboard-layouts` and to `next` of</span>
+<span class="d">        /// its stream.</span>
+        layouts(layout-batch),
+<span class="d">        /// settings&#x27; backend: in answer to `keyboard-options`.</span>
+        keyboard-options(list&lt;option-group&gt;),
+<span class="d">        /// dock: what of the system settings a shell page shows, when it starts</span>
+<span class="d">        /// and whenever it changes.</span>
+        shell-settings(shell-settings),
+<span class="d">        /// dock: every square in the band, in the order they are drawn.</span>
+<span class="d">        /// It carries no drawing: a face of `written` means</span>
+<span class="d">        /// the app has one for the page to ask for, which keeps the squares&#x27;</span>
+<span class="d">        /// bytes out of everything between the two ends.</span>
+        glances(list&lt;glance&gt;),
+<span class="d">        /// dock: one square, whole, in answer to `glance-square`.</span>
+<span class="d">        /// </span>
+        glance-square(glance-square),
+<span class="d">        /// applications&#x27; backend: in answer to `list-settings`.</span>
+<span class="d">        /// </span>
+        app-settings(list&lt;kept-settings&gt;),
+<span class="d">        /// settings&#x27; backend: in answer to `glance-offers` and `show-glance`.</span>
+<span class="d">        /// </span>
+        glance-offers(list&lt;glance-offer&gt;),
+<span class="d">        /// level: the volume a key just set, to show for a moment in the</span>
+<span class="d">        /// middle of the screen.</span>
+        level(level-state),
+<span class="d">        /// in answer to `split` and `split-wait`.</span>
+        split(split-session),
+<span class="d">        /// in answer to `split` and `split-wait`: no split session is beside</span>
+<span class="d">        /// the asker&#x27;s window, or it ended.</span>
+        no-split,
+    }
+
+<span class="d">    /// The output&#x27;s volume, 0 to 1 as a person hears it, and whether it is</span>
+<span class="d">    /// muted.</span>
+<span id="protocol-level-state"></span>    <span class="k">record</span> level-state { volume: f32, mute: bool }
+
+<span class="d">    /// A glance that can be shown, by its id: an app&#x27;s</span>
+<span class="d">    /// app-id, or `&lt;app-id&gt;/&lt;origin&gt;` for a website&#x27;s. Its identity, whether</span>
+<span class="d">    /// it is a website&#x27;s, and whether a person shows it.</span>
+<span id="protocol-glance-offer"></span>    <span class="k">record</span> glance-offer { id: string, title: string, description: string, website: bool, shown: bool, lockscreen: bool }
+
+<span class="d">    /// The glance `glance` shown, or taken away.</span>
+<span id="protocol-show-glance"></span>    <span class="k">record</span> show-glance { glance: string, shown: bool }
+
+<span class="d">    /// The arrangement of the band: the glances</span>
+<span class="d">    /// and the groups at each end, by their ids, in the order drawn; the</span>
+<span class="d">    /// groups; how many seconds a website&#x27;s notification is shown; and</span>
+<span class="d">    /// whether a chime is heard when one arrives. A</span>
+<span class="d">    /// website&#x27;s glance shown keeps its window when it is closed, hidden:</span>
+<span class="d">    /// there is no setting of it.</span>
+<span id="protocol-glances-settings"></span>    <span class="k">record</span> glances-settings {
+        start: list&lt;string&gt;,
+        end: list&lt;string&gt;,
+        groups: list&lt;glance-group&gt;,
+        notice-seconds: u32,
+        sound: bool,
+    }
+
+<span class="d">    /// A group: `#` and a number; its name; its glyph, by</span>
+<span class="d">    /// its name in the icon font; whether its menu shows titles; and its</span>
+<span class="d">    /// members&#x27; ids, in the menu&#x27;s order.</span>
+<span id="protocol-glance-group"></span>    <span class="k">record</span> glance-group { id: string, name: string, icon: string, titles: bool, members: list&lt;string&gt; }
+
+<span class="d">    /// What the window system keeps under one key: `paint` for an app&#x27;s own, `browser/https://example.org`</span>
+<span class="d">    /// for a website&#x27;s, `notes/app://notes/list/1` for a page&#x27;s tint. The</span>
+<span class="d">    /// zoom in percent, 100 where none is kept; the tint&#x27;s name, if one is;</span>
+<span class="d">    /// and `light` or `dark`, if one is kept over the desktop&#x27;s appearance.</span>
+<span id="protocol-kept-settings"></span>    <span class="k">record</span> kept-settings { key: string, zoom: u32, tint: option&lt;string&gt;, appearance: option&lt;string&gt; }
+
+<span class="d">    /// One group of system settings, as `set-system-setting` changes it: kept,</span>
+<span class="d">    /// sent and applied as one value.</span>
+<span id="protocol-system-setting"></span>    <span class="k">variant</span> system-setting {
+        display(display-choice),
+        keyboard(keyboard-settings),
+        appearance(appearance-settings),
+        pointer(pointer-settings),
+        dock(dock-settings),
+        motion(motion-settings),
+        glances(glances-settings),
+        formats(formats-settings),
+        energy(energy-settings),
+    }
+
+<span class="d">    /// Every group as it is in effect. A `…-state` is the</span>
+<span class="d">    /// group&#x27;s settings and what the window system knows that a page needs in</span>
+<span class="d">    /// order to offer choices.</span>
+<span id="protocol-system-settings"></span>    <span class="k">record</span> system-settings {
+        display: display-state,
+        keyboard: keyboard-state,
+        appearance: appearance-settings,
+        pointer: pointer-state,
+        dock: dock-settings,
+        motion: motion-settings,
+<span class="d">        /// The groups that are kept, by name; the rest come from the file.</span>
+        kept: list&lt;string&gt;,
+<span class="d">        /// The band&#x27;s arrangement and its groups.</span>
+        glances: glances-settings,
+<span class="d">        /// How times and dates are written.</span>
+        formats: formats-settings,
+<span class="d">        /// When the screen goes dark and the machine sleeps.</span>
+        energy: energy-state,
+    }
+
+<span class="d">    /// A size in device pixels.</span>
+<span id="protocol-size"></span>    <span class="k">record</span> size { width: u32, height: u32 }
+
+<span class="d">    /// The output: `headless`, `nested` or `drm`; its size in</span>
+<span class="d">    /// device pixels and its scale in hundredths, as in effect; the sizes and</span>
+<span class="d">    /// scales it offers; whether a size may be chosen now, or why not; and a</span>
+<span class="d">    /// change on trial.</span>
+<span id="protocol-display-state"></span>    <span class="k">record</span> display-state {
+        output: string,
+        size: size,
+        scale: u32,
+        sizes: list&lt;size-choice&gt;,
+        scales: list&lt;u32&gt;,
+        can-choose-size: result&lt;_, string&gt;,
+        trial: option&lt;trial&gt;,
+    }
+
+<span class="d">    /// A size offered: a preset, or one of a connector&#x27;s modes (stage 4a).</span>
+<span id="protocol-size-choice"></span>    <span class="k">record</span> size-choice { size: size, refresh-millihertz: option&lt;u32&gt;, preferred: bool }
+
+<span class="d">    /// What `set-system-setting(display)` changes: what it leaves out stays.</span>
+<span id="protocol-display-choice"></span>    <span class="k">record</span> display-choice { size: option&lt;size&gt;, refresh-millihertz: option&lt;u32&gt;, scale: option&lt;u32&gt; }
+
+<span class="d">    /// A display change on trial: its seconds left, and what it reverts to.</span>
+<span id="protocol-trial"></span>    <span class="k">record</span> trial { seconds: u32, previous-size: size, previous-scale: u32 }
+
+<span class="d">    /// What becomes of a display change on trial.</span>
+<span id="protocol-trial-answer"></span>    <span class="k">enum</span> trial-answer { keep, revert }
+
+<span class="d">    /// As many layouts as fit; `total` of them all, said with every chunk.</span>
+<span class="d">    /// </span>
+<span id="protocol-layout-batch"></span>    <span class="k">record</span> layout-batch { items: list&lt;layout-entry&gt;, more: bool, %stream: u64, total: u32 }
+
+<span class="d">    /// A layout or one of its variants: `de`, `nodeadkeys`, its short label</span>
+<span class="d">    /// `de`, &quot;German (no dead keys)&quot;, its languages (ISO 639-3) and countries</span>
+<span class="d">    /// (ISO 3166), and whether only the exotic rules list it.</span>
+<span id="protocol-layout-entry"></span>    <span class="k">record</span> layout-entry {
+        layout: string,
+        %<span class="k">variant</span>: string,
+        brief: string,
+        description: string,
+        languages: list&lt;string&gt;,
+        countries: list&lt;string&gt;,
+        exotic: bool,
+    }
+
+<span class="d">    /// An XKB option group, whether it allows several of its options, and</span>
+<span class="d">    /// its options.</span>
+<span id="protocol-option-group"></span>    <span class="k">record</span> option-group { name: string, description: string, multiple: bool, options: list&lt;xkb-option&gt; }
+
+<span id="protocol-xkb-option"></span>    <span class="k">record</span> xkb-option { name: string, description: string }
+
+<span class="d">    /// What of the system settings a shell page shows: the</span>
+<span class="d">    /// appearance, the accent and the background each as `#rrggbb`, whether</span>
+<span class="d">    /// motion is reduced, which edge the dock is along, and the keyboard</span>
+<span class="d">    /// layouts&#x27; short labels with the active one&#x27;s index.</span>
+<span id="protocol-shell-settings"></span>    <span class="k">record</span> shell-settings {
+        mode: string,
+        accent: string,
+        background: string,
+        reduce-motion: bool,
+        dock: dock-side,
+        layouts: list&lt;string&gt;,
+        active-layout: u32,
+    }
+
+<span class="d">    /// The keyboard: one to four layouts in switching order,</span>
+<span class="d">    /// XKB options, and repeat in keys per second (0 turns it off) after a</span>
+<span class="d">    /// delay in milliseconds.</span>
+<span id="protocol-keyboard-settings"></span>    <span class="k">record</span> keyboard-settings {
+        layouts: list&lt;layout-choice&gt;,
+        options: list&lt;string&gt;,
+        repeat-rate: u32,
+        repeat-delay: u32,
+    }
+
+<span id="protocol-layout-choice"></span>    <span class="k">record</span> layout-choice { layout: string, %<span class="k">variant</span>: string }
+
+<span class="d">    /// And which of the layouts is active.</span>
+<span id="protocol-keyboard-state"></span>    <span class="k">record</span> keyboard-state { settings: keyboard-settings, active: u32 }
+
+<span class="d">    /// `dark` or `light`, and an accent and a background by their palette</span>
+<span class="d">    /// names. `lock-background` is what the lock surface is</span>
+<span class="d">    /// drawn over: a background as `background` is, or</span>
+<span class="d">    /// empty for the desktop&#x27;s own. `lock-face` is whose clock the lock</span>
+<span class="d">    /// shows: empty for the first glance in the band that draws one</span>
+<span class="d">    /// (`ui.lockscreen`), `none` for the lock&#x27;s own time, or a glance&#x27;s id.</span>
+<span id="protocol-appearance-settings"></span>    <span class="k">record</span> appearance-settings { mode: string, accent: string, background: string, lock-background: string, lock-face: string }
+
+<span class="d">    /// Scrolling speed in percent, 25 to 400, and whether it is inverted.</span>
+<span id="protocol-pointer-settings"></span>    <span class="k">record</span> pointer-settings { scroll-speed: u32, natural-scroll: bool }
+
+<span class="d">    /// And whether libinput&#x27;s own settings apply (stage 4a).</span>
+<span id="protocol-pointer-state"></span>    <span class="k">record</span> pointer-state { settings: pointer-settings, libinput: bool }
+
+<span class="d">    /// Which edge of the screen the dock is along. Along the top or the</span>
+<span class="d">    /// bottom it holds the focused maximized window&#x27;s titlebar; along a side,</span>
+<span class="d">    /// every window has its own. The launcher&#x27;s square is at its start, the</span>
+<span class="d">    /// left or the top, and the overview&#x27;s at its end.</span>
+<span id="protocol-dock-side"></span>    <span class="k">enum</span> dock-side { north, east, south, west }
+
+<span class="d">    /// Where the dock is, and whether the pointer pushed into the corner at</span>
+<span class="d">    /// either end of it opens what that end&#x27;s square does.</span>
+<span id="protocol-dock-settings"></span>    <span class="k">record</span> dock-settings { side: dock-side, hot-corners: bool }
+
+<span class="d">    /// Whether the desktop animates without motion.</span>
+<span id="protocol-motion-settings"></span>    <span class="k">record</span> motion-settings { reduce: bool }
+
+<span class="d">    /// How every page writes a time and a date for a person to read: `hours`</span>
+<span class="d">    /// is `24` (14:05) or `12` (2:05 PM), `date` is `d.m.y` (18.10.2026),</span>
+<span class="d">    /// `d/m/y` (18/10/2026), `m/d/y` (10/18/2026) or `y-m-d` (2026-10-18), and</span>
+<span class="d">    /// a date written out takes its order from it. Display only: what is kept</span>
+<span class="d">    /// or sent is ISO 8601, whatever these say.</span>
+<span id="protocol-formats-settings"></span>    <span class="k">record</span> formats-settings { hours: string, date: string }
+
+<span class="d">    /// After how many seconds without input the screen goes dark, and the</span>
+<span class="d">    /// machine sleeps; 0 for never. 5 to 86400 otherwise.</span>
+<span class="d">    /// Any input wakes the screen again, and is not passed on.</span>
+<span id="protocol-energy-settings"></span>    <span class="k">record</span> energy-settings { screen-off-seconds: u32, sleep-seconds: u32 }
+
+<span class="d">    /// And what this output does with them: `dark` whether the screen can be</span>
+<span class="d">    /// switched off (the machine&#x27;s own screen) and `sleep` whether the machine</span>
+<span class="d">    /// can sleep, else they are only counted.</span>
+<span id="protocol-energy-state"></span>    <span class="k">record</span> energy-state { settings: energy-settings, dark: bool, sleep: bool }
+
+<span class="d">    /// What the launcher&#x27;s About page shows. Each is empty when</span>
+<span class="d">    /// the system does not say.</span>
+<span id="protocol-about-info"></span>    <span class="k">record</span> about-info {
+<span class="d">        /// vir6il&#x27;s version: the workspace&#x27;s, which the window system is built at.</span>
+        version: string,
+<span class="d">        /// The base system&#x27;s name, as `/etc/os-release`&#x27;s `PRETTY_NAME` has it.</span>
+        system: string,
+<span class="d">        /// The kernel&#x27;s name and release, as `uname` has them.</span>
+        kernel: string,
+<span class="d">        /// The machine&#x27;s architecture, as `uname` has it.</span>
+        machine: string,
+    }
+
+<span class="d">    /// One window, as the dock shows it.</span>
+<span id="protocol-item"></span>    <span class="k">record</span> item {
+        window: string,
+        app-id: string,
+        title: string,
+        focused: bool,
+        minimized: bool,
+<span class="d">        /// It is maximized: focused, its titlebar is the dock&#x27;s tile (§2.2).</span>
+        maximized: bool,
+<span class="d">        /// Its page&#x27;s theme colour, 0xAARRGGBB — the focused tile&#x27;s emphasis.</span>
+        tint: option&lt;u32&gt;,
+<span class="d">        /// Its app carries an icon; without one the dock draws its initial (§7.4).</span>
+        icon: bool,
+<span class="d">        /// The entry of its app&#x27;s (`ui.entries`) whose path its page is at:</span>
+<span class="d">        /// the app-id and the path, `machine/install.html`, which `icon` asks</span>
+<span class="d">        /// that entry&#x27;s icon by — the tile is the entry&#x27;s, not its app&#x27;s.</span>
+<span class="d">        /// </span>
+        entry: option&lt;string&gt;,
+<span class="d">        /// A browser window on a website: the address of the site&#x27;s icon, which</span>
+<span class="d">        /// the tile shows before its app&#x27;s.</span>
+        site-icon: option&lt;string&gt;,
+<span class="d">        /// The arrangement this tile stands for, and then `window` and all</span>
+<span class="d">        /// above are its focused member&#x27;s.</span>
+        arrangement: option&lt;arrangement-tile&gt;,
+    }
+
+<span class="d">    /// An arrangement as its tile shows it: its preset&#x27;s panes as the</span>
+<span class="d">    /// overview&#x27;s menu draws them, which of them hold a window, and each</span>
+<span class="d">    /// one&#x27;s title, empty for an empty pane.</span>
+<span id="protocol-arrangement-tile"></span>    <span class="k">record</span> arrangement-tile { id: string, preset: string, panes: list&lt;share&gt;, filled: list&lt;bool&gt;, titles: list&lt;string&gt; }
+
+
+<span class="d">    /// `total` is the icon&#x27;s whole length, said with every chunk.</span>
+<span id="protocol-icon-chunk"></span>    <span class="k">record</span> icon-chunk { app-id: string, total: u32, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// `mime` is what the icon&#x27;s bytes say it is, and</span>
+<span class="d">    /// `total` its whole length, both said with every chunk.</span>
+<span id="protocol-site-icon-chunk"></span>    <span class="k">record</span> site-icon-chunk { url: string, mime: string, total: u32, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// What the dock has done with the band.</span>
+<span id="protocol-dock-layout"></span>    <span class="k">record</span> dock-layout {
+<span class="d">        /// The tile&#x27;s width, or 0 when the dock reserves none. A maximized</span>
+<span class="d">        /// window&#x27;s page lays its titlebar out at this width.</span>
+<span class="d">        /// It changes when the dock lays itself out again, never while it</span>
+<span class="d">        /// scrolls, and never with which window is focused (§2.3).</span>
+        slot-width: s32,
+<span class="d">        /// What the tiles leave for a slot, whichever item is focused: what</span>
+<span class="d">        /// every maximized window&#x27;s page lays its titlebar out at — a member</span>
+<span class="d">        /// of an arrangement at what of it lies over its column.</span>
+<span class="d">        /// </span>
+        slot-room: s32,
+<span class="d">        /// Where the tile is now, in the output&#x27;s coordinates. Negative, or</span>
+<span class="d">        /// past the right edge, while the region is scrolled. Along a side the</span>
+<span class="d">        /// band holds no titlebar, and this and both above are 0.</span>
+        slot-x: s32,
+<span class="d">        /// The region that scrolls, between the launcher&#x27;s corner and the</span>
+<span class="d">        /// overview&#x27;s, less the gutter an arrow is shown in: what of the tile</span>
+<span class="d">        /// is drawn, and what of it takes a press. Where it begins along the</span>
+<span class="d">        /// band — an x, or a y along a side — and how long it is.</span>
+        view-at: s32,
+        view-length: s32,
+<span class="d">        /// Whether the tile eases to `slot-x` over `DOCK_GLIDE`, as the dock&#x27;s</span>
+<span class="d">        /// own tiles do (§5), or is drawn there at once.</span>
+        glide: bool,
+    }
+
+<span id="protocol-cell"></span>    <span class="k">record</span> cell { window: string, x: s32, y: s32, width: s32, height: s32, title: string }
+
+<span class="d">    /// What the overview&#x27;s page draws around the thumbnails: a</span>
+<span class="d">    /// caption under each free window&#x27;s cell, a frame and a caption for each</span>
+<span class="d">    /// arrangement with an outline for each of its empty panes, and the menu</span>
+<span class="d">    /// of presets its plus button opens. `dragged` is the window whose</span>
+<span class="d">    /// thumbnail follows the cursor, while one does.</span>
+<span id="protocol-overview-grid"></span>    <span class="k">record</span> overview-grid {
+        windows: list&lt;cell&gt;,
+        arrangements: list&lt;arrangement-cell&gt;,
+        presets: list&lt;preset&gt;,
+        dragged: option&lt;string&gt;,
+    }
+
+<span id="protocol-arrangement-cell"></span>    <span class="k">record</span> arrangement-cell { arrangement: string, x: s32, y: s32, width: s32, height: s32, title: string, panes: list&lt;pane&gt; }
+
+<span class="d">    /// A pane, in the output&#x27;s coordinates as its thumbnail shows it: the</span>
+<span class="d">    /// window in it, and whether a drag is over it.</span>
+<span id="protocol-pane"></span>    <span class="k">record</span> pane { x: s32, y: s32, width: s32, height: s32, window: option&lt;string&gt;, target: bool }
+
+<span class="d">    /// A preset: each pane in thousandths of the area, and whether the output</span>
+<span class="d">    /// has room for it.</span>
+<span id="protocol-preset"></span>    <span class="k">record</span> preset { id: string, title: string, panes: list&lt;share&gt;, fits: bool }
+
+<span id="protocol-share"></span>    <span class="k">record</span> share { x: u32, y: u32, width: u32, height: u32 }
+
+<span class="d">    /// `at` is the tile&#x27;s rect, in the dock page&#x27;s own coordinates.</span>
+<span id="protocol-tile-menu"></span>    <span class="k">record</span> tile-menu { window: string, at: rect }
+
+<span id="protocol-overlay-kind"></span>    <span class="k">enum</span> overlay-kind { none, menu }
+
+<span class="d">    /// What an overlay page shows. Anchors are in the content&#x27;s coordinates;</span>
+<span class="d">    /// the menu and the list both hang from the content&#x27;s top edge.</span>
+<span id="protocol-overlay-state"></span>    <span class="k">variant</span> overlay-state {
+        hidden,
+        menu(menu-state),
+<span class="d">        /// A window whose page objected to closing: the sheet</span>
+<span class="d">        /// asking whether to leave it, drawn over the window by the window</span>
+<span class="d">        /// system, not by the page.</span>
+        confirm(confirm-state),
+<span class="d">        /// A group&#x27;s menu, on the dock&#x27;s overlay page.</span>
+        group-menu(group-menu),
+<span class="d">        /// What an app asks a person: the prompt, drawn over</span>
+<span class="d">        /// the app&#x27;s window by the window system.</span>
+        permission(permission-state),
+<span class="d">        /// The screen-cast picker&#x27;s mark: over</span>
+<span class="d">        /// the whole output, without the keyboard and without buttons; what is</span>
+<span class="d">        /// pressed or dragged told with `chose`.</span>
+        picker(picker-state),
+    }
+
+<span class="d">    /// Who asks, the mode last chosen (`screen`, `window` or `area`), and every</span>
+<span class="d">    /// window that can be picked, top first, in the page&#x27;s own pixels: a</span>
+<span class="d">    /// minimized window is not among them, nor one of the asking app&#x27;s. `asking`:</span>
+<span class="d">    /// the asking app&#x27;s windows, which are not dimmed, since its controls are</span>
+<span class="d">    /// there.</span>
+<span id="protocol-picker-state"></span>    <span class="k">record</span> picker-state { app: string, title: string, mode: string, windows: list&lt;pick-window&gt;, asking: list&lt;pick-window&gt; }
+
+<span id="protocol-pick-window"></span>    <span class="k">record</span> pick-window { window: string, title: string, x: s32, y: s32, width: s32, height: s32 }
+
+<span class="d">    /// Where the prompt goes: over window `window`&#x27;s frame, in the page&#x27;s own</span>
+<span class="d">    /// pixels. What it says: the question; the offer&#x27;s label</span>
+<span class="d">    /// and its sentence, with whose words they are between apps and nobody&#x27;s</span>
+<span class="d">    /// for the system&#x27;s own; the asking app&#x27;s words for why, and its title.</span>
+<span class="d">    /// The answers it offers beside &quot;Don&#x27;t allow&quot;, and whether a refusal is</span>
+<span class="d">    /// on record. It is answered with `choose`, as `&lt;id&gt; while-in-use`,</span>
+<span class="d">    /// `&lt;id&gt; once` or `&lt;id&gt; refuse`, and `dismiss` is no answer.</span>
+<span class="d">    ///</span>
+<span class="d">    /// `once-label` and `refuse-label` are what those two answers are called</span>
+<span class="d">    /// where the question is not about a permission — a passkey a website</span>
+<span class="d">    /// asks for, whose one answer is given for that request</span>
+<span class="d">    /// and no other. Empty: a permission&#x27;s own words.</span>
+<span class="d">    ///</span>
+<span class="d">    /// `secret-label` names something a person types to answer `once` — the</span>
+<span class="d">    /// PIN the device&#x27;s key takes — in a field whose letters are not shown;</span>
+<span class="d">    /// the answer is then `&lt;id&gt; once &lt;what was typed&gt;`, and is not given</span>
+<span class="d">    /// while the field is empty. Several lines name a field each — a root</span>
+<span class="d">    /// act&#x27;s password at the desktop, or a new one twice</span>
+<span class="d">    /// — and the answer is then `&lt;id&gt; once [&quot;…&quot;, …]`, a JSON array of what</span>
+<span class="d">    /// was typed in each, in order, not given while one is empty. Empty:</span>
+<span class="d">    /// nothing is typed. `note` is a line under the question, in the</span>
+<span class="d">    /// system&#x27;s own words: that what was typed last was not it.</span>
+<span class="d">    ///</span>
+<span class="d">    /// `repeated` are the fields, by their line from 0, that are the field</span>
+<span class="d">    /// before them typed again — a new password and the same again</span>
+<span class="d">    /// (the user&#x27;s word of 2026-11-28): the sheet checks them as they are</span>
+<span class="d">    /// typed, offers `once` only while each is the same as the one before,</span>
+<span class="d">    /// and marks it with a checkmark when it is.</span>
+<span class="d">    ///</span>
+<span class="d">    /// `ways` are the ways a root act may be proved by, where there are more</span>
+<span class="d">    /// than one: a button group over the fields, one way</span>
+<span class="d">    /// shown at a time, `way` first, each with its own fields, note and</span>
+<span class="d">    /// first button&#x27;s word in place of the question&#x27;s. The answer is then</span>
+<span class="d">    /// `&lt;id&gt; once {&quot;way&quot;: &quot;…&quot;, &quot;typed&quot;: [&quot;…&quot;, …]}`. Empty: one way, the</span>
+<span class="d">    /// question&#x27;s own.</span>
+<span class="d">    ///</span>
+<span class="d">    /// `app` is the asking app: the card shows its icon beside the question,</span>
+<span class="d">    /// asked for as the dock asks for one.</span>
+<span id="protocol-permission-state"></span>    <span class="k">record</span> permission-state {
+        id: string, app: string, window: string, x: s32, y: s32, width: s32, height: s32,
+        title: string, label: string, description: string, described-by: string,
+        why: string, asked-by: string,
+        while-in-<span class="k">use</span>: bool, once: bool, asked-before: bool,
+        once-label: string, refuse-label: string,
+        secret-label: string, note: string, repeated: list&lt;u32&gt;,
+        ways: list&lt;permission-way&gt;, way: string,
+    }
+
+<span class="d">    /// One way a root act may be proved by: `id` —</span>
+<span class="d">    /// `password`, `security-key` or `device-key` — names its icon; its label</span>
+<span class="d">    /// on its button; what it asks of the person, in plain words; what is</span>
+<span class="d">    /// typed for it, one field a line, and which of them repeat the one</span>
+<span class="d">    /// before, as the question&#x27;s `repeated`; a line of the system&#x27;s own under</span>
+<span class="d">    /// it, that what was given last was not taken; and what its first button</span>
+<span class="d">    /// says.</span>
+<span id="protocol-permission-way"></span>    <span class="k">record</span> permission-way {
+        id: string, label: string, hint: string, secret-label: string, repeated: list&lt;u32&gt;, note: string, once-label: string,
+    }
+
+<span class="d">    /// A group&#x27;s menu, hanging from `at`, where the dock drew the group&#x27;s</span>
+<span class="d">    /// square. A row is a member&#x27;s square and, with `titles`,</span>
+<span class="d">    /// its title; without, the squares are side by side. The page asks for a</span>
+<span class="d">    /// member&#x27;s square as the dock does, with `glance-square`. `menu` is a</span>
+<span class="d">    /// member&#x27;s own menu, drawn over the group&#x27;s.</span>
+<span id="protocol-group-menu"></span>    <span class="k">record</span> group-menu { group: string, at: rect, titles: bool, members: list&lt;glance&gt;, menu: option&lt;menu-state&gt; }
+
+<span class="d">    /// Where the sheet goes: over window `window`&#x27;s frame, in the page&#x27;s own</span>
+<span class="d">    /// pixels, with its title for the question.</span>
+<span id="protocol-confirm-state"></span>    <span class="k">record</span> confirm-state { window: string, x: s32, y: s32, width: s32, height: s32, title: string }
+
+<span class="d">    /// Where the menu hangs from, in the page&#x27;s own pixels: a window&#x27;s from</span>
+<span class="d">    /// its content&#x27;s top edge, the dock&#x27;s tile menu from below the band.</span>
+<span class="d">    /// </span>
+<span class="d">    /// One square in the band, as the dock is told to draw</span>
+<span class="d">    /// it.</span>
+<span id="protocol-glance"></span>    <span class="k">record</span> glance {
+<span class="d">        /// Whose square it is: an app-id, or one of the window system&#x27;s own</span>
+<span class="d">        /// names — `launcher`, `layout`, `quick`, `overview`.</span>
+<span class="d">        /// </span>
+        id: string,
+<span class="d">        /// Which end of the band it is at.</span>
+        side: glance-side,
+<span class="d">        /// What to draw, in order of preference: what the app</span>
+<span class="d">        /// wrote, else its `icon` fetched as a tile&#x27;s is, else nothing — and</span>
+<span class="d">        /// for the window system&#x27;s own, its own, since the page draws those</span>
+<span class="d">        /// itself.</span>
+        face: glance-face,
+<span class="d">        /// Rises by one each time the app has written a new square. A page</span>
+<span class="d">        /// that has already drawn this generation asks for nothing; one that</span>
+<span class="d">        /// has not, or that has just started, asks.</span>
+        generation: u32,
+<span class="d">        /// Its tooltip, and what a reader announces.</span>
+        label: string,
+<span class="d">        /// Its view is open: the square is lit, naming the source of what is</span>
+<span class="d">        /// below the band.</span>
+        pressed: bool,
+<span class="d">        /// How many things wait behind it that a person has not seen:</span>
+<span class="d">        /// what its app says, and for a group the sum of</span>
+<span class="d">        /// what its members say. The page draws it on a square whose face is</span>
+<span class="d">        /// `icon` or `group`, and not on one its app drew.</span>
+        waiting: u32,
+<span class="d">        /// A group&#x27;s glyph, as the character the icon font draws it at; empty</span>
+<span class="d">        /// for a square that is no group&#x27;s.</span>
+        glyph: string,
+<span class="d">        /// For a website&#x27;s glance, whose face is `icon`: the address of the</span>
+<span class="d">        /// site&#x27;s icon, pulled with `site-icon` as a window&#x27;s tile pulls one.</span>
+<span class="d">        /// Empty for every other square, and for a website</span>
+<span class="d">        /// whose icon is not found yet: the square is its app&#x27;s icon then.</span>
+        site-icon: string,
+<span class="d">        /// Its app captures the screen, the camera or the microphone:</span>
+<span class="d">        /// a bar is drawn under the square.</span>
+        capturing: bool,
+<span class="d">        /// The window system&#x27;s own square for a capturing app whose glance</span>
+<span class="d">        /// nobody switched on: the app&#x27;s icon, gone when it stops capturing,</span>
+<span class="d">        /// not a person&#x27;s, and not movable. A press opens its menu.</span>
+        stand-in: bool,
+<span class="d">        /// Its app&#x27;s own glance, shown only while it captures, nobody having</span>
+<span class="d">        /// switched it on: in no arrangement, not movable; *Show Glance* in</span>
+<span class="d">        /// its menu grants it, and it stays.</span>
+        passing: bool,
+    }
+
+<span id="protocol-glance-side"></span>    <span class="k">enum</span> glance-side { start, end }
+
+<span class="d">    /// What a square draws. It names the kind</span>
+<span class="d">    /// and never the drawing: the bytes come over `glance-square`, so the one</span>
+<span class="d">    /// copy is from the app&#x27;s region into this page&#x27;s and nothing between the</span>
+<span class="d">    /// two ends holds them.</span>
+<span id="protocol-glance-face"></span>    <span class="k">enum</span> glance-face {
+<span class="d">        /// The app has written one: ask for it with `glance-square`.</span>
+        written,
+<span class="d">        /// The app&#x27;s `icon`, which the page pulls as a tile&#x27;s.</span>
+        icon,
+<span class="d">        /// The window system&#x27;s own square: the page draws it from what it is</span>
+<span class="d">        /// already told, by the id.</span>
+        %own,
+<span class="d">        /// Nothing yet: drawn empty at its full size, so nothing moves when</span>
+<span class="d">        /// something lands.</span>
+        nothing,
+<span class="d">        /// A group&#x27;s square: its `glyph`.</span>
+        group,
+    }
+
+<span class="d">    /// One square&#x27;s drawing, in the form the app&#x27;s manifest declares.</span>
+<span class="d">    /// An app cannot mix them.</span>
+<span id="protocol-glance-square"></span>    <span class="k">record</span> glance-square {
+        glance: string,
+        generation: u32,
+        drawing: glance-drawing,
+    }
+
+<span id="protocol-glance-drawing"></span>    <span class="k">variant</span> glance-drawing {
+<span class="d">        /// An SVG document the app wrote, drawn in an `&lt;img&gt;` — never inlined</span>
+<span class="d">        /// into the dock&#x27;s own DOM.</span>
+        svg(list&lt;u8&gt;),
+<span class="d">        /// Drawing instructions the app wrote, replayed into a `&lt;canvas&gt;`.</span>
+<span class="d">        /// </span>
+        ops(list&lt;glance-op&gt;),
+    }
+
+<span class="d">    /// One drawing instruction, as `vir6il:glance`&#x27;s `op` carries it: the</span>
+<span class="d">    /// window system passes it on and reads none of it.</span>
+<span id="protocol-glance-op"></span>    <span class="k">variant</span> glance-op {
+        path(glance-path),
+        arc(glance-arc),
+        rect(glance-fill),
+        text(glance-label),
+    }
+
+<span id="protocol-glance-path"></span>    <span class="k">record</span> glance-path { points: list&lt;glance-point&gt;, colour: u32, width: f32, closed: bool, fill: bool }
+<span id="protocol-glance-arc"></span>    <span class="k">record</span> glance-arc { centre: glance-point, radius: f32, from-degrees: f32, to-degrees: f32, colour: u32, width: f32 }
+<span id="protocol-glance-fill"></span>    <span class="k">record</span> glance-fill { at: rect, colour: u32, radius: f32 }
+<span id="protocol-glance-label"></span>    <span class="k">record</span> glance-label { text: string, at: glance-point, size: f32, colour: u32, anchor: glance-anchor, weight: u32 }
+<span id="protocol-glance-point"></span>    <span class="k">record</span> glance-point { x: f32, y: f32 }
+<span id="protocol-glance-anchor"></span>    <span class="k">enum</span> glance-anchor { start, middle, end }
+
+<span id="protocol-rect"></span>    <span class="k">record</span> rect { x: s32, y: s32, width: s32, height: s32 }
+
+<span class="d">    /// A press on a square, and where the page drew it, in</span>
+<span class="d">    /// the page&#x27;s own coordinates: the window system puts them on the screen,</span>
+<span class="d">    /// since the dock&#x27;s page is not at the output&#x27;s origin along the bottom</span>
+<span class="d">    /// or the right. An overlay page&#x27;s are the screen&#x27;s.</span>
+<span id="protocol-glance-press"></span>    <span class="k">record</span> glance-press { glance: string, at: rect }
+
+<span class="d">    /// A box drawn see-through over a blur of what is under it: where the page drew it, and the radius its corners are rounded by.</span>
+<span id="protocol-frosted-box"></span>    <span class="k">record</span> frosted-box { at: rect, radius: s32 }
+
+<span class="d">    /// How wide each end of the band the dock has drawn squares in,</span>
+<span class="d">    /// and where it drew each square: what a popover its app</span>
+<span class="d">    /// opens by itself hangs from.</span>
+<span id="protocol-glance-zones"></span>    <span class="k">record</span> glance-zones { start: s32, end: s32, squares: list&lt;glance-press&gt; }
+
+<span class="d">    /// Where a square was dropped: which end of the band, and where among that</span>
+<span class="d">    /// side&#x27;s own squares — a person&#x27;s, not the window system&#x27;s, which keep</span>
+<span class="d">    /// their corners.</span>
+<span id="protocol-glance-move"></span>    <span class="k">record</span> glance-move { glance: string, %end: bool, index: u32 }
+
+<span class="d">    /// `tile`: its window&#x27;s id, or its arrangement&#x27;s.</span>
+<span id="protocol-tile-move"></span>    <span class="k">record</span> tile-move { tile: string, index: u32 }
+
+<span class="d">    /// `hang` is which way the menu lies from its anchor: `down` from its</span>
+<span class="d">    /// top-left corner, `up` from its bottom-left — out of a band along the</span>
+<span class="d">    /// bottom — and `left` from its top-right, out of a band along the right.</span>
+<span id="protocol-menu-state"></span>    <span class="k">record</span> menu-state { anchor-x: s32, anchor-y: s32, hang: hang, items: list&lt;menu-item&gt;, selected: option&lt;u32&gt;, keyboard: bool }
+
+<span id="protocol-hang"></span>    <span class="k">enum</span> hang { down, up, left }
+
+<span id="protocol-menu-item"></span>    <span class="k">record</span> menu-item { id: string, label: string, enabled: bool, kind: item-kind }
+
+<span class="d">    /// What a menu item is: chosen by its id; a checkmark,</span>
+<span class="d">    /// set or not, chosen by its id; or a stepper showing its value, whose</span>
+<span class="d">    /// `−`, `+` and value are chosen as `&lt;id&gt;-out`, `&lt;id&gt;-in` and</span>
+<span class="d">    /// `&lt;id&gt;-reset`, and which leaves the menu shown.</span>
+<span id="protocol-item-kind"></span>    <span class="k">variant</span> item-kind {
+        action,
+        check(bool),
+        stepper(string),
+    }
+
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

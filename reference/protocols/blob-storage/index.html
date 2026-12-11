@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:blob-storage — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A conversation over `blob-storage/&lt;app-id&gt;/&lt;index&gt;` reads and writes one index of the app&#x27;s own: which blobs it holds, under which names, and what it says about each.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:blob-storage</h1>
+<p class="lead">Version 5.0.0. A conversation over <code>blob-storage/&lt;app-id&gt;/&lt;index&gt;</code> reads and writes one index of the app&#x27;s own: which blobs it holds, under which names, and what it says about each.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:blob-storage@5.0.0;
+
+<span class="d">/// A conversation over `blob-storage/&lt;app-id&gt;/&lt;index&gt;` reads and writes one</span>
+<span class="d">/// index of the app&#x27;s own: which blobs it holds, under which</span>
+<span class="d">/// names, and what it says about each. The app writes a `request` on its turn;</span>
+<span class="d">/// blob storage answers each with a `response` on its own.</span>
+<span class="d">///</span>
+<span class="d">/// A hash is 64 lowercase hex characters, the SHA-256 of a blob&#x27;s bytes. Every</span>
+<span class="d">/// answer is about this index alone: a blob another app holds is `not-found`</span>
+<span class="d">/// here, and `claim` asks for its bytes as for any other. One index gives a</span>
+<span class="d">/// blob to another with a ticket, and in no other way (`pass`, `adopt`).</span>
+<span class="d">///</span>
+<span class="d">/// A blob&#x27;s bytes and the three lists come in chunks. A</span>
+<span class="d">/// chunk says `more`, and `stream`, the id of what is left: `next` of that id</span>
+<span class="d">/// asks for the chunk after, and `stop` ends it early. Several streams of one</span>
+<span class="d">/// conversation are read in any order, beside whatever else is asked; blob</span>
+<span class="d">/// storage holds sixty-four of them and refuses one more.</span>
+<span class="d">///</span>
+<span class="d">/// A blob&#x27;s bytes are one reading: its file is held open for as long as the</span>
+<span class="d">/// stream is, whatever becomes of the blob. A list is not. Each chunk reads</span>
+<span class="d">/// the index as it is then: an entry made behind the place a list has reached</span>
+<span class="d">/// is not seen, and one made ahead of it is.</span>
+<span class="d">///</span>
+<span class="d">/// An upload is not a stream. It is state by id, which outlives the</span>
+<span class="d">/// conversation that began it, and its `part` is an ask that says where it</span>
+<span class="d">/// writes.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the generated views name it</span>
+<span class="d">/// as usual.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Begins an upload — or, where the claim names a hash this index knows,</span>
+<span class="d">        /// holds that blob under `name` at once, and nothing is sent.</span>
+        claim(claim),
+<span class="d">        /// Bytes of an upload, at `offset`.</span>
+        part(part),
+<span class="d">        /// The upload&#x27;s bytes are all there: the blob placed, and its record and</span>
+<span class="d">        /// its entry written.</span>
+        complete(completion),
+<span class="d">        /// The upload dropped, and what it wrote.</span>
+        abandon(u64),
+<span class="d">        /// The path of an upload&#x27;s temporary file, for one writer outside this</span>
+<span class="d">        /// conversation. From then on the upload takes no `part`.</span>
+<span class="d">        /// </span>
+        lend-upload(u64),
+<span class="d">        /// Holds a blob this index knows under one more name.</span>
+        hold(entry),
+<span class="d">        /// Removes the entry `name`. A blob&#x27;s last entry released starts its</span>
+<span class="d">        /// grace period.</span>
+        release(string),
+<span class="d">        /// The entries whose names begin with `prefix` made exactly `entries`.</span>
+        set-holds(hold-set),
+<span class="d">        /// What a blob this index knows is. Takes the hash.</span>
+        stat(string),
+<span class="d">        /// A blob this index knows from `offset`, in chunks of up to `max`</span>
+<span class="d">        /// bytes.</span>
+        fetch(read-range),
+<span class="d">        /// A path the entry&#x27;s blob can be read at, ending in `file`.</span>
+<span class="d">        /// </span>
+        lend(lending),
+<span class="d">        /// The entries whose names begin with this prefix, in name order, in</span>
+<span class="d">        /// chunks.</span>
+        entries(string),
+<span class="d">        /// Every blob this index knows, held or released, in hash order, in</span>
+<span class="d">        /// chunks.</span>
+        blobs,
+<span class="d">        /// The names a blob is held under, in order, in chunks. Takes the</span>
+<span class="d">        /// hash.</span>
+        holders(string),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+<span class="d">        /// What this index says about a blob. Takes the hash.</span>
+        %<span class="k">record</span>(string),
+        set-<span class="k">record</span>(<span class="k">record</span>-update),
+<span class="d">        /// How long a released blob stays this index&#x27;s, in seconds: at most,</span>
+<span class="d">        /// and by default, 30 days.</span>
+        set-grace(u64),
+<span class="d">        /// The released blobs past their grace collected now, and every blob</span>
+<span class="d">        /// file no index names removed.</span>
+        sweep,
+<span class="d">        /// A ticket for a blob this index knows, for one other index to take</span>
+<span class="d">        /// the blob by: once, and within a minute. Takes the</span>
+<span class="d">        /// hash. Knowing a hash gives nothing; a ticket is made only by an</span>
+<span class="d">        /// index that has the blob.</span>
+        pass(string),
+<span class="d">        /// The blob a ticket was made for, known to this index from then on</span>
+<span class="d">        /// as one it uploaded itself. No byte is sent.</span>
+        adopt(adoption),
+    }
+
+<span id="protocol-adoption"></span>    <span class="k">record</span> adoption {
+        ticket: string,
+<span class="d">        /// The entry to hold it under, as a claim&#x27;s.</span>
+        name: option&lt;string&gt;,
+<span class="d">        /// This index&#x27;s JSON about it; `none` is an empty record.</span>
+        %<span class="k">record</span>: option&lt;string&gt;,
+    }
+
+<span id="protocol-claim"></span>    <span class="k">record</span> claim {
+<span class="d">        /// The entry to hold the blob under. `none` places it held under nothing:</span>
+<span class="d">        /// released as of then, for a `hold` within the grace.</span>
+        name: option&lt;string&gt;,
+<span class="d">        /// The SHA-256 of the bytes, where the app knows it before it sends them.</span>
+        hash: option&lt;string&gt;,
+<span class="d">        /// How many bytes there will be, where the app knows.</span>
+        size: option&lt;u64&gt;,
+        content-<span class="k">type</span>: string,
+<span class="d">        /// The app&#x27;s JSON about the blob; `none` keeps what this index says</span>
+<span class="d">        /// already, or an empty record for a blob it did not know.</span>
+        %<span class="k">record</span>: option&lt;string&gt;,
+    }
+
+<span id="protocol-part"></span>    <span class="k">record</span> part { upload: u64, offset: u64, bytes: list&lt;u8&gt; }
+
+<span id="protocol-completion"></span>    <span class="k">record</span> completion {
+        upload: u64,
+<span class="d">        /// The record, where the app knows more than it did at the claim: how</span>
+<span class="d">        /// long a recording ran. `none` keeps the claim&#x27;s.</span>
+        %<span class="k">record</span>: option&lt;string&gt;,
+    }
+
+<span id="protocol-lending"></span>    <span class="k">record</span> lending {
+<span class="d">        /// An entry of this index.</span>
+        name: string,
+<span class="d">        /// What the file is to be called: one path segment.</span>
+        file: string,
+    }
+<span id="protocol-entry"></span>    <span class="k">record</span> entry { name: string, hash: string }
+<span id="protocol-hold-set"></span>    <span class="k">record</span> hold-set { prefix: string, entries: list&lt;entry&gt; }
+<span id="protocol-read-range"></span>    <span class="k">record</span> read-range {
+        hash: string,
+<span class="d">        /// Where to begin: zero for the whole blob.</span>
+        offset: u64,
+<span class="d">        /// The most bytes a chunk may hold. Zero asks for none: the answer</span>
+<span class="d">        /// says `total` and begins no stream.</span>
+        max: u32,
+    }
+<span id="protocol-record-update"></span>    <span class="k">record</span> <span class="k">record</span>-update { hash: string, %<span class="k">record</span>: string }
+
+<span id="protocol-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// The claim held a blob this index knew: nothing is sent.</span>
+        held,
+<span class="d">        /// The claim&#x27;s bytes are wanted.</span>
+        wanted(upload),
+<span class="d">        /// How many bytes of the upload have arrived.</span>
+        received(u64),
+<span class="d">        /// In answer to `complete`: what the bytes were.</span>
+        placed(placed),
+        done,
+<span class="d">        /// In answer to `lend-upload` and to `lend`.</span>
+        path(string),
+        stat(blob-info),
+        data(chunk),
+        entries(entry-batch),
+        blobs(blob-batch),
+        holders(name-batch),
+        %<span class="k">record</span>(blob-<span class="k">record</span>),
+        swept(sweep-report),
+        failed(failure),
+<span class="d">        /// In answer to `pass`.</span>
+        ticket(string),
+        stopped,
+    }
+
+<span class="d">    /// An upload: its id, unique while the service runs; the most bytes one</span>
+<span class="d">    /// part may carry; and how many bytes have arrived.</span>
+<span id="protocol-upload"></span>    <span class="k">record</span> upload { id: u64, part-max: u32, received: u64 }
+
+<span id="protocol-placed"></span>    <span class="k">record</span> placed { hash: string, size: u64 }
+
+<span id="protocol-blob-info"></span>    <span class="k">record</span> blob-info {
+        size: u64,
+        content-<span class="k">type</span>: string,
+<span class="d">        /// Since when no entry holds it, ISO 8601 in UTC</span>
+<span class="d">        /// (`2026-10-18T20:21:05.123Z`); `none` while one does.</span>
+        released: option&lt;string&gt;,
+    }
+
+<span class="d">    /// `offset` is where these bytes begin in the blob, and `total` the</span>
+<span class="d">    /// blob&#x27;s length.</span>
+<span id="protocol-chunk"></span>    <span class="k">record</span> chunk { offset: u64, total: u64, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span id="protocol-entry-batch"></span>    <span class="k">record</span> entry-batch { items: list&lt;entry&gt;, more: bool, %stream: u64 }
+<span id="protocol-blob-batch"></span>    <span class="k">record</span> blob-batch { items: list&lt;blob-summary&gt;, more: bool, %stream: u64 }
+<span id="protocol-name-batch"></span>    <span class="k">record</span> name-batch { items: list&lt;string&gt;, more: bool, %stream: u64 }
+
+<span id="protocol-blob-summary"></span>    <span class="k">record</span> blob-summary { hash: string, info: blob-info, %<span class="k">record</span>: string }
+<span id="protocol-blob-record"></span>    <span class="k">record</span> blob-<span class="k">record</span> { info: blob-info, %<span class="k">record</span>: string }
+
+<span id="protocol-sweep-report"></span>    <span class="k">record</span> sweep-report {
+<span class="d">        /// Released blobs this index let go of.</span>
+        collected: u32,
+<span class="d">        /// Blob files removed, and their bytes.</span>
+        removed: u32,
+        bytes: u64,
+    }
+
+<span id="protocol-failure"></span>    <span class="k">variant</span> failure {
+<span class="d">        /// A hash this index does not know, a name it does not hold, or a</span>
+<span class="d">        /// ticket that was taken or is older than a minute.</span>
+        not-found(string),
+<span class="d">        /// A hash or name that is not one.</span>
+        invalid(string),
+<span class="d">        /// `part`, `complete` or `lend-upload` for an upload this index does not</span>
+<span class="d">        /// have. Carries its id.</span>
+        not-claimed(string),
+<span class="d">        /// A part ahead of what arrived, longer than `part-max`, or past the</span>
+<span class="d">        /// declared size. Carries the bytes received.</span>
+        bad-part(u64),
+<span class="d">        /// The bytes were not the size or the hash they were claimed as; the</span>
+<span class="d">        /// upload is dropped. Carries what they were.</span>
+        mismatch(string),
+        storage(string),
+<span class="d">        /// `next` of an id that names no stream of this conversation: it was</span>
+<span class="d">        /// read to its end, stopped, or never begun.</span>
+        no-stream(u64),
+<span class="d">        /// As many streams of this conversation are open as blob storage</span>
+<span class="d">        /// holds: `stop` one, or read one to its end.</span>
+        too-many-streams(u32),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

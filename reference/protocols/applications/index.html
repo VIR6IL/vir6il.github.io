@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:applications — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The apps on this computer, and the apps that can be installed on it: what is installed, what the sources offer, what installing would bring, and installing, updating and uninstalling — the same things Applications&#x27; window does, and through the same queue, so what is started here shows in the window too.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:applications</h1>
+<p class="lead">Version 2.0.0. The apps on this computer, and the apps that can be installed on it: what is installed, what the sources offer, what installing would bring, and installing, updating and uninstalling — the same things Applications&#x27; window does, and through the same queue, so what is started here shows in the window too.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>applications/apps</code></td><td><code>apps</code></td><td>The apps on this computer: find, install, update and remove them</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#apps"><code>apps</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:applications@2.0.0;
+
+<span class="d">/// The apps on this computer, and the apps that can be installed on it: what</span>
+<span class="d">/// is installed, what the sources offer, what installing would bring, and</span>
+<span class="d">/// installing, updating and uninstalling — the same things Applications&#x27;</span>
+<span class="d">/// window does, and through the same queue, so what is started here shows in</span>
+<span class="d">/// the window too.</span>
+<span class="d">///</span>
+<span class="d">/// Installing and updating take a while, and their answer goes on while</span>
+<span class="d">/// they do: a stream of `progress`, each item where the work stands, the last</span>
+<span class="d">/// one with its outcome. Ending the stream early (`stop`) leaves the work</span>
+<span class="d">/// going; `cancel` ends the work. An app is named by its id, as `installed`</span>
+<span class="d">/// and `find` list it: `notes`, not `Notes`.</span>
+<span id="apps"></span><span class="k">interface</span> apps {
+    <span class="k">use</span> vir6il:shapes/types@1.0.0.{progress-piece};
+
+<span id="apps-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The apps installed on this computer: each one&#x27;s id, title, build,</span>
+<span class="d">        /// where it came from, and a newer build if its source offers one.</span>
+<span class="d">        /// In chunks.</span>
+        installed,
+<span class="d">        /// The installed apps a source offers a newer build of: each with</span>
+<span class="d">        /// the build it has and the one offered, and the line that updates</span>
+<span class="d">        /// them all. In chunks.</span>
+        updates,
+<span class="d">        /// Every app the sources offer: its newest build, whether it is</span>
+<span class="d">        /// installed, and why not if it cannot be. In chunks.</span>
+        available,
+<span class="d">        /// The apps the sources offer whose id, title or description holds</span>
+<span class="d">        /// every one of these words. In chunks.</span>
+        find(string),
+<span class="d">        /// Where apps come from: each source, how many apps it offers, when</span>
+<span class="d">        /// it was last read, and why reading it failed if it did.</span>
+        sources,
+<span class="d">        /// Reads every source again, and answers them as `sources` does once</span>
+<span class="d">        /// that is done.</span>
+        refresh,
+<span class="d">        /// What installing these apps would do, without doing it: every app</span>
+<span class="d">        /// that would be installed or replaced — those named, and those they</span>
+<span class="d">        /// need — how much would be downloaded, and what the apps need of</span>
+<span class="d">        /// this computer that it does not have.</span>
+        plan(list&lt;string&gt;),
+<span class="d">        /// Installs these apps, and what they need. Answers `progress`: how</span>
+<span class="d">        /// far it is, as it goes, to its end.</span>
+        install(list&lt;string&gt;),
+<span class="d">        /// Updates these apps to the newest build their source offers; with</span>
+<span class="d">        /// none named, every app that has a newer build. Answers `progress`:</span>
+<span class="d">        /// how far it is, as it goes, to its end.</span>
+        update(list&lt;string&gt;),
+<span class="d">        /// Uninstalls these apps. Refused, with the reason, for an app</span>
+<span class="d">        /// another app needs and for the system&#x27;s own.</span>
+        uninstall(list&lt;string&gt;),
+<span class="d">        /// Ends an install or an update that was started here and has not</span>
+<span class="d">        /// ended, for these apps; with none named, every one. What it had</span>
+<span class="d">        /// put in place already stays.</span>
+        cancel(list&lt;string&gt;),
+
+<span class="d">        /// The chunk after the last one of the list with this id; of a</span>
+<span class="d">        /// `progress`, where the work stands once that is further, or after a</span>
+<span class="d">        /// while as it stood.</span>
+        next(u64),
+<span class="d">        /// The list with this id ended early. A `progress` ended so leaves</span>
+<span class="d">        /// its work going.</span>
+        stop(u64),
+    }
+
+<span id="apps-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Installed apps, in chunks.</span>
+        installed(installed-batch),
+<span class="d">        /// Apps with a newer build, in chunks.</span>
+        updates(update-batch),
+<span class="d">        /// Apps on offer, in chunks.</span>
+        found(offer-batch),
+        sources(list&lt;source&gt;),
+        plan(plan),
+<span class="d">        /// An install or an update as it goes, in chunks: each item is where</span>
+<span class="d">        /// it stands, and replaces the one before.</span>
+        progress(progress-piece),
+<span class="d">        /// The ids of the apps removed.</span>
+        uninstalled(list&lt;string&gt;),
+        cancelled,
+<span class="d">        /// Why it was not done, in a sentence.</span>
+        refused(string),
+        stopped,
+    }
+
+<span id="apps-installed-batch"></span>    <span class="k">record</span> installed-batch { items: list&lt;installed-app&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// The apps with a newer build. `say` is what a person does about them,</span>
+<span class="d">    /// or that there is nothing to do: a sentence, the same in every chunk.</span>
+<span id="apps-update-batch"></span>    <span class="k">record</span> update-batch { say: string, items: list&lt;update&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// An installed app its source offers a newer build of.</span>
+<span id="apps-update"></span>    <span class="k">record</span> update {
+        id: string,
+        title: string,
+<span class="d">        /// The build installed now.</span>
+        build: string,
+<span class="d">        /// The build its source offers.</span>
+        offered: string,
+        source: string,
+    }
+
+<span id="apps-installed-app"></span>    <span class="k">record</span> installed-app {
+        id: string,
+        title: string,
+        build: string,
+<span class="d">        /// The source it was installed from; none for one installed from a</span>
+<span class="d">        /// directory.</span>
+        source: option&lt;string&gt;,
+<span class="d">        /// A newer build its source offers, if there is one.</span>
+        update: option&lt;string&gt;,
+<span class="d">        /// Why it cannot be uninstalled from here, if it cannot.</span>
+        kept: option&lt;string&gt;,
+    }
+
+<span id="apps-offer-batch"></span>    <span class="k">record</span> offer-batch { items: list&lt;offer&gt;, more: bool, %stream: u64 }
+
+<span class="d">    /// An app a source offers: its newest build there.</span>
+<span id="apps-offer"></span>    <span class="k">record</span> offer {
+        id: string,
+        title: string,
+        description: string,
+        build: string,
+        source: string,
+<span class="d">        /// The build installed now, if it is installed.</span>
+        installed: option&lt;string&gt;,
+<span class="d">        /// What its package holds, in bytes.</span>
+        size: u64,
+<span class="d">        /// Why it cannot be installed on this computer, if it cannot.</span>
+        unavailable: option&lt;string&gt;,
+    }
+
+<span id="apps-source"></span>    <span class="k">record</span> source {
+        name: string,
+<span class="d">        /// `owner/name` on GitHub.</span>
+        repository: string,
+<span class="d">        /// How many apps it offered when it was last read.</span>
+        apps: u32,
+<span class="d">        /// When it was last read, in ISO 8601; none if it never was.</span>
+        read-at: option&lt;string&gt;,
+<span class="d">        /// Why reading it last failed, if it did.</span>
+        failed: option&lt;string&gt;,
+    }
+
+<span id="apps-plan"></span>    <span class="k">record</span> plan {
+<span class="d">        /// Every app that would be installed, in order.</span>
+        steps: list&lt;step&gt;,
+<span class="d">        /// How much would be downloaded, in bytes: what is not here already.</span>
+        download: u64,
+<span class="d">        /// What the apps need of this computer and it does not have. While</span>
+<span class="d">        /// this is not empty, `install` is refused.</span>
+        missing: list&lt;string&gt;,
+    }
+
+<span id="apps-step"></span>    <span class="k">record</span> step {
+        id: string,
+        build: string,
+<span class="d">        /// The build it would replace, for an app installed already.</span>
+        replaces: option&lt;string&gt;,
+<span class="d">        /// `requested`, or `needed by` and the app that needs it.</span>
+        reason: string,
+        source: string,
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

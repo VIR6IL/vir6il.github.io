@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:vectors — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your drawings in Vectors: read them, and change them as you would in its window.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:vectors</h1>
+<p class="lead">Version 2.0.0. Your drawings in Vectors: read them, and change them as you would in its window.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>vectors/documents</code></td><td><code>documents</code></td><td>Your drawings in Vectors: read them, and change them as you would in its window</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#documents"><code>documents</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:vectors@2.0.0;
+
+<span class="d">/// Your drawings in Vectors: read them, and change them as you would in its</span>
+<span class="d">/// window. A drawing is layers; a layer holds shapes — rectangles, ellipses,</span>
+<span class="d">/// paths, texts, pictures, groups of them — each with an id, and has its own</span>
+<span class="d">/// settings, effects and a mask. Shapes go in and come out as SVG text. Each</span>
+<span class="d">/// change is made in Vectors&#x27; window, as a gesture&#x27;s would be, and is kept in</span>
+<span class="d">/// the drawing&#x27;s history with who made it. Each change answers what it made</span>
+<span class="d">/// and the drawing&#x27;s version after it; give that version as `after` to the</span>
+<span class="d">/// next change, or leave it out.</span>
+<span id="documents"></span><span class="k">interface</span> documents {
+<span id="documents-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Your drawings, the latest changed first, in chunks.</span>
+        %list,
+<span class="d">        /// Your drawings whose name holds these words, the latest changed first.</span>
+        find(string),
+<span class="d">        /// A drawing: its canvas, its layers from the bottom up with their</span>
+<span class="d">        /// settings, masks and effects, each layer&#x27;s shapes by id and kind,</span>
+<span class="d">        /// and its version. The shapes themselves are read with `svg`.</span>
+        drawing(string),
+<span class="d">        /// A drawing, one layer or one shape as SVG text, in chunks: what</span>
+<span class="d">        /// Vectors draws, with every shape&#x27;s id.</span>
+        svg(svg-ask),
+<span class="d">        /// What was done to a drawing, the newest first, in chunks: each</span>
+<span class="d">        /// change&#x27;s number, time, who made it and what it did.</span>
+        history(string),
+<span class="d">        /// The effects, the blend modes, the fonts and the shape operations</span>
+<span class="d">        /// there are, with each effect&#x27;s settings and their ranges.</span>
+        kinds,
+<span class="d">        /// A picture of a drawing, as a PNG, drawn as Vectors&#x27; window draws</span>
+<span class="d">        /// it: all of it, or one layer; of the whole canvas, or a region of</span>
+<span class="d">        /// it; at most `longest` pixels on its longer side. In chunks.</span>
+        picture(picture-ask),
+<span class="d">        /// A drawing opened in Vectors&#x27; window: the one your work in Vectors</span>
+<span class="d">        /// is shown in, else a window opened behind the others. Not needed</span>
+<span class="d">        /// before a change: a change opens it as this does. Answers where it</span>
+<span class="d">        /// is shown.</span>
+        open(string),
+
+<span class="d">        /// A new drawing, with one empty layer. Answers its id.</span>
+        create(new-drawing),
+<span class="d">        /// A drawing renamed.</span>
+        rename(renaming),
+<span class="d">        /// A drawing deleted, with its history.</span>
+        delete(string),
+<span class="d">        /// The canvas made larger or smaller, what is there kept where the</span>
+<span class="d">        /// anchor says; nothing is scaled.</span>
+        canvas-size(canvas-size),
+<span class="d">        /// The whole drawing scaled to a new size.</span>
+        scale(scaling),
+<span class="d">        /// The drawing cut to a region of its canvas.</span>
+        crop(cropping),
+
+<span class="d">        /// A new, empty layer.</span>
+        add-layer(new-layer),
+<span class="d">        /// A copy of a layer, above it, with its shapes, effects and mask.</span>
+        duplicate-layer(of-layer),
+<span class="d">        /// A layer removed, with its shapes.</span>
+        remove-layer(of-layer),
+<span class="d">        /// A layer moved to a place in the order, 0 the bottom.</span>
+        move-layer(layer-to),
+<span class="d">        /// A layer&#x27;s settings changed: only those given.</span>
+        set-layer(layer-settings),
+<span class="d">        /// Every shape of a layer moved, scaled or turned together, and its</span>
+<span class="d">        /// mask with them while that is linked.</span>
+        transform-layer(layer-transform),
+
+<span class="d">        /// Shapes written as SVG, put into a layer or a group. What a</span>
+<span class="d">        /// drawing may not hold — scripts, handlers, links out of it — is</span>
+<span class="d">        /// refused, each named. Answers the new shapes&#x27; ids, groups&#x27; members</span>
+<span class="d">        /// after their group.</span>
+        insert(insertion),
+<span class="d">        /// A shape replaced by one written as SVG, in its place, under its id.</span>
+        replace(replacement),
+<span class="d">        /// Attributes of shapes set, or with no value taken away.</span>
+        set-attributes(attributes),
+<span class="d">        /// Shapes moved, scaled or turned.</span>
+        transform(transformation),
+<span class="d">        /// Shapes moved to a place among their siblings, 0 the lowest, or</span>
+<span class="d">        /// into another layer or group.</span>
+        restack(restacking),
+<span class="d">        /// Shapes removed.</span>
+        remove(of-shapes),
+<span class="d">        /// Shapes made one group, where the topmost of them was. Answers its id.</span>
+        group(of-shapes),
+<span class="d">        /// A group taken apart, its members left where it was.</span>
+        ungroup(of-shape),
+<span class="d">        /// A line through points, smoothed, as the pencil draws it. Answers</span>
+<span class="d">        /// the path&#x27;s id.</span>
+        freehand(freehand),
+<span class="d">        /// The fill, the stroke and the stroke&#x27;s style of shapes: only those given.</span>
+        paint(painting),
+<span class="d">        /// A gradient changed, for every shape painted with it.</span>
+        set-gradient(gradient-change),
+
+<span class="d">        /// An effect added to a layer or a mask, last of its effects.</span>
+        add-effect(new-effect),
+<span class="d">        /// An effect&#x27;s settings changed.</span>
+        set-effect(effect-settings),
+<span class="d">        /// An effect moved to a place among its layer&#x27;s effects, 0 the first.</span>
+        move-effect(effect-to),
+<span class="d">        /// An effect removed.</span>
+        remove-effect(of-effect),
+
+<span class="d">        /// A mask for a layer: white shows all of it, black hides all of it;</span>
+<span class="d">        /// shapes put into the mask (its id as their layer) then hide or</span>
+<span class="d">        /// show. Answers the mask&#x27;s id.</span>
+        add-mask(new-mask),
+<span class="d">        /// A mask&#x27;s settings changed: only those given.</span>
+        set-mask(mask-settings),
+<span class="d">        /// A layer&#x27;s mask removed.</span>
+        remove-mask(of-layer),
+
+<span class="d">        /// Shapes combined into one or more paths: unite, subtract (the</span>
+<span class="d">        /// lowest minus the others), intersect, exclude or divide.</span>
+        boolean(combining),
+<span class="d">        /// A path around shapes at a distance, outside for positive.</span>
+        offset(offsetting),
+<span class="d">        /// Shapes and texts made paths, in their place.</span>
+        to-path(of-shapes),
+<span class="d">        /// Shapes aligned to one edge or middle of the box around them.</span>
+        align(aligning),
+<span class="d">        /// Three shapes or more spaced evenly, along x or y.</span>
+        distribute(distributing),
+
+<span class="d">        /// Layers of another drawing, or of this one, copied into this one</span>
+<span class="d">        /// with their shapes, effects and masks. Answers the new layers&#x27; ids.</span>
+        copy-layers(copy-layers),
+<span class="d">        /// Shapes of another drawing, or of this one, copied into a layer,</span>
+<span class="d">        /// groups whole. Answers the new shapes&#x27; ids.</span>
+        copy-shapes(copy-shapes),
+
+<span class="d">        /// The newest change you made to a drawing undone. Only your own</span>
+<span class="d">        /// changes are undone here; the person undoes any in the window.</span>
+        undo(string),
+<span class="d">        /// The newest change of yours that was undone, done again.</span>
+        redo(string),
+<span class="d">        /// A drawing&#x27;s history made one step, which nothing can undo.</span>
+        merge-history(string),
+<span class="d">        /// How many changes a drawing&#x27;s history keeps, 100 to 1000.</span>
+        set-history-length(history-length),
+
+<span class="d">        /// The chunk after the last one of the list with this id.</span>
+        next(u64),
+<span class="d">        /// The list with this id ended early.</span>
+        stop(u64),
+    }
+
+<span id="documents-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Drawings, in chunks.</span>
+        drawings(drawing-batch),
+<span class="d">        /// A drawing read.</span>
+        drawing(drawing),
+<span class="d">        /// SVG text, in chunks.</span>
+        svg(text-chunk),
+<span class="d">        /// History, in chunks.</span>
+        entries(entry-batch),
+        kinds(kinds),
+<span class="d">        /// A picture, a PNG, in chunks.</span>
+        picture(picture-chunk),
+<span class="d">        /// Where Vectors shows the drawing opened.</span>
+        shown(string),
+<span class="d">        /// A change made: what it made, and the version after it.</span>
+        changed(changed),
+<span class="d">        /// The drawing is deleted.</span>
+        deleted,
+<span class="d">        /// Why it was not done, in a sentence.</span>
+        refused(string),
+        stopped,
+    }
+
+<span class="c">    // --- what is read ------------------------------------------------------------------------</span>
+
+<span id="documents-drawing-batch"></span>    <span class="k">record</span> drawing-batch { items: list&lt;drawing-summary&gt;, more: bool, %stream: u64 }
+
+<span id="documents-drawing-summary"></span>    <span class="k">record</span> drawing-summary {
+        id: string,
+        name: string,
+        width: u32,
+        height: u32,
+<span class="d">        /// The categories it is in.</span>
+        categories: list&lt;string&gt;,
+<span class="d">        /// When it was last changed, ISO 8601.</span>
+        changed: string,
+    }
+
+<span id="documents-drawing"></span>    <span class="k">record</span> drawing {
+        id: string,
+        name: string,
+        width: u32,
+        height: u32,
+<span class="d">        /// The canvas&#x27; colour under the layers, #rrggbb, or none for</span>
+<span class="d">        /// transparency.</span>
+        background: option&lt;string&gt;,
+<span class="d">        /// The layers from the bottom up.</span>
+        layers: list&lt;layer&gt;,
+<span class="d">        /// The version: the number of the newest change.</span>
+        version: u64,
+<span class="d">        /// The families of the drawing&#x27;s own fonts, beside those</span>
+<span class="d">        /// `kinds` names: what a text&#x27;s `font-family` may say. A person imports</span>
+<span class="d">        /// them in Vectors&#x27; window; a family that is not here is refused.</span>
+        fonts: list&lt;string&gt;,
+    }
+
+<span id="documents-layer"></span>    <span class="k">record</span> layer {
+        id: string,
+        name: string,
+        visible: bool,
+        locked: bool,
+<span class="d">        /// 0 to 1.</span>
+        opacity: f64,
+<span class="d">        /// One of `kinds`&#x27; blend modes.</span>
+        blend: string,
+<span class="d">        /// Shown only where the layer below it is.</span>
+        clip: bool,
+<span class="d">        /// Its shapes from the lowest up, a group&#x27;s members after it.</span>
+        shapes: list&lt;shape&gt;,
+        mask: option&lt;mask&gt;,
+        effects: list&lt;effect&gt;,
+    }
+
+<span id="documents-shape"></span>    <span class="k">record</span> shape {
+        id: string,
+<span class="d">        /// rect, ellipse, circle, line, polygon, polyline, path, text, image or g, a group.</span>
+        kind: string,
+<span class="d">        /// The name a person gave it, or what it is.</span>
+        name: string,
+<span class="d">        /// The group it is in; none for a shape of the layer itself.</span>
+        group: option&lt;string&gt;,
+    }
+
+<span id="documents-mask"></span>    <span class="k">record</span> mask {
+<span class="d">        /// Its id: the layer shapes are put into to mask with them.</span>
+        id: string,
+<span class="d">        /// White under its shapes: all shown where no shape hides.</span>
+        white: bool,
+        inverted: bool,
+<span class="d">        /// Switched off: the layer is shown without it.</span>
+        off: bool,
+<span class="d">        /// Moved with its layer when all of the layer is.</span>
+        linked: bool,
+        shapes: list&lt;shape&gt;,
+        effects: list&lt;effect&gt;,
+    }
+
+<span id="documents-effect"></span>    <span class="k">record</span> effect {
+        id: string,
+        kind: string,
+        on: bool,
+        settings: list&lt;setting&gt;,
+    }
+
+<span class="d">    /// A setting of an effect: a number, a colour as #rrggbb, or text.</span>
+<span id="documents-setting"></span>    <span class="k">record</span> setting { name: string, value: string }
+
+<span id="documents-svg-ask"></span>    <span class="k">record</span> svg-ask {
+        drawing: string,
+<span class="d">        /// One layer, or a mask by its id.</span>
+        layer: option&lt;string&gt;,
+<span class="d">        /// One shape, a group with its members.</span>
+        shape: option&lt;string&gt;,
+    }
+
+<span class="d">    /// SVG text, as its bytes in UTF-8, cut between two characters.</span>
+<span id="documents-text-chunk"></span>    <span class="k">record</span> text-chunk { bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span id="documents-entry-batch"></span>    <span class="k">record</span> entry-batch { items: list&lt;entry&gt;, more: bool, %stream: u64 }
+
+<span id="documents-entry"></span>    <span class="k">record</span> entry {
+        n: u64,
+<span class="d">        /// ISO 8601.</span>
+        at: string,
+<span class="d">        /// The person in Vectors&#x27; window, or the app that asked: agents,</span>
+<span class="d">        /// terminal.</span>
+        source: string,
+<span class="d">        /// What it did: the operation&#x27;s name.</span>
+        did: string,
+    }
+
+<span id="documents-kinds"></span>    <span class="k">record</span> kinds {
+        effects: list&lt;effect-kind&gt;,
+        blend-modes: list&lt;string&gt;,
+<span class="d">        /// The fonts a text of any drawing is drawn in: sans, serif, mono. A</span>
+<span class="d">        /// drawing&#x27;s own are its `fonts`.</span>
+        fonts: list&lt;string&gt;,
+<span class="d">        /// What `boolean` takes as `how`.</span>
+        booleans: list&lt;string&gt;,
+<span class="d">        /// What `align` takes as `to`.</span>
+        edges: list&lt;string&gt;,
+    }
+
+<span id="documents-effect-kind"></span>    <span class="k">record</span> effect-kind {
+        kind: string,
+        label: string,
+        settings: list&lt;setting-range&gt;,
+    }
+
+<span id="documents-setting-range"></span>    <span class="k">record</span> setting-range {
+        name: string,
+        label: string,
+<span class="d">        /// A colour, not a number: its value is #rrggbb, and `min`, `max` and</span>
+<span class="d">        /// `step` mean nothing.</span>
+        colour: bool,
+        min: f64,
+        max: f64,
+        step: f64,
+    }
+
+<span id="documents-point"></span>    <span class="k">record</span> point { x: f64, y: f64 }
+
+<span class="d">    /// A rectangle of the canvas.</span>
+<span id="documents-region"></span>    <span class="k">record</span> region { x: f64, y: f64, width: f64, height: f64 }
+
+<span id="documents-picture-ask"></span>    <span class="k">record</span> picture-ask {
+        drawing: string,
+<span class="d">        /// One layer, or a mask by its id, drawn as the greys it holds; all of</span>
+<span class="d">        /// the drawing when left out.</span>
+        layer: option&lt;string&gt;,
+<span class="d">        /// A region of the canvas; all of it when left out.</span>
+        region: option&lt;region&gt;,
+<span class="d">        /// The picture&#x27;s longer side at most, in pixels: 1024 when left out,</span>
+<span class="d">        /// 2048 at most.</span>
+        longest: option&lt;u32&gt;,
+<span class="d">        /// The canvas&#x27; background under it; true when left out.</span>
+        background: option&lt;bool&gt;,
+    }
+
+<span id="documents-picture-chunk"></span>    <span class="k">record</span> picture-chunk {
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+<span class="d">        /// The picture&#x27;s size, in pixels, and the whole PNG&#x27;s, in bytes.</span>
+        width: u32,
+        height: u32,
+        total: u32,
+    }
+
+<span class="c">    // --- what is changed ---------------------------------------------------------------------</span>
+
+<span id="documents-changed"></span>    <span class="k">record</span> changed {
+<span class="d">        /// The change&#x27;s number in the drawing&#x27;s history.</span>
+        entry: u64,
+<span class="d">        /// The drawing&#x27;s version after it.</span>
+        version: u64,
+<span class="d">        /// The drawing a change made, or the layers, masks, shapes and effects it made.</span>
+        made: list&lt;string&gt;,
+<span class="d">        /// Where Vectors shows the drawing.</span>
+        shows: string,
+    }
+
+<span id="documents-new-drawing"></span>    <span class="k">record</span> new-drawing {
+        name: string,
+<span class="d">        /// 800 when left out.</span>
+        width: option&lt;u32&gt;,
+<span class="d">        /// 600 when left out.</span>
+        height: option&lt;u32&gt;,
+<span class="d">        /// #rrggbb, or `transparent`; white when left out.</span>
+        background: option&lt;string&gt;,
+    }
+
+<span id="documents-renaming"></span>    <span class="k">record</span> renaming { drawing: string, after: option&lt;u64&gt;, name: string }
+
+<span id="documents-canvas-size"></span>    <span class="k">record</span> canvas-size {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        width: u32,
+        height: u32,
+<span class="d">        /// Where what is there stays: top-left, top, top-right, left, center,</span>
+<span class="d">        /// right, bottom-left, bottom, bottom-right. center when left out.</span>
+        anchor: option&lt;string&gt;,
+    }
+
+<span id="documents-scaling"></span>    <span class="k">record</span> scaling { drawing: string, after: option&lt;u64&gt;, width: u32, height: u32 }
+
+<span id="documents-cropping"></span>    <span class="k">record</span> cropping { drawing: string, after: option&lt;u64&gt;, region: region }
+
+<span id="documents-new-layer"></span>    <span class="k">record</span> new-layer {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        name: option&lt;string&gt;,
+<span class="d">        /// Its place in the order, 0 the bottom; the top when left out.</span>
+        at: option&lt;u32&gt;,
+    }
+
+<span id="documents-of-layer"></span>    <span class="k">record</span> of-layer { drawing: string, after: option&lt;u64&gt;, layer: string }
+
+<span id="documents-layer-to"></span>    <span class="k">record</span> layer-to { drawing: string, after: option&lt;u64&gt;, layer: string, at: u32 }
+
+<span id="documents-layer-settings"></span>    <span class="k">record</span> layer-settings {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+        name: option&lt;string&gt;,
+        visible: option&lt;bool&gt;,
+        locked: option&lt;bool&gt;,
+        opacity: option&lt;f64&gt;,
+        blend: option&lt;string&gt;,
+        clip: option&lt;bool&gt;,
+    }
+
+<span class="d">    /// How shapes are moved, scaled and turned: scaled first, then turned,</span>
+<span class="d">    /// then moved, about `about` — the middle of the box around them when</span>
+<span class="d">    /// left out. Or a matrix, which is used alone.</span>
+<span id="documents-how"></span>    <span class="k">record</span> how {
+<span class="d">        /// Moved by this far.</span>
+        move: option&lt;point&gt;,
+<span class="d">        /// Scaled by these factors along x and y.</span>
+        scale: option&lt;point&gt;,
+<span class="d">        /// Turned by degrees, clockwise.</span>
+        turn: option&lt;f64&gt;,
+        about: option&lt;point&gt;,
+<span class="d">        /// a, b, c, d, e, f of an SVG `matrix()`, in the canvas&#x27; coordinates.</span>
+        matrix: option&lt;list&lt;f64&gt;&gt;,
+    }
+
+<span id="documents-layer-transform"></span>    <span class="k">record</span> layer-transform { drawing: string, after: option&lt;u64&gt;, layer: string, how: how }
+
+<span id="documents-insertion"></span>    <span class="k">record</span> insertion {
+        drawing: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// A layer, or a mask by its id.</span>
+        layer: string,
+<span class="d">        /// A group of that layer to put them into.</span>
+        group: option&lt;string&gt;,
+<span class="d">        /// Their place among what is there, 0 the lowest; on top when left out.</span>
+        at: option&lt;u32&gt;,
+<span class="d">        /// One shape or several, as SVG: `&lt;rect x=&quot;40&quot; y=&quot;40&quot; width=&quot;200&quot;</span>
+<span class="d">        /// height=&quot;120&quot; rx=&quot;12&quot; fill=&quot;#e85d3f&quot;/&gt;`. A text&#x27;s font is</span>
+<span class="d">        /// `font-family=&quot;sans&quot;`, `serif` or `mono`.</span>
+        svg: string,
+    }
+
+<span id="documents-replacement"></span>    <span class="k">record</span> replacement { drawing: string, after: option&lt;u64&gt;, shape: string, svg: string }
+
+<span id="documents-attributes"></span>    <span class="k">record</span> attributes {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// Each attribute by its SVG name; an empty value takes it away.</span>
+        attributes: list&lt;setting&gt;,
+    }
+
+<span id="documents-transformation"></span>    <span class="k">record</span> transformation { drawing: string, after: option&lt;u64&gt;, shapes: list&lt;string&gt;, how: how }
+
+<span id="documents-restacking"></span>    <span class="k">record</span> restacking {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// The layer, or the mask, they go to.</span>
+        layer: string,
+<span class="d">        /// A group of it they go into.</span>
+        group: option&lt;string&gt;,
+<span class="d">        /// Their place there, 0 the lowest.</span>
+        at: u32,
+    }
+
+<span id="documents-of-shapes"></span>    <span class="k">record</span> of-shapes { drawing: string, after: option&lt;u64&gt;, shapes: list&lt;string&gt; }
+
+<span id="documents-of-shape"></span>    <span class="k">record</span> of-shape { drawing: string, after: option&lt;u64&gt;, shape: string }
+
+<span id="documents-freehand"></span>    <span class="k">record</span> freehand {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+        points: list&lt;point&gt;,
+<span class="d">        /// 0 to 100, how far the line is smoothed; 50 when left out.</span>
+        smoothing: option&lt;f64&gt;,
+<span class="d">        /// The line&#x27;s colour and width; black and 2 when left out.</span>
+        stroke: option&lt;string&gt;,
+        width: option&lt;f64&gt;,
+    }
+
+<span id="documents-gradient"></span>    <span class="k">record</span> gradient {
+<span class="d">        /// linear or radial.</span>
+        kind: string,
+        stops: list&lt;stop&gt;,
+<span class="d">        /// From and to, in the shape&#x27;s own box: 0 its left or top, 1 its</span>
+<span class="d">        /// right or bottom. A radial one&#x27;s centre and a point on its edge.</span>
+        %from: point,
+        to: point,
+    }
+
+<span id="documents-stop"></span>    <span class="k">record</span> stop {
+<span class="d">        /// 0 to 1 along the gradient.</span>
+        at: f64,
+<span class="d">        /// #rrggbb or #rrggbbaa.</span>
+        colour: string,
+    }
+
+<span id="documents-painting"></span>    <span class="k">record</span> painting {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// #rrggbb, #rrggbbaa, or `none`.</span>
+        fill: option&lt;string&gt;,
+<span class="d">        /// A gradient as the fill, in place of `fill`.</span>
+        fill-gradient: option&lt;gradient&gt;,
+        stroke: option&lt;string&gt;,
+        stroke-gradient: option&lt;gradient&gt;,
+<span class="d">        /// The stroke&#x27;s width.</span>
+        width: option&lt;f64&gt;,
+<span class="d">        /// Dashes and gaps, as SVG&#x27;s `stroke-dasharray`: `6 4`; empty for none.</span>
+        dash: option&lt;string&gt;,
+<span class="d">        /// butt, round or square.</span>
+        cap: option&lt;string&gt;,
+<span class="d">        /// miter, round or bevel.</span>
+        join: option&lt;string&gt;,
+        miter: option&lt;f64&gt;,
+    }
+
+<span id="documents-gradient-change"></span>    <span class="k">record</span> gradient-change {
+        drawing: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// The gradient&#x27;s id, as a shape&#x27;s `fill=&quot;url(#g7)&quot;` names it: g7.</span>
+        gradient: string,
+        to: gradient,
+    }
+
+<span id="documents-new-effect"></span>    <span class="k">record</span> new-effect {
+        drawing: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// A layer, or a mask by its id.</span>
+        layer: string,
+<span class="d">        /// One of `kinds`&#x27; effects.</span>
+        kind: string,
+<span class="d">        /// Its settings, each left out its default. A `custom` effect&#x27;s</span>
+<span class="d">        /// `primitives` are SVG filter primitives as text.</span>
+        settings: list&lt;setting&gt;,
+    }
+
+<span id="documents-effect-settings"></span>    <span class="k">record</span> effect-settings {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+        effect: string,
+        on: option&lt;bool&gt;,
+        settings: list&lt;setting&gt;,
+    }
+
+<span id="documents-effect-to"></span>    <span class="k">record</span> effect-to { drawing: string, after: option&lt;u64&gt;, layer: string, effect: string, at: u32 }
+
+<span id="documents-of-effect"></span>    <span class="k">record</span> of-effect { drawing: string, after: option&lt;u64&gt;, layer: string, effect: string }
+
+<span id="documents-new-mask"></span>    <span class="k">record</span> new-mask {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+<span class="d">        /// white (all shown) or black (all hidden); white when left out.</span>
+        kind: option&lt;string&gt;,
+    }
+
+<span id="documents-mask-settings"></span>    <span class="k">record</span> mask-settings {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+        inverted: option&lt;bool&gt;,
+        off: option&lt;bool&gt;,
+        linked: option&lt;bool&gt;,
+    }
+
+<span id="documents-combining"></span>    <span class="k">record</span> combining {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// unite, subtract, intersect, exclude or divide.</span>
+        how: string,
+    }
+
+<span id="documents-offsetting"></span>    <span class="k">record</span> offsetting {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// Outside for positive, inside for negative.</span>
+        distance: f64,
+<span class="d">        /// miter, round or bevel; miter when left out.</span>
+        join: option&lt;string&gt;,
+    }
+
+<span id="documents-aligning"></span>    <span class="k">record</span> aligning {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// left, centre, right, top, middle or bottom. One shape is aligned</span>
+<span class="d">        /// to the canvas.</span>
+        to: string,
+    }
+
+<span id="documents-distributing"></span>    <span class="k">record</span> distributing {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// horizontal or vertical.</span>
+        along: string,
+    }
+
+<span id="documents-copy-layers"></span>    <span class="k">record</span> copy-layers {
+        drawing: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// The drawing they are copied from.</span>
+        %from: string,
+        layers: list&lt;string&gt;,
+<span class="d">        /// Their place in the order, 0 the bottom; the top when left out.</span>
+        at: option&lt;u32&gt;,
+    }
+
+<span id="documents-copy-shapes"></span>    <span class="k">record</span> copy-shapes {
+        drawing: string,
+        after: option&lt;u64&gt;,
+        %from: string,
+        shapes: list&lt;string&gt;,
+<span class="d">        /// The layer of this drawing they go into, on top.</span>
+        layer: string,
+    }
+
+<span id="documents-history-length"></span>    <span class="k">record</span> history-length { drawing: string, length: u32 }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

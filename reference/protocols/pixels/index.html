@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:pixels — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your images in Pixels: read them, and change them as you would in its window.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:pixels</h1>
+<p class="lead">Version 2.0.0. Your images in Pixels: read them, and change them as you would in its window.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>pixels/documents</code></td><td><code>documents</code></td><td>Your images in Pixels: read them, and change them as you would in its window</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#documents"><code>documents</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:pixels@2.0.0;
+
+<span class="d">/// Your images in Pixels: read them, and change them as you would in its</span>
+<span class="d">/// window. An image is layers of pixels and of text, each with its settings,</span>
+<span class="d">/// a mask and effects. Pixels are not written here: you name what to do — a</span>
+<span class="d">/// stroke, a fill, a gradient, an effect — and Pixels does it, in its window,</span>
+<span class="d">/// as it would for a gesture. Each change answers what it made and the</span>
+<span class="d">/// image&#x27;s version after it; give that version as `after` to the next change,</span>
+<span class="d">/// or leave it out.</span>
+<span id="documents"></span><span class="k">interface</span> documents {
+<span id="documents-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// Your images, the latest changed first, in chunks.</span>
+        %list,
+<span class="d">        /// Your images whose name holds these words, the latest changed first.</span>
+        find(string),
+<span class="d">        /// An image: its canvas, its layers from the bottom up with their</span>
+<span class="d">        /// settings, masks and effects, a text layer&#x27;s text, and its version.</span>
+<span class="d">        /// No pixels.</span>
+        image(string),
+<span class="d">        /// What was done to an image, the newest first, in chunks: each</span>
+<span class="d">        /// change&#x27;s number, time, who made it and what it did.</span>
+        history(string),
+<span class="d">        /// The effects, the blend modes and the ways of resizing there are,</span>
+<span class="d">        /// with each effect&#x27;s settings and their ranges.</span>
+        kinds,
+<span class="d">        /// The filters there are: the paths that take a</span>
+<span class="d">        /// picture and give one — your scripts, and your apps&#x27; — each with</span>
+<span class="d">        /// its settings.</span>
+        filters,
+<span class="d">        /// The colour at a point of an image, of all of it as it is shown, or</span>
+<span class="d">        /// of one layer: the eyedropper. As #rrggbbaa.</span>
+        sample(sample-ask),
+<span class="d">        /// A picture of an image, as a PNG, drawn as Pixels&#x27; window draws it:</span>
+<span class="d">        /// all of it as it is shown, or one layer, or one mask in its greys;</span>
+<span class="d">        /// of the whole canvas, or a region of it; at most `longest` pixels on</span>
+<span class="d">        /// its longer side. In chunks.</span>
+        picture(picture-ask),
+<span class="d">        /// An image opened in Pixels&#x27; window: the one your work in Pixels is</span>
+<span class="d">        /// shown in — beside your chat while it is split — taken to it from</span>
+<span class="d">        /// the image it showed; else a window opened behind the others. Not</span>
+<span class="d">        /// needed before a change: a change opens it as this does. Answers</span>
+<span class="d">        /// where it is shown.</span>
+        open(string),
+
+<span class="d">        /// A new image. Answers its id.</span>
+        create(new-image),
+<span class="d">        /// An image renamed.</span>
+        rename(renaming),
+<span class="d">        /// An image deleted, with its history.</span>
+        delete(string),
+<span class="d">        /// The canvas made larger or smaller, what is there kept where the</span>
+<span class="d">        /// anchor says; nothing is scaled.</span>
+        canvas-size(canvas-size),
+<span class="d">        /// The whole image scaled to a new size.</span>
+        image-size(image-size),
+<span class="d">        /// The image cut to a region of its canvas.</span>
+        crop(cropping),
+<span class="d">        /// The whole image turned by quarter turns, clockwise for positive.</span>
+        rotate(rotating),
+<span class="d">        /// The whole image mirrored.</span>
+        flip(flipping),
+
+<span class="d">        /// A new layer: empty, of one colour, or of text.</span>
+        add-layer(new-layer),
+<span class="d">        /// A copy of a layer, above it.</span>
+        duplicate-layer(of-layer),
+<span class="d">        /// A layer removed.</span>
+        remove-layer(of-layer),
+<span class="d">        /// A layer moved to a place in the order, 0 the bottom.</span>
+        move-layer(layer-to),
+<span class="d">        /// A layer painted into the one below it, as it is shown.</span>
+        merge-down(of-layer),
+<span class="d">        /// A text layer made pixels.</span>
+        rasterize(of-layer),
+<span class="d">        /// A layer&#x27;s move, scale and turn painted into its pixels.</span>
+        apply-transform(of-layer),
+<span class="d">        /// A layer&#x27;s settings changed: only those given.</span>
+        set-layer(layer-settings),
+
+<span class="d">        /// A mask for a layer: white shows all of it, black hides all of it;</span>
+<span class="d">        /// or a region shown and the rest hidden; or a fade between two points.</span>
+        add-mask(new-mask),
+<span class="d">        /// A mask&#x27;s settings changed: only those given.</span>
+        set-mask(mask-settings),
+<span class="d">        /// A layer&#x27;s mask removed.</span>
+        remove-mask(of-layer),
+<span class="d">        /// A layer&#x27;s mask painted into the layer, and removed.</span>
+        apply-mask(of-layer),
+
+<span class="d">        /// An effect added to a layer or a mask, last of its effects.</span>
+        add-effect(new-effect),
+<span class="d">        /// An effect&#x27;s settings changed.</span>
+        set-effect(effect-settings),
+<span class="d">        /// An effect moved to a place among its layer&#x27;s effects, 0 the first.</span>
+        move-effect(effect-to),
+<span class="d">        /// An effect removed.</span>
+        remove-effect(of-effect),
+
+<span class="d">        /// A brush stroke along points, each with its pressure, painted into a</span>
+<span class="d">        /// layer or a mask; or erased from it.</span>
+        stroke(stroke),
+<span class="d">        /// The bucket: a colour poured at a point, over what is like it.</span>
+        fill(bucket),
+<span class="d">        /// A region of a layer, or all of it, filled with one colour.</span>
+        fill-region(region-fill),
+<span class="d">        /// A filter applied to a layer, or to a region of it: what it gives</span>
+<span class="d">        /// a new layer above, as Effects&#x27; Filters do.</span>
+        filter(filtering),
+<span class="d">        /// A gradient painted into a layer, between two points.</span>
+        gradient(gradient),
+<span class="d">        /// A region of a layer made transparent.</span>
+        clear(region-clear),
+<span class="d">        /// Layers of another image copied into this one, above the others.</span>
+        copy-layers(copy-layers),
+
+<span class="d">        /// The newest change you made to an image undone. Only your own</span>
+<span class="d">        /// changes are undone here; the person undoes any in the window.</span>
+        undo(string),
+<span class="d">        /// The newest change of yours that was undone, done again.</span>
+        redo(string),
+<span class="d">        /// An image&#x27;s history made one step, which nothing can undo.</span>
+        merge-history(string),
+<span class="d">        /// How many changes an image&#x27;s history keeps, 100 to 1000.</span>
+        set-history-length(history-length),
+
+<span class="d">        /// The chunk after the last one of the list with this id.</span>
+        next(u64),
+<span class="d">        /// The list with this id ended early.</span>
+        stop(u64),
+    }
+
+<span id="documents-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// Images, in chunks.</span>
+        images(image-batch),
+<span class="d">        /// An image read.</span>
+        image(image),
+<span class="d">        /// History, in chunks.</span>
+        entries(entry-batch),
+        kinds(kinds),
+<span class="d">        /// The filters there are.</span>
+        filters(list&lt;filter&gt;),
+<span class="d">        /// A colour, #rrggbbaa.</span>
+        colour(string),
+<span class="d">        /// A picture, a PNG, in chunks.</span>
+        picture(picture-chunk),
+<span class="d">        /// Where Pixels shows the image opened.</span>
+        shown(string),
+<span class="d">        /// A change made: what it made, and the version after it.</span>
+        changed(changed),
+<span class="d">        /// The image is deleted.</span>
+        deleted,
+<span class="d">        /// Why it was not done, in a sentence.</span>
+        refused(string),
+        stopped,
+    }
+
+<span class="d">    /// A filter: where it is asked, what it does, and its settings — each a</span>
+<span class="d">    /// field of its request but its picture, as JSON: `[{ name, docs, kind,</span>
+<span class="d">    /// optional }]`.</span>
+<span id="documents-filter"></span>    <span class="k">record</span> filter {
+        url: string,
+        about: string,
+        settings: string,
+    }
+
+<span id="documents-filtering"></span>    <span class="k">record</span> filtering {
+        image: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+<span class="d">        /// The filter, by its URL: `scripts/paint-it`.</span>
+        filter: string,
+<span class="d">        /// Its settings as JSON, each left out its default.</span>
+        settings: option&lt;string&gt;,
+<span class="d">        /// A region of the canvas; all of it when left out.</span>
+        region: option&lt;region&gt;,
+    }
+
+<span class="c">    // --- what is read ------------------------------------------------------------------------</span>
+
+<span id="documents-image-batch"></span>    <span class="k">record</span> image-batch { items: list&lt;image-summary&gt;, more: bool, %stream: u64 }
+
+<span id="documents-image-summary"></span>    <span class="k">record</span> image-summary {
+        id: string,
+        name: string,
+        width: u32,
+        height: u32,
+<span class="d">        /// The categories it is in.</span>
+        categories: list&lt;string&gt;,
+<span class="d">        /// When it was last changed, ISO 8601.</span>
+        changed: string,
+    }
+
+<span id="documents-image"></span>    <span class="k">record</span> image {
+        id: string,
+        name: string,
+        width: u32,
+        height: u32,
+<span class="d">        /// The canvas&#x27; colour under the layers, #rrggbb, or none for</span>
+<span class="d">        /// transparency.</span>
+        background: option&lt;string&gt;,
+<span class="d">        /// The layers from the bottom up.</span>
+        layers: list&lt;layer&gt;,
+<span class="d">        /// The version: the number of the newest change.</span>
+        version: u64,
+<span class="d">        /// The families of the image&#x27;s own fonts, beside sans,</span>
+<span class="d">        /// serif and mono: what a text layer&#x27;s `font` may name. A person</span>
+<span class="d">        /// imports them in Pixels&#x27; window; a family that is not here is refused.</span>
+        fonts: list&lt;string&gt;,
+    }
+
+<span id="documents-layer"></span>    <span class="k">record</span> layer {
+        id: string,
+        name: string,
+<span class="d">        /// pixels or text.</span>
+        kind: string,
+        visible: bool,
+        locked: bool,
+<span class="d">        /// 0 to 1.</span>
+        opacity: f64,
+<span class="d">        /// One of `kinds`&#x27; blend modes.</span>
+        blend: string,
+<span class="d">        /// Shown only where the layer below it is.</span>
+        clip: bool,
+        transform: transform,
+<span class="d">        /// Where on the canvas it has pixels, in its own place, by tiles of</span>
+<span class="d">        /// 256 pixels; none for a layer with no pixels yet.</span>
+        bounds: option&lt;region&gt;,
+        mask: option&lt;mask&gt;,
+        effects: list&lt;effect&gt;,
+<span class="d">        /// A text layer&#x27;s text and style.</span>
+        text: option&lt;text-style&gt;,
+    }
+
+<span id="documents-mask"></span>    <span class="k">record</span> mask {
+        id: string,
+        inverted: bool,
+        disabled: bool,
+<span class="d">        /// Moved with its layer.</span>
+        linked: bool,
+        effects: list&lt;effect&gt;,
+    }
+
+<span id="documents-effect"></span>    <span class="k">record</span> effect {
+        id: string,
+<span class="d">        /// One of `kinds`&#x27; effects.</span>
+        kind: string,
+        on: bool,
+        settings: list&lt;setting&gt;,
+    }
+
+<span class="d">    /// A layer&#x27;s move, scale and turn: `x`, `y` in pixels, `sx`, `sy` scales,</span>
+<span class="d">    /// `r` degrees clockwise.</span>
+<span id="documents-transform"></span>    <span class="k">record</span> transform { x: f64, y: f64, sx: f64, sy: f64, r: f64 }
+
+<span id="documents-text-style"></span>    <span class="k">record</span> text-style {
+        text: string,
+<span class="d">        /// sans, serif or mono, or a family of the image&#x27;s own: its `fonts`.</span>
+        font: string,
+<span class="d">        /// In pixels.</span>
+        size: f64,
+<span class="d">        /// 400 or 700 for the three; 1 to 1000 for a family of the image&#x27;s,</span>
+<span class="d">        /// drawn in the nearest weight it has.</span>
+        weight: u32,
+<span class="d">        /// #rrggbb.</span>
+        colour: string,
+<span class="d">        /// left, center or right.</span>
+        align: string,
+        line-height: f64,
+<span class="d">        /// Slanted, where the family has an italic. Upright when left out.</span>
+        italic: option&lt;bool&gt;,
+    }
+
+<span id="documents-entry-batch"></span>    <span class="k">record</span> entry-batch { items: list&lt;entry&gt;, more: bool, %stream: u64 }
+
+<span id="documents-entry"></span>    <span class="k">record</span> entry {
+        n: u64,
+<span class="d">        /// ISO 8601.</span>
+        at: string,
+<span class="d">        /// The person in Pixels&#x27; window, or the app that asked: agents,</span>
+<span class="d">        /// terminal.</span>
+        source: string,
+<span class="d">        /// What it did: the operation&#x27;s name.</span>
+        did: string,
+    }
+
+<span id="documents-kinds"></span>    <span class="k">record</span> kinds {
+        effects: list&lt;effect-kind&gt;,
+        blend-modes: list&lt;string&gt;,
+<span class="d">        /// How Image Size scales: smooth or nearest.</span>
+        resamplings: list&lt;string&gt;,
+    }
+
+<span id="documents-effect-kind"></span>    <span class="k">record</span> effect-kind { kind: string, settings: list&lt;setting-range&gt; }
+
+<span id="documents-setting-range"></span>    <span class="k">record</span> setting-range {
+        name: string,
+        label: string,
+<span class="d">        /// A colour, not a number: its value is #rrggbb, and `min`, `max` and</span>
+<span class="d">        /// `step` mean nothing.</span>
+        colour: bool,
+        min: f64,
+        max: f64,
+        step: f64,
+<span class="d">        /// As a setting&#x27;s value is written.</span>
+        default: string,
+    }
+
+<span class="d">    /// One setting of an effect: its value a number written out, &quot;4&quot; or</span>
+<span class="d">    /// &quot;-0.25&quot;, or a colour #rrggbb for a colour setting.</span>
+<span id="documents-setting"></span>    <span class="k">record</span> setting { name: string, value: string }
+
+<span id="documents-point"></span>    <span class="k">record</span> point { x: f64, y: f64 }
+
+<span class="d">    /// A rectangle of the canvas, in pixels.</span>
+<span id="documents-region"></span>    <span class="k">record</span> region { x: s32, y: s32, width: u32, height: u32 }
+
+<span id="documents-picture-ask"></span>    <span class="k">record</span> picture-ask {
+        image: string,
+<span class="d">        /// One layer, or a mask by its id; all of the image when left out.</span>
+        layer: option&lt;string&gt;,
+<span class="d">        /// A region of the canvas; all of it when left out.</span>
+        region: option&lt;region&gt;,
+<span class="d">        /// The picture&#x27;s longer side at most, in pixels: 1024 when left out,</span>
+<span class="d">        /// 2048 at most. Never larger than the image.</span>
+        longest: option&lt;u32&gt;,
+<span class="d">        /// The canvas&#x27; background under it; true when left out.</span>
+        background: option&lt;bool&gt;,
+    }
+
+<span id="documents-picture-chunk"></span>    <span class="k">record</span> picture-chunk {
+        bytes: list&lt;u8&gt;,
+        more: bool,
+        %stream: u64,
+<span class="d">        /// The picture&#x27;s size, in pixels, and the whole PNG&#x27;s, in bytes.</span>
+        width: u32,
+        height: u32,
+        total: u32,
+    }
+
+<span id="documents-sample-ask"></span>    <span class="k">record</span> sample-ask {
+        image: string,
+        at: point,
+<span class="d">        /// One layer&#x27;s colour there; none for all of it as shown.</span>
+        layer: option&lt;string&gt;,
+    }
+
+<span class="c">    // --- what is changed --------------------------------------------------------------------</span>
+
+<span id="documents-changed"></span>    <span class="k">record</span> changed {
+<span class="d">        /// The change&#x27;s number in the image&#x27;s history.</span>
+        entry: u64,
+<span class="d">        /// The image&#x27;s version after it.</span>
+        version: u64,
+<span class="d">        /// The image a change made, or the layers, masks and effects it made.</span>
+        made: list&lt;string&gt;,
+<span class="d">        /// Where Pixels shows the image.</span>
+        shows: string,
+    }
+
+<span id="documents-new-image"></span>    <span class="k">record</span> new-image {
+        name: string,
+        width: u32,
+        height: u32,
+<span class="d">        /// The canvas&#x27; colour, #rrggbb or #rrggbbaa, or `transparent`.</span>
+<span class="d">        /// White when none.</span>
+        background: option&lt;string&gt;,
+    }
+
+<span id="documents-renaming"></span>    <span class="k">record</span> renaming { image: string, after: option&lt;u64&gt;, name: string }
+
+<span id="documents-canvas-size"></span>    <span class="k">record</span> canvas-size {
+        image: string,
+        after: option&lt;u64&gt;,
+        width: u32,
+        height: u32,
+<span class="d">        /// Where what is there stays: top-left, top, top-right, left, center,</span>
+<span class="d">        /// right, bottom-left, bottom, bottom-right. center when left out.</span>
+        anchor: option&lt;string&gt;,
+    }
+
+<span id="documents-image-size"></span>    <span class="k">record</span> image-size {
+        image: string,
+        after: option&lt;u64&gt;,
+        width: u32,
+        height: u32,
+<span class="d">        /// smooth or nearest. smooth when left out.</span>
+        resample: option&lt;string&gt;,
+    }
+
+<span id="documents-cropping"></span>    <span class="k">record</span> cropping { image: string, after: option&lt;u64&gt;, region: region }
+
+<span id="documents-rotating"></span>    <span class="k">record</span> rotating { image: string, after: option&lt;u64&gt;, turns: s32 }
+
+<span id="documents-flipping"></span>    <span class="k">record</span> flipping {
+        image: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// horizontal or vertical.</span>
+        axis: string,
+    }
+
+<span id="documents-new-layer"></span>    <span class="k">record</span> new-layer {
+        image: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// Its place in the order, 0 the bottom; the top when left out.</span>
+        at: option&lt;u32&gt;,
+        name: option&lt;string&gt;,
+<span class="d">        /// A colour it is filled with, #rrggbb; empty when left out.</span>
+        colour: option&lt;string&gt;,
+<span class="d">        /// Text, which makes it a text layer.</span>
+        text: option&lt;text-style&gt;,
+    }
+
+<span id="documents-of-layer"></span>    <span class="k">record</span> of-layer { image: string, after: option&lt;u64&gt;, layer: string }
+
+<span id="documents-layer-to"></span>    <span class="k">record</span> layer-to { image: string, after: option&lt;u64&gt;, layer: string, at: u32 }
+
+<span id="documents-layer-settings"></span>    <span class="k">record</span> layer-settings {
+        image: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+        name: option&lt;string&gt;,
+        visible: option&lt;bool&gt;,
+        locked: option&lt;bool&gt;,
+        opacity: option&lt;f64&gt;,
+        blend: option&lt;string&gt;,
+        clip: option&lt;bool&gt;,
+        transform: option&lt;transform&gt;,
+<span class="d">        /// A text layer&#x27;s text and style.</span>
+        text: option&lt;text-style&gt;,
+    }
+
+<span id="documents-new-mask"></span>    <span class="k">record</span> new-mask {
+        image: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+<span class="d">        /// white or black, for a mask of one colour. white when left out.</span>
+        fill: option&lt;string&gt;,
+<span class="d">        /// A region shown, the rest hidden.</span>
+        region: option&lt;region&gt;,
+<span class="d">        /// A fade: shown at `from`, hidden at `to`.</span>
+        fade: option&lt;fade&gt;,
+    }
+
+<span id="documents-fade"></span>    <span class="k">record</span> fade { %from: point, to: point }
+
+<span id="documents-mask-settings"></span>    <span class="k">record</span> mask-settings {
+        image: string,
+        after: option&lt;u64&gt;,
+        layer: string,
+        inverted: option&lt;bool&gt;,
+        disabled: option&lt;bool&gt;,
+        linked: option&lt;bool&gt;,
+    }
+
+<span id="documents-new-effect"></span>    <span class="k">record</span> new-effect {
+        image: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// A layer, or a layer&#x27;s mask by the mask&#x27;s id.</span>
+        target: string,
+        kind: string,
+<span class="d">        /// Its settings; the others as `kinds` has them.</span>
+        settings: list&lt;setting&gt;,
+    }
+
+<span id="documents-effect-settings"></span>    <span class="k">record</span> effect-settings { image: string, after: option&lt;u64&gt;, target: string, effect: string, settings: list&lt;setting&gt; }
+
+<span id="documents-effect-to"></span>    <span class="k">record</span> effect-to { image: string, after: option&lt;u64&gt;, target: string, effect: string, at: u32 }
+
+<span id="documents-of-effect"></span>    <span class="k">record</span> of-effect { image: string, after: option&lt;u64&gt;, target: string, effect: string }
+
+<span id="documents-stroke"></span>    <span class="k">record</span> stroke {
+        image: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// A layer, or a mask by its id.</span>
+        target: string,
+<span class="d">        /// Each point of the line, on the canvas, with the pen&#x27;s pressure there,</span>
+<span class="d">        /// 0 to 1.</span>
+        points: list&lt;pressure-point&gt;,
+<span class="d">        /// The brush&#x27;s width, in pixels.</span>
+        width: f64,
+<span class="d">        /// 0 soft to 1 hard.</span>
+        hardness: f64,
+<span class="d">        /// #rrggbb.</span>
+        colour: string,
+<span class="d">        /// 0 to 1.</span>
+        opacity: f64,
+<span class="d">        /// Erased, not painted.</span>
+        erase: bool,
+<span class="d">        /// Only inside this region.</span>
+        region: option&lt;region&gt;,
+    }
+
+<span id="documents-pressure-point"></span>    <span class="k">record</span> pressure-point { x: f64, y: f64, pressure: f64 }
+
+<span id="documents-bucket"></span>    <span class="k">record</span> bucket {
+        image: string,
+        after: option&lt;u64&gt;,
+        target: string,
+        at: point,
+        colour: string,
+<span class="d">        /// 0 to 255: how unlike a colour may be and still be filled. 32 when</span>
+<span class="d">        /// left out.</span>
+        tolerance: option&lt;f64&gt;,
+<span class="d">        /// Only what touches the point; true when left out.</span>
+        contiguous: option&lt;bool&gt;,
+        region: option&lt;region&gt;,
+    }
+
+<span id="documents-region-fill"></span>    <span class="k">record</span> region-fill {
+        image: string,
+        after: option&lt;u64&gt;,
+        target: string,
+        colour: string,
+<span class="d">        /// All of the layer when left out.</span>
+        region: option&lt;region&gt;,
+    }
+
+<span id="documents-gradient"></span>    <span class="k">record</span> gradient {
+        image: string,
+        after: option&lt;u64&gt;,
+        target: string,
+<span class="d">        /// linear or radial. linear when left out.</span>
+        kind: option&lt;string&gt;,
+        %from: point,
+        to: point,
+<span class="d">        /// Its colours, each #rrggbb or #rrggbbaa at a place from 0 to 1.</span>
+        stops: list&lt;stop&gt;,
+        region: option&lt;region&gt;,
+    }
+
+<span id="documents-stop"></span>    <span class="k">record</span> stop { colour: string, at: f64 }
+
+<span id="documents-region-clear"></span>    <span class="k">record</span> region-clear { image: string, after: option&lt;u64&gt;, target: string, region: region }
+
+<span id="documents-copy-layers"></span>    <span class="k">record</span> copy-layers {
+<span class="d">        /// The image they are copied into.</span>
+        image: string,
+        after: option&lt;u64&gt;,
+<span class="d">        /// The image they are copied from.</span>
+        %from: string,
+        layers: list&lt;string&gt;,
+        at: option&lt;u32&gt;,
+    }
+
+<span id="documents-history-length"></span>    <span class="k">record</span> history-length { image: string, length: u32 }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

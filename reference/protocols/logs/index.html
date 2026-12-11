@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:logs — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What vir6il and its apps wrote to the journal, oldest first.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:logs</h1>
+<p class="lead">Version 1.1.0. What vir6il and its apps wrote to the journal, oldest first.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:logs@1.1.0;
+
+<span class="d">/// `vir6il/logs`, answered by the runtime: what vir6il and its</span>
+<span class="d">/// apps wrote to the journal, oldest first. Who may read whose lines is the</span>
+<span class="d">/// runtime&#x27;s to decide, for the person whose conversation it</span>
+<span class="d">/// is: an administrator reads everything, and one person&#x27;s lines with</span>
+<span class="d">/// `person` named, which the trail is told of; a person reads the lines of</span>
+<span class="d">/// their own instances only.</span>
+<span class="d">///</span>
+<span class="d">/// A console line is what an app chose to write, and the app&#x27;s own: a person&#x27;s</span>
+<span class="d">/// data may be in it. vir6il writes no password, token or key into its own.</span>
+<span class="d">///</span>
+<span class="d">/// All three ways a conversation goes on are here. `entries`</span>
+<span class="d">/// comes in chunks, each saying `more` and its `stream`: `next` of that id asks</span>
+<span class="d">/// for the chunk after, `stop` ends it. `follow` is a stream that does not run</span>
+<span class="d">/// out: its first answer and each `next` say what was written since, waiting</span>
+<span class="d">/// a while for it when nothing was, until `stop`.</span>
+<span class="d">///</span>
+<span class="d">/// The machine&#x27;s own journal, not only vir6il&#x27;s unit, is an administrator&#x27;s</span>
+<span class="d">/// to read: `machine-entries` and `machine-follow` with a query</span>
+<span class="d">/// of their own, the questions a server&#x27;s administrator asks most each one</span>
+<span class="d">/// word, the boots, the failed units and the crashes. One trail entry is</span>
+<span class="d">/// written for a conversation that reads it.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the views name it as usual.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span id="conversation-level"></span>    <span class="k">enum</span> level { error, warn, info, debug }
+
+<span id="conversation-query"></span>    <span class="k">record</span> query {
+<span class="d">        /// One app&#x27;s lines, by its app-id; none for every app&#x27;s and the</span>
+<span class="d">        /// runtime&#x27;s.</span>
+        app: option&lt;string&gt;,
+<span class="d">        /// This level and worse.</span>
+        level: level,
+<span class="d">        /// From this time on, ISO 8601; none for the newest `last`.</span>
+        since: option&lt;string&gt;,
+<span class="d">        /// Only lines whose text holds this, whatever its case.</span>
+        containing: option&lt;string&gt;,
+<span class="d">        /// One person&#x27;s lines, by their account: another&#x27;s are an</span>
+<span class="d">        /// administrator&#x27;s to read, and the trail is told. A person&#x27;s own,</span>
+<span class="d">        /// named or not, are all a person reads.</span>
+        person: option&lt;string&gt;,
+<span class="d">        /// How many of the newest, when `since` is none. At most 10 000.</span>
+        last: u32,
+    }
+
+<span id="conversation-entry"></span>    <span class="k">record</span> entry {
+<span class="d">        /// When it was written, ISO 8601, UTC.</span>
+        at: string,
+        level: level,
+<span class="d">        /// `runtime`, `window-system`, `page` or `backend`.</span>
+        source: string,
+        app: option&lt;string&gt;,
+        instance: option&lt;string&gt;,
+        person: option&lt;string&gt;,
+        message: string,
+<span class="d">        /// An exception&#x27;s stack, its positions mapped.</span>
+        stack: option&lt;string&gt;,
+    }
+
+<span id="conversation-entry-page"></span>    <span class="k">record</span> entry-page {
+        items: list&lt;entry&gt;,
+        more: bool,
+<span class="d">        /// The id to say `next` or `stop` with while `more`; zero in an answer</span>
+<span class="d">        /// that came whole.</span>
+        %stream: u64,
+    }
+
+<span class="d">    /// The machine&#x27;s journal, not only vir6il&#x27;s.</span>
+<span id="conversation-machine-query"></span>    <span class="k">record</span> machine-query {
+<span class="d">        /// These units only, as `sshd.service`; none for every unit.</span>
+        units: list&lt;string&gt;,
+<span class="d">        /// The kernel&#x27;s messages only.</span>
+        kernel: bool,
+<span class="d">        /// `this`, `previous`, or a boot&#x27;s id as `boots` gives it; none for</span>
+<span class="d">        /// every boot the journal keeps.</span>
+        boot: option&lt;string&gt;,
+<span class="d">        /// This level and worse.</span>
+        level: level,
+<span class="d">        /// From this time on, ISO 8601; none for the newest `last`.</span>
+        since: option&lt;string&gt;,
+<span class="d">        /// Only lines whose text holds this, whatever its case.</span>
+        containing: option&lt;string&gt;,
+<span class="d">        /// How many of the newest, when `since` is none. At most 10 000.</span>
+        last: u32,
+    }
+
+<span id="conversation-machine-entry"></span>    <span class="k">record</span> machine-entry {
+<span class="d">        /// When it was written, ISO 8601, UTC.</span>
+        at: string,
+        level: level,
+<span class="d">        /// The unit that wrote it, as `sshd.service`; none for the kernel&#x27;s.</span>
+        unit: option&lt;string&gt;,
+<span class="d">        /// The name the program gave the journal: `sshd`, `kernel`.</span>
+        identifier: option&lt;string&gt;,
+<span class="d">        /// The boot it was written in, as `boots` names it.</span>
+        boot: string,
+        message: string,
+    }
+
+<span id="conversation-machine-page"></span>    <span class="k">record</span> machine-page {
+        items: list&lt;machine-entry&gt;,
+        more: bool,
+<span class="d">        /// As `entry-page`&#x27;s.</span>
+        %stream: u64,
+    }
+
+<span id="conversation-boot"></span>    <span class="k">record</span> boot {
+<span class="d">        /// `0` this boot, `-1` the one before, and so on.</span>
+        index: s32,
+        id: string,
+<span class="d">        /// Its first and its last entry, ISO 8601, UTC.</span>
+        began: string,
+        ended: string,
+    }
+
+<span id="conversation-failed-unit"></span>    <span class="k">record</span> failed-unit {
+        unit: string,
+<span class="d">        /// As systemd says it: `failed`.</span>
+        state: string,
+        description: string,
+<span class="d">        /// Its last lines in the journal, oldest first.</span>
+        lines: list&lt;string&gt;,
+    }
+
+<span id="conversation-crash"></span>    <span class="k">record</span> crash {
+<span class="d">        /// When it crashed, ISO 8601, UTC.</span>
+        at: string,
+<span class="d">        /// The program, by its path.</span>
+        program: string,
+<span class="d">        /// `SIGSEGV`, `SIGABRT`.</span>
+        signal: string,
+        pid: u32,
+        uid: u32,
+    }
+
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The lines the query finds, in chunks.</span>
+        entries(query),
+<span class="d">        /// The lines written from now on that the query would find, until</span>
+<span class="d">        /// `stop`.</span>
+        follow(query),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+<span class="d">        /// The machine&#x27;s lines the query finds, in chunks: an</span>
+<span class="d">        /// administrator&#x27;s, as every request below.</span>
+        machine-entries(machine-query),
+<span class="d">        /// The machine&#x27;s lines written from now on that the query would</span>
+<span class="d">        /// find, until `stop`.</span>
+        machine-follow(machine-query),
+<span class="d">        /// This boot&#x27;s errors.</span>
+        this-boot-errors,
+<span class="d">        /// How the boot before ended: its last 200 lines.</span>
+        last-boot,
+<span class="d">        /// The kernel&#x27;s lines of this boot.</span>
+        kernel,
+<span class="d">        /// Who logged in, and who failed to: sshd&#x27;s and logind&#x27;s lines.</span>
+        logins,
+<span class="d">        /// Fedora&#x27;s updates, automatic and offline, and the root helper&#x27;s</span>
+<span class="d">        /// lines, which run vir6il&#x27;s.</span>
+        updates,
+<span class="d">        /// The boots the journal keeps, oldest first; the last 100.</span>
+        boots,
+<span class="d">        /// The units that failed, each with its last lines.</span>
+        failed-units,
+<span class="d">        /// The programs that crashed since this time, ISO 8601; none for the</span>
+<span class="d">        /// last week. Only the list: a core is never read.</span>
+        crashes(option&lt;string&gt;),
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        entries(entry-page),
+        stopped,
+        refused(string),
+        machine-entries(machine-page),
+        boots(list&lt;boot&gt;),
+        failed-units(list&lt;failed-unit&gt;),
+        crashes(list&lt;crash&gt;),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

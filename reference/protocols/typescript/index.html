@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:typescript — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A TypeScript module with its types erased, as the system erases them for every TypeScript app, and what it imports and exports as its source writes them.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:typescript</h1>
+<p class="lead">Version 1.0.0. A TypeScript module with its types erased, as the system erases them for every TypeScript app, and what it imports and exports as its source writes them.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#erase"><code>erase</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:typescript@1.0.0;
+
+<span class="d">/// `vir6il/typescript`, answered by the runtime itself and</span>
+<span class="d">/// asked by Scripts alone: a TypeScript module with its types erased, as the</span>
+<span class="d">/// system erases them for every TypeScript app, and what it imports and</span>
+<span class="d">/// exports as its source writes them. Nothing type-checks it.</span>
+<span id="erase"></span><span class="k">interface</span> erase {
+<span id="erase-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// A module&#x27;s TypeScript, in chunks: each but the last is answered</span>
+<span class="d">        /// `next`, the last with the module.</span>
+        erase(source),
+        next(u64),
+        stop(u64),
+    }
+
+<span class="d">    /// A part of the source, UTF-8. `name` names it in what is refused; the</span>
+<span class="d">    /// chunks after the first need not say it again.</span>
+<span id="erase-source"></span>    <span class="k">record</span> source { name: string, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span id="erase-response"></span>    <span class="k">variant</span> response {
+<span class="d">        /// The chunk of the source after the last one is wanted.</span>
+        next(u64),
+<span class="d">        /// Erased: its imports and exports, and the first part of its code.</span>
+        erased(module),
+<span class="d">        /// The part of the code after the last one.</span>
+        code(piece),
+<span class="d">        /// It does not parse, or cannot be erased: each problem where it is.</span>
+        refused(list&lt;refusal&gt;),
+        stopped,
+    }
+
+<span id="erase-module"></span>    <span class="k">record</span> module { imports: list&lt;%<span class="k">import</span>&gt;, exports: list&lt;string&gt;, code: piece }
+
+<span class="d">    /// A part of the erased code, UTF-8.</span>
+<span id="erase-piece"></span>    <span class="k">record</span> piece { bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span id="erase-import"></span>    <span class="k">record</span> %<span class="k">import</span> {
+<span class="d">        /// The module&#x27;s name as written; empty for an `import()` of anything</span>
+<span class="d">        /// but a literal.</span>
+        %from: string,
+<span class="d">        /// The names imported from it: `*` for a namespace, `default` for a</span>
+<span class="d">        /// default import.</span>
+        names: list&lt;string&gt;,
+<span class="d">        /// `import(…)`, not an import declaration.</span>
+        dynamic: bool,
+<span class="d">        /// `import type`: erased, so it reaches nothing.</span>
+        types-only: bool,
+        line: u32,
+        column: u32,
+    }
+
+<span class="d">    /// `line` and `column` 1-based; 0 where the problem has no place.</span>
+<span id="erase-refusal"></span>    <span class="k">record</span> refusal { line: u32, column: u32, message: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

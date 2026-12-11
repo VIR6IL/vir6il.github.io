@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:told — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What an app tells of paths whose protocol is not known when it is packaged: a `speaks` entry with `told` names the path this is spoken on.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:told</h1>
+<p class="lead">Version 1.0.0. What an app tells of paths whose protocol is not known when it is packaged: a <code>speaks</code> entry with <code>told</code> names the path this is spoken on.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>scripts/told</code></td><td><code>told</code></td><td>What a script takes and answers, for the apps that speak to it</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#told"><code>told</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:told@1.0.0;
+
+<span class="d">/// What an app tells of paths whose protocol is not known when it is packaged:</span>
+<span class="d">/// a `speaks` entry with `told` names the path this is spoken</span>
+<span class="d">/// on. Scripts speaks it for its scripts, each of which has a protocol of its</span>
+<span class="d">/// person&#x27;s own. The terminal and Agents ask it before they speak to such a</span>
+<span class="d">/// path, as they read a packaged path&#x27;s model from its bundle.</span>
+<span id="told"></span><span class="k">interface</span> told {
+<span id="told-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What the path with this name carries, and whether asking it</span>
+<span class="d">        /// changes anything.</span>
+        protocol(string),
+<span class="d">        /// The layout model of what that path carries, in chunks: the JSON</span>
+<span class="d">        /// packaging writes for a packaged path.</span>
+        model(string),
+<span class="d">        /// The paths this app tells of, each with what it does, in chunks.</span>
+        paths,
+        next(u64),
+        stop(u64),
+    }
+<span id="told-response"></span>    <span class="k">variant</span> response {
+        told(entry),
+        model(piece),
+        paths(path-batch),
+        refused(string),
+        stopped,
+    }
+<span id="told-entry"></span>    <span class="k">record</span> entry {
+<span class="d">        /// What it does, in one sentence.</span>
+        about: string,
+<span class="d">        /// True if asking it changes nothing.</span>
+        reads: bool,
+<span class="d">        /// Changes whenever the protocol does: the model is asked for again</span>
+<span class="d">        /// only then.</span>
+        version: string,
+<span class="d">        /// Where what a conversation on it writes while it goes is spoken: a</span>
+<span class="d">        /// request URL.</span>
+        log: option&lt;string&gt;,
+<span class="d">        /// The interface of the model the request and the response are in.</span>
+        %<span class="k">interface</span>: string,
+    }
+<span class="d">    /// A part of the model&#x27;s JSON, UTF-8.</span>
+<span id="told-piece"></span>    <span class="k">record</span> piece { bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+<span id="told-path-batch"></span>    <span class="k">record</span> path-batch { items: list&lt;path&gt;, more: bool, %stream: u64 }
+<span id="told-path"></span>    <span class="k">record</span> path { name: string, about: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

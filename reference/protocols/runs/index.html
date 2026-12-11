@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:runs — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What your scripts wrote while they ran — followed while a run goes, and read again for a week afterwards.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:runs</h1>
+<p class="lead">Version 1.0.0. What your scripts wrote while they ran — followed while a run goes, and read again for a week afterwards.</p>
+<h2>Spoken to at</h2><table><thead><tr><th>Path</th><th>Interface</th><th>What it is</th></tr></thead><tbody><tr><td><code>runs/log</code></td><td><code>log</code></td><td>What your scripts wrote while they ran, now and for a week back</td></tr></tbody></table>
+<h2>Interfaces</h2><ul><li><a href="#log"><code>log</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:runs@1.0.0;
+
+<span class="d">/// `runs/log`: what your scripts wrote while they ran —</span>
+<span class="d">/// followed while a run goes, and read again for a week afterwards. Scripts</span>
+<span class="d">/// writes it, as each run goes; the terminal, Scripts&#x27; window and any app its</span>
+<span class="d">/// person allowed read it.</span>
+<span id="log"></span><span class="k">interface</span> log {
+<span id="log-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// What a run wrote after `after`. With no run named: the run of this</span>
+<span class="d">        /// script going now, or the next to begin. Waits until there is more,</span>
+<span class="d">        /// or the run has ended.</span>
+        follow(log-wait),
+<span class="d">        /// The runs that are kept, newest first; of one script, or of all.</span>
+<span class="d">        /// In chunks.</span>
+        runs(option&lt;string&gt;),
+<span class="d">        /// A run begins: answered with its id. Scripts alone.</span>
+        begin(begun),
+<span class="d">        /// A run wrote this. Scripts alone.</span>
+        write(written),
+<span class="d">        /// A run ended, and how. Scripts alone.</span>
+        end(ended),
+        next(u64),
+        stop(u64),
+    }
+
+<span id="log-log-wait"></span>    <span class="k">record</span> log-wait { script: string, run: option&lt;u64&gt;, after: u64 }
+<span id="log-begun"></span>    <span class="k">record</span> begun { script: string, by: string, attended: bool }
+<span id="log-written"></span>    <span class="k">record</span> written { run: u64, kind: string, text: string }
+<span id="log-ended"></span>    <span class="k">record</span> ended { run: u64, outcome: string }
+
+<span id="log-response"></span>    <span class="k">variant</span> response {
+        entries(entry-batch),
+        runs(run-batch),
+<span class="d">        /// The new run&#x27;s id.</span>
+        begun(u64),
+        done,
+        refused(string),
+        stopped,
+    }
+
+<span class="d">    /// `last` is the mark of the last entry said: the next `follow` says it</span>
+<span class="d">    /// as `after`.</span>
+<span id="log-entry-batch"></span>    <span class="k">record</span> entry-batch { run: u64, items: list&lt;entry&gt;, last: u64, ended: bool }
+<span class="d">    /// `kind`: `said`, `asked`, `answered`, `refused`, `returned`, `threw`,</span>
+<span class="d">    /// `stopped`; and `shared`, what was taken of what was shared to the run.</span>
+<span class="d">    /// </span>
+<span id="log-entry"></span>    <span class="k">record</span> entry { at: string, kind: string, text: string }
+<span id="log-run-batch"></span>    <span class="k">record</span> run-batch { items: list&lt;kept-run&gt;, more: bool, %stream: u64 }
+<span id="log-kept-run"></span>    <span class="k">record</span> kept-run { run: u64, script: string, by: string, began: string, ended: option&lt;string&gt;, outcome: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealing — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A sealed machine lets people in through vir6il alone. Every login, at the console, in the login screen or over ssh, reaches vir6il and nothing else, and nobody has a shell or sudo. What an administrat">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/" aria-current="page">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="sealing">Sealing</h1>
+<p>A sealed machine lets people in through vir6il alone. Every login, at the console, in the login screen or over ssh,
+reaches vir6il and nothing else, and nobody has a shell or <code>sudo</code>. What an administrator does as root, they do from
+inside vir6il, confirmed with their password or a security key.</p>
+<p>Seal a machine that others use, or that stands where others can reach it. Leave a machine unsealed while you still want
+Fedora's own shell on it.</p>
+<h2 id="sealing_1">Sealing</h2>
+<p>From a shell on the machine, as an administrator:</p>
+<pre><code>sudo vir6il seal              # a desktop if the desktop is installed, else a server
+sudo vir6il seal --server
+sudo vir6il seal --desktop
+</code></pre>
+<p>Or from inside vir6il: in the terminal, <code>vir6il/seal plan</code> and then <code>vir6il/seal seal</code>; on the desktop,
+<strong>Settings › Machine</strong>, <strong>Seal…</strong>.</p>
+<h3 id="what-it-checks-first">What it checks first</h3>
+<p>It refuses, and says why, unless:</p>
+<ul>
+<li>vir6il runs, and the desktop is installed if you seal as a desktop;</li>
+<li>an administrator can still get in afterwards and act as root from inside vir6il. A server needs one who can do it
+  with a password;</li>
+<li>no <code>sudo</code> rule names one of vir6il's people by name. Remove such a rule first;</li>
+<li>every account on the machine is either one of vir6il's people, or on the list of accounts to be locked, which you
+  see and agree to.</li>
+</ul>
+<h3 id="what-it-asks">What it asks</h3>
+<p>Then it shows every step it will take, and asks once. Along the way:</p>
+<ul>
+<li><strong>A password for the boot menu</strong> (recommended). Without one, anyone at the keyboard can change how the machine
+  starts and get root. Say no only for a machine nobody can touch, such as a server in a data centre.</li>
+<li><strong>Fedora's security updates applied by themselves</strong> (recommended), every morning, without restarting the machine.
+  Nobody has a shell on a sealed machine to apply them by hand. <strong>Applications › Updates</strong> shows what they did.</li>
+</ul>
+<p>Your shell stays open until you log out. Your next login enters vir6il.</p>
+<h2 id="what-it-changes">What it changes</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vir6il's people</td>
+<td>their login shell becomes <code>vir6il</code>: the console, ssh and <code>su</code> all enter vir6il</td>
+</tr>
+<tr>
+<td>every other account</td>
+<td>locked, and its shell taken away</td>
+</tr>
+<tr>
+<td>root</td>
+<td>its password locked; no login as root over ssh</td>
+</tr>
+<tr>
+<td><code>sudo</code></td>
+<td>vir6il's people are taken out of the <code>wheel</code> group</td>
+</tr>
+<tr>
+<td>ssh</td>
+<td>a login only: no commands, no file copies, no tunnels</td>
+</tr>
+<tr>
+<td>remote logins</td>
+<td>web consoles and remote desktops (Cockpit and the like) switched off</td>
+</tr>
+<tr>
+<td>the desktop</td>
+<td>GNOME's login screen offers vir6il only</td>
+</tr>
+<tr>
+<td>the boot menu</td>
+<td>its password, if you chose one</td>
+</tr>
+</tbody>
+</table>
+<p>Everything it changed, and what was there before, is recorded, so that unsealing puts back exactly that.</p>
+<h2 id="what-a-sealed-machine-does-not-do">What a sealed machine does not do</h2>
+<p>Sealing keeps people out of everything but vir6il. <strong>It does not keep them out of the disk</strong>: whoever takes the disk,
+or starts the machine from a stick, can read it, unless it is encrypted. Fedora's installer offers disk encryption;
+the seal's report says whether this machine has it.</p>
+<h2 id="unsealing">Unsealing</h2>
+<p>From inside vir6il, as an administrator: in the terminal, <code>vir6il/seal unseal</code>; on the desktop,
+<strong>Settings › Machine</strong>. It asks for your password, shows what it will put back, and asks once. The next logins are
+Fedora's again.</p>
+<p><code>sudo vir6il unseal</code> does not exist: on a sealed machine there is no <code>sudo</code>. If nobody can get in any more, see
+<a href="/manual/when-nobody-can-get-in/">When nobody can get in</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/entering/"><span>Before</span>Entering vir6il</a><a class="next" href="/manual/removing/"><span>Next</span>Removing vir6il</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:people — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Who may enter vir6il on this machine and who administers it — the Linux groups `vir6il-users` and `vir6il-admins` — and who is in now; and what vir6il keeps for each, an account withdrawn included.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:people</h1>
+<p class="lead">Version 1.3.0. Who may enter vir6il on this machine and who administers it — the Linux groups <code>vir6il-users</code> and <code>vir6il-admins</code> — and who is in now; and what vir6il keeps for each, an account withdrawn included.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#conversation"><code>conversation</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:people@1.3.0;
+
+<span class="d">/// `vir6il/people`, answered by the runtime: who may enter</span>
+<span class="d">/// vir6il on this machine and who administers it — the Linux groups</span>
+<span class="d">/// `vir6il-users` and `vir6il-admins` — and who is in now; and what vir6il</span>
+<span class="d">/// keeps for each, an account withdrawn included.</span>
+<span class="d">///</span>
+<span class="d">/// What is answered is for the person whose conversation it is: the session</span>
+<span class="d">/// the request named, else the one at the screen. An administrator — one whose</span>
+<span class="d">/// rights name `vir6il/people` — is shown every account in either group and</span>
+<span class="d">/// everyone who is in; a person, their own row. Admitting, withdrawing, and</span>
+<span class="d">/// making or unmaking an administrator are an administrator&#x27;s, and root&#x27;s</span>
+<span class="d">/// acts: the root helper runs each as a plan of one `gpasswd` step, for the</span>
+<span class="d">/// administrator&#x27;s proof. So are an administrator&#x27;s keys, and</span>
+<span class="d">/// which proofs the machine takes. None leaves the</span>
+<span class="d">/// machine without an administrator, nor without one who can act as root.</span>
+<span class="d">/// </span>
+<span class="d">///</span>
+<span class="d">/// `list` comes in chunks, each saying `more` and its</span>
+<span class="d">/// `stream`: `next` of that id asks for the chunk after, `stop` ends it.</span>
+<span class="d">///</span>
+<span class="d">/// One&#x27;s own ssh keys are the person&#x27;s: their entry,</span>
+<span class="d">/// which runs as them, reads and writes their `~/.ssh/authorized_keys`.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` and `list` are WIT keywords, written `%stream` and `%list`; the</span>
+<span class="d">/// views and the terminal name them as usual.</span>
+<span id="conversation"></span><span class="k">interface</span> conversation {
+<span class="d">    /// One entry of a person&#x27;s open now.</span>
+<span id="conversation-entry"></span>    <span class="k">record</span> entry {
+<span class="d">        /// `local seat0` or `remote`.</span>
+        origin: string,
+<span class="d">        /// `text` or `desktop`.</span>
+        kind: string,
+<span class="d">        /// When it began, ISO 8601, UTC.</span>
+        since: string,
+    }
+
+<span class="d">    /// One of an administrator&#x27;s keys: a proof of a root</span>
+<span class="d">    /// act where the machine takes keys.</span>
+<span id="conversation-key"></span>    <span class="k">record</span> key {
+<span class="d">        /// Its kind and the start of its public half&#x27;s SHA-256, as</span>
+<span class="d">        /// `security-key-0123456789abcdef`: what `remove-key` names.</span>
+        name: string,
+<span class="d">        /// `security-key`, touched; or `device-key`, the TPM&#x27;s, which its PIN</span>
+<span class="d">        /// lets sign.</span>
+        kind: string,
+<span class="d">        /// What its administrator calls it; may be empty.</span>
+        label: string,
+    }
+
+<span id="conversation-person"></span>    <span class="k">record</span> person {
+<span class="d">        /// The Linux account.</span>
+        account: string,
+<span class="d">        /// The name the person is called by: the account&#x27;s own name in its</span>
+<span class="d">        /// GECOS field, else the account.</span>
+        name: string,
+<span class="d">        /// A member of `vir6il-users`.</span>
+        may-enter: bool,
+<span class="d">        /// A member of `vir6il-admins`.</span>
+        administers: bool,
+<span class="d">        /// May restart and turn off this computer from its screen:</span>
+<span class="d">        /// everyone, unless an administrator withheld it.</span>
+        powers: bool,
+<span class="d">        /// What they set to run with nobody there runs (1.3; the user,</span>
+<span class="d">        /// 2026-12-09): an administrator&#x27;s always, another&#x27;s once an</span>
+<span class="d">        /// administrator let it.</span>
+        unattended: bool,
+<span class="d">        /// An administrator who can act as root from inside vir6il:</span>
+<span class="d">        /// their password is one PAM would take now, as the</span>
+<span class="d">        /// root helper says. False for one who does not administer, and where</span>
+<span class="d">        /// no helper of a Fedora install says it.</span>
+        can-act: bool,
+<span class="d">        /// Why an administrator cannot act, with what mends it; empty</span>
+<span class="d">        /// otherwise.</span>
+        cannot-act: string,
+<span class="d">        /// An administrator&#x27;s keys, as the root helper lists them; none for</span>
+<span class="d">        /// one who does not administer.</span>
+        keys: list&lt;key&gt;,
+<span class="d">        /// The bytes vir6il keeps for them, `home/&lt;account&gt;/`: what `forget` would delete.</span>
+        kept: u64,
+<span class="d">        /// Their entries open now, oldest first.</span>
+        entries: list&lt;entry&gt;,
+    }
+
+<span id="conversation-person-page"></span>    <span class="k">record</span> person-page {
+        items: list&lt;person&gt;,
+<span class="d">        /// Which proofs a root act on this machine is taken by: `password`, `key` or `either`; `silent` where the root</span>
+<span class="d">        /// helper of a Fedora install is there and did not answer; empty</span>
+<span class="d">        /// where there is none.</span>
+        takes: string,
+<span class="d">        /// The asking person&#x27;s own account: the row that is theirs;</span>
+<span class="d">        /// empty where the conversation is no account&#x27;s.</span>
+        you: string,
+        more: bool,
+<span class="d">        /// The id to say `next` or `stop` with while `more`; zero in an answer</span>
+<span class="d">        /// that came whole.</span>
+        %stream: u64,
+    }
+
+<span class="d">    /// A security key&#x27;s credential, made at the relying party `root.vir6il`:</span>
+<span class="d">    /// its id, and its public key as COSE.</span>
+<span id="conversation-security-key-half"></span>    <span class="k">record</span> security-key-half {
+        id: list&lt;u8&gt;,
+        cose: list&lt;u8&gt;,
+    }
+
+<span class="d">    /// The TPM&#x27;s device key: a point of P-256.</span>
+<span id="conversation-device-key-half"></span>    <span class="k">record</span> device-key-half {
+        x: list&lt;u8&gt;,
+        y: list&lt;u8&gt;,
+    }
+
+<span class="d">    /// A key&#x27;s public half, as its enrolment made it.</span>
+<span id="conversation-public-half"></span>    <span class="k">variant</span> public-half {
+        security-key(security-key-half),
+        device-key(device-key-half),
+    }
+
+<span id="conversation-new-key"></span>    <span class="k">record</span> new-key {
+        half: public-half,
+<span class="d">        /// What its administrator calls it; may be empty.</span>
+        label: string,
+    }
+
+<span class="d">    /// One administrator&#x27;s key, by its name.</span>
+<span id="conversation-key-of"></span>    <span class="k">record</span> key-of {
+        account: string,
+        name: string,
+    }
+
+<span class="d">    /// One of a person&#x27;s ssh keys: a line of their</span>
+<span class="d">    /// `~/.ssh/authorized_keys`.</span>
+<span id="conversation-ssh-key"></span>    <span class="k">record</span> ssh-key {
+<span class="d">        /// `ssh-ed25519`, `ssh-rsa`, `ecdsa-sha2-nistp256`, …</span>
+        kind: string,
+<span class="d">        /// `SHA256:…`, as `ssh-keygen -l` says it: what `remove-ssh-key`</span>
+<span class="d">        /// names.</span>
+        fingerprint: string,
+<span class="d">        /// What the line says of itself, as `ben@laptop`; may be empty.</span>
+        comment: string,
+<span class="d">        /// The line&#x27;s options (`from=`, `command=`), as written by hand; empty</span>
+<span class="d">        /// for none. Such a line is listed and left as it is.</span>
+        options: string,
+<span class="d">        /// The key this person is connected with now, where sshd says it.</span>
+        connected: bool,
+    }
+
+<span class="d">    /// A new Linux account, an administrator&#x27;s to make.</span>
+<span id="conversation-new-person"></span>    <span class="k">record</span> new-person {
+        account: string,
+<span class="d">        /// What they are called: the account&#x27;s GECOS name.</span>
+        name: string,
+<span class="d">        /// Their first ssh key, one line as `ssh-ed25519 AAAA… ben@laptop`;</span>
+<span class="d">        /// empty for none. Their password is locked until one is given.</span>
+        key: string,
+    }
+
+<span class="d">    /// Another person&#x27;s ssh key, by its fingerprint: a lost laptop&#x27;s.</span>
+<span id="conversation-ssh-key-of"></span>    <span class="k">record</span> ssh-key-of {
+        account: string,
+        fingerprint: string,
+    }
+
+<span class="d">    /// One of the asking person&#x27;s ssh keys taken away.</span>
+<span id="conversation-ssh-key-removed"></span>    <span class="k">record</span> ssh-key-removed {
+        fingerprint: string,
+<span class="d">        /// The person was asked already, where it is the key they are</span>
+<span class="d">        /// connected with or their last: their entry asks otherwise, or</span>
+<span class="d">        /// refuses where it has nowhere to ask.</span>
+        confirmed: bool,
+    }
+
+<span id="conversation-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// The people, by account.</span>
+        %list,
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+<span class="d">        /// The account may enter vir6il: added to `vir6il-users`.</span>
+        admit(string),
+<span class="d">        /// The account may no longer enter: taken out of `vir6il-users`, and</span>
+<span class="d">        /// its entries end at once.</span>
+        withdraw(string),
+<span class="d">        /// The account administers vir6il: added to `vir6il-admins`. It must</span>
+<span class="d">        /// be admitted first.</span>
+        make-administrator(string),
+<span class="d">        /// The account administers no longer: taken out of `vir6il-admins`.</span>
+        unmake-administrator(string),
+<span class="d">        /// The account may restart and turn off this computer from its</span>
+<span class="d">        /// screen again.</span>
+        let-power(string),
+<span class="d">        /// The account may not: withheld by an administrator. Kept by the</span>
+<span class="d">        /// runtime; no root act.</span>
+        withhold-power(string),
+<span class="d">        /// What the account sets to run with nobody there runs (1.3): a</span>
+<span class="d">        /// script&#x27;s trigger, an app&#x27;s wake that says so. Kept by the runtime;</span>
+<span class="d">        /// no root act.</span>
+        let-unattended(string),
+<span class="d">        /// It no longer runs while they are away: their wakes stay, and are</span>
+<span class="d">        /// delivered when they are at the screen.</span>
+        withhold-unattended(string),
+<span class="d">        /// A key enrolled as the asking administrator&#x27;s own, never as another&#x27;s. A first key is proved with the</span>
+<span class="d">        /// password, as any root act is.</span>
+        add-key(new-key),
+<span class="d">        /// A security key made at the machine&#x27;s own screen, as the asking</span>
+<span class="d">        /// administrator&#x27;s own, called this: asked over</span>
+<span class="d">        /// the app that asked and touched there, then enrolled as `add-key`</span>
+<span class="d">        /// enrols one, proved as any root act is.</span>
+        make-key(string),
+<span class="d">        /// This device&#x27;s key made, as the asking administrator&#x27;s own, called</span>
+<span class="d">        /// this: by the root helper in this machine&#x27;s</span>
+<span class="d">        /// TPM, under a PIN typed twice on the prompt at the machine&#x27;s own</span>
+<span class="d">        /// screen and given with the proof; the TPM checks it from then on.</span>
+        make-device-key(string),
+<span class="d">        /// An administrator&#x27;s key taken away, as a lost one: anyone&#x27;s, by any</span>
+<span class="d">        /// administrator; never the last that lets anyone act as root.</span>
+        remove-key(key-of),
+<span class="d">        /// Which proofs a root act on this machine is taken by: `password`,</span>
+<span class="d">        /// `key` or `either`; never one by which nobody</span>
+<span class="d">        /// could act.</span>
+        set-proofs(string),
+<span class="d">        /// What vir6il keeps for an account, deleted: only</span>
+<span class="d">        /// once it may no longer enter and is not in; its size is the list&#x27;s</span>
+<span class="d">        /// `kept`. Not undone.</span>
+        forget(string),
+<span class="d">        /// The asking person&#x27;s own ssh keys.</span>
+        ssh-keys,
+<span class="d">        /// One key added to the asking person&#x27;s own `authorized_keys`: one</span>
+<span class="d">        /// line, as `ssh-ed25519 AAAA… ben@laptop`, checked first; a line of</span>
+<span class="d">        /// options or of more than one key is refused.</span>
+        add-ssh-key(string),
+<span class="d">        /// One of the asking person&#x27;s own keys taken away.</span>
+        remove-ssh-key(ssh-key-removed),
+<span class="d">        /// A new Linux account made, admitted to `vir6il-users`, its first key</span>
+<span class="d">        /// written to its `authorized_keys`: an</span>
+<span class="d">        /// administrator&#x27;s root act, one plan shown before it runs.</span>
+        add(new-person),
+<span class="d">        /// Another person&#x27;s ssh key taken away, as root: an administrator&#x27;s.</span>
+        remove-ssh-key-of(ssh-key-of),
+<span class="d">        /// Another person&#x27;s ssh keys, answered `ssh-keys`: an administrator&#x27;s, to find the one a lost laptop held. Read</span>
+<span class="d">        /// by the root helper as root, which asks no proof for a read.</span>
+        ssh-keys-of(string),
+<span class="d">        /// A new password for a person who lost theirs:</span>
+<span class="d">        /// typed twice by the administrator — at their text entry, or at the</span>
+<span class="d">        /// desktop on the window system&#x27;s prompt over the asking app&#x27;s window</span>
+<span class="d">        /// (§6.1) — and given to the root helper with their proof, never in a</span>
+<span class="d">        /// request; not one to be changed at the next login. The person then</span>
+<span class="d">        /// changes it with `change-password`.</span>
+        set-password(string),
+<span class="d">        /// The asking person&#x27;s own password changed: the</span>
+<span class="d">        /// current one and the new one asked, none shown — at their text</span>
+<span class="d">        /// entry, or at the desktop on the window system&#x27;s prompt over the</span>
+<span class="d">        /// asking app&#x27;s window (§6.1) — and given to the root helper by their</span>
+<span class="d">        /// entry, which checks the current one and holds the new one to the</span>
+<span class="d">        /// machine&#x27;s rules. No password is in a request or an answer; the</span>
+<span class="d">        /// answer comes once the person has typed, minutes later perhaps.</span>
+        change-password,
+    }
+
+<span id="conversation-response"></span>    <span class="k">variant</span> response {
+        people(person-page),
+<span class="d">        /// The asking person&#x27;s ssh keys, in their file&#x27;s order.</span>
+        ssh-keys(list&lt;ssh-key&gt;),
+        stopped,
+<span class="d">        /// What was done, in words.</span>
+        done(string),
+        refused(string),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

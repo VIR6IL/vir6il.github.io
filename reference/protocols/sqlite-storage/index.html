@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:sqlite-storage — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `protocol`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:sqlite-storage</h1>
+<p class="lead">Version 2.0.0. Its interfaces: <code>protocol</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:sqlite-storage@2.0.0;
+
+<span class="d">/// A sqlite-storage conversation. The app writes a `request`; sqlite-storage</span>
+<span class="d">/// answers with a `response`.</span>
+<span class="d">///</span>
+<span class="d">/// A query&#x27;s rows come in chunks. A chunk says `more`, and</span>
+<span class="d">/// `stream`, the id of what is left: `next` of that id asks for the chunk</span>
+<span class="d">/// after, and `stop` ends it early. A stream is a statement being stepped, so</span>
+<span class="d">/// it is one reading. Several of one conversation are stepped in any order,</span>
+<span class="d">/// beside whatever else is asked; sqlite-storage holds sixteen of them and</span>
+<span class="d">/// refuses one more, since each keeps a reading of the database open.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the generated views name it</span>
+<span class="d">/// as usual.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+<span class="d">        /// A statement that returns no rows, run to completion.</span>
+        execute(statement),
+<span class="d">        /// A statement whose rows are returned in chunks.</span>
+        query(statement),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+<span class="d">        /// The stream with this id ended early, its statement finalized:</span>
+<span class="d">        /// answered `stopped`, whether or not it was still open.</span>
+        stop(u64),
+<span class="d">        /// Several statements separated by `;`, none returning rows.</span>
+        script(string),
+    }
+
+<span id="protocol-statement"></span>    <span class="k">record</span> statement {
+        sql: string,
+        params: list&lt;value&gt;,
+<span class="d">        /// Most rows per chunk; 0 for as many as the area holds.</span>
+        max-rows: u32,
+    }
+
+<span id="protocol-value"></span>    <span class="k">variant</span> value {
+        null,
+        integer(s64),
+        real(f64),
+        text(string),
+        blob(list&lt;u8&gt;),
+    }
+
+<span id="protocol-response"></span>    <span class="k">variant</span> response {
+        executed(execution),
+        rows(row-batch),
+        done,
+        failed(failure),
+        stopped,
+    }
+
+<span id="protocol-execution"></span>    <span class="k">record</span> execution { changes: u64, last-insert-rowid: s64 }
+
+<span id="protocol-row-batch"></span>    <span class="k">record</span> row-batch {
+<span class="d">        /// Column names, in the first chunk of a query only.</span>
+        columns: option&lt;list&lt;string&gt;&gt;,
+        items: list&lt;list&lt;value&gt;&gt;,
+        more: bool,
+        %stream: u64,
+    }
+
+<span id="protocol-failure"></span>    <span class="k">variant</span> failure {
+        sqlite(sqlite-error),
+<span class="d">        /// One row does not fit the area, even alone.</span>
+        row-too-large(u64),
+<span class="d">        /// `next` of an id that names no stream of this conversation: it was</span>
+<span class="d">        /// read to its end, stopped, or never begun.</span>
+        no-stream(u64),
+<span class="d">        /// As many streams of this conversation are open as sqlite-storage</span>
+<span class="d">        /// holds: `stop` one, or read one to its end.</span>
+        too-many-streams(u32),
+    }
+
+<span id="protocol-sqlite-error"></span>    <span class="k">record</span> sqlite-error { code: s32, extended-code: s32, message: string }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

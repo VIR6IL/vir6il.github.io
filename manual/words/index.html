@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="vir6il uses a few words in its own way. This is what they mean here.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/" aria-current="page">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="words">Words</h1>
+<p>vir6il uses a few words in its own way. This is what they mean here.</p>
+<h2 id="people">People</h2>
+<h3 id="person">Person</h3>
+<p>Someone who may enter vir6il: a Linux account on this machine that an administrator let in. Each person has their own
+instances of the apps and their own data, apart from everyone else's.</p>
+<h3 id="administrator">Administrator</h3>
+<p>A person who may also administer vir6il: let people in, install apps, update the machine, seal it. What an
+administrator does as root, they confirm each time with their password, or with a security key.</p>
+<h2 id="apps">Apps</h2>
+<h3 id="app">App</h3>
+<p>A program in vir6il. Each app runs apart from the others and from the machine, and reaches only what it was allowed.
+An app comes from vir6il's catalog and is installed in <strong>Applications</strong>.</p>
+<h3 id="window">Window</h3>
+<p>An app's place on the desktop. Every window is a page drawn by vir6il's own build of WebKit.</p>
+<h3 id="glance">Glance</h3>
+<p>A square in the dock that belongs to an app or a website, and what a press on it opens. A glance shows something at a
+look, a clock or what is waiting for you, without opening a window. You choose which glances are shown.</p>
+<h3 id="permission">Permission</h3>
+<p>What you allowed an app to reach: another app's things, the camera, a website's data. An app asks while you use it,
+and you say for how long. <strong>Settings › Permissions</strong> lists every permission, and takes any back.</p>
+<h3 id="trail">Trail</h3>
+<p>The record of every decision about permissions, and of every root act: who, what and when. It is only ever added to.</p>
+<h2 id="your-things">Your things</h2>
+<h3 id="room">Room</h3>
+<p>The app or website that keeps an item. A note's room is Notes; a picture's, Pixels. An item has exactly one room.</p>
+<h3 id="category">Category</h3>
+<p>A label you give an item. An item can have any number of categories, or none. Opening a category shows the items that
+have it: nothing is put <em>into</em> a category, and deleting one leaves its items where they are.</p>
+<h3 id="library">Library</h3>
+<p>The app that shows every room's items together, to find and open them.</p>
+<h3 id="pick-and-share">Pick and Share</h3>
+<p>How a thing moves between apps without a file dialog. <strong>Pick</strong> brings something from another app's room into the app
+you are in. <strong>Share</strong> sends something from the app you are in to another app.</p>
+<h2 id="using-vir6il">Using vir6il</h2>
+<h3 id="terminal">Terminal</h3>
+<p>vir6il's own terminal: not a shell with files and programs, but a place to speak to apps. Each line names an app's
+resource, such as <code>calculator/tape</code>, and asks it something; the answer comes back as a value.</p>
+<h3 id="script">Script</h3>
+<p>A short program you write in <strong>Scripts</strong>, that speaks to apps as you do at the terminal. It runs when you start it, or
+by itself through a <strong>trigger</strong>: at a time, when you sign in, when the computer starts.</p>
+<h3 id="agent">Agent</h3>
+<p>An AI model that speaks to your apps the way you do, and only where you let it. Set up in <strong>Agents</strong>, talked to in
+<strong>Chat</strong>. Its model can run on the machine itself, in <strong>Local Models</strong>.</p>
+<h2 id="the-machine">The machine</h2>
+<h3 id="sealed">Sealed</h3>
+<p>A machine on which every login, at the console, in the login screen or over ssh, reaches vir6il and nothing else.
+See <a href="/manual/sealing/">Sealing</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/this-release/"><span>Before</span>This release</a><a class="next" href="/manual/before-you-install/"><span>Next</span>Before you install</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

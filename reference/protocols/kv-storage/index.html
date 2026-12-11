@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vir6il:kv-storage — vir6il's Reference</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Its interfaces: `protocol`.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/">Manual</a><a href="/reference/" aria-current="true">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/reference/">The Reference</a></li>
+</ul>
+<h2>Protocols</h2><ul>
+<li><a href="/reference/protocols/" aria-current="page">Every protocol</a></li>
+</ul>
+<h2>Ahead</h2><ul>
+<li><a href="/reference/builder/">Coming with Builder</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1>vir6il:kv-storage</h1>
+<p class="lead">Version 3.0.0. Its interfaces: <code>protocol</code>.</p>
+<p>No app offers it at the terminal: it is spoken between vir6il's own parts.</p>
+<h2>Interfaces</h2><ul><li><a href="#protocol"><code>protocol</code></a></li></ul>
+<h2>The protocol</h2><pre class="wit"><code><span class="k">package</span> vir6il:kv-storage@3.0.0;
+
+<span class="d">/// A kv-storage conversation. The app writes a `request` on its turn;</span>
+<span class="d">/// kv-storage answers each with a `response` on its own.</span>
+<span class="d">///</span>
+<span class="d">/// Entries, matches and a value longer than one answer come in chunks.</span>
+<span class="d">/// A chunk says `more`, and `stream`, the id of what is</span>
+<span class="d">/// left: `next` of that id asks for the chunk after, and `stop` ends it early.</span>
+<span class="d">/// Several streams of one conversation are read in any order, beside whatever</span>
+<span class="d">/// else is asked; kv-storage holds sixty-four of them and refuses one more.</span>
+<span class="d">///</span>
+<span class="d">/// A value longer than one ask is put in chunks the other way round: the app</span>
+<span class="d">/// gives the stream&#x27;s id with the first chunk, each chunk but the last is</span>
+<span class="d">/// answered `next` of it, and the last `done`.</span>
+<span class="d">///</span>
+<span class="d">/// A stream is one reading only inside a `begin`. Outside one, each chunk</span>
+<span class="d">/// reads the table as it is then: a key put behind the place</span>
+<span class="d">/// a scan has reached is not seen, and one put ahead of it is.</span>
+<span class="d">///</span>
+<span class="d">/// `stream` is a WIT keyword, written `%stream`; the generated views name it</span>
+<span class="d">/// as usual.</span>
+<span id="protocol"></span><span class="k">interface</span> protocol {
+<span id="protocol-request"></span>    <span class="k">variant</span> request {
+        get(key-ref),
+<span class="d">        /// A value from `offset`, in chunks of up to `max` bytes: for a value</span>
+<span class="d">        /// larger than one area.</span>
+        fetch(value-range),
+<span class="d">        /// A value kept under its key, whole or in chunks. A chunk that</span>
+<span class="d">        /// leaves something says `more` and its stream&#x27;s id, which the app</span>
+<span class="d">        /// counts from one for each conversation; the chunks after it say</span>
+<span class="d">        /// the same id, and need not say `table` and `key` again. Nothing</span>
+<span class="d">        /// is kept until the last chunk, and a put that is not finished is</span>
+<span class="d">        /// dropped with its conversation.</span>
+        put(entry),
+        delete(key-ref),
+<span class="d">        /// Entries in key order, in chunks.</span>
+        range(range-query),
+<span class="d">        /// Keys and JSONPath results over JSONB values, in chunks.</span>
+        query(path-query),
+<span class="d">        /// The chunk after the last one of the stream with this id.</span>
+        next(u64),
+        begin,
+        commit,
+        abort,
+        tables,
+        drop-table(string),
+<span class="d">        /// The stream with this id ended early: answered `stopped`, whether</span>
+<span class="d">        /// or not it was still open.</span>
+        stop(u64),
+    }
+
+<span id="protocol-key-ref"></span>    <span class="k">record</span> key-ref { table: string, key: list&lt;u8&gt; }
+<span id="protocol-value-range"></span>    <span class="k">record</span> value-range { table: string, key: list&lt;u8&gt;, offset: u64, max: u32 }
+<span id="protocol-entry"></span>    <span class="k">record</span> entry { table: string, key: list&lt;u8&gt;, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+
+<span id="protocol-range-query"></span>    <span class="k">record</span> range-query {
+        table: string,
+<span class="d">        /// Inclusive start and exclusive end; `prefix` narrows both.</span>
+        start: option&lt;list&lt;u8&gt;&gt;,
+        end: option&lt;list&lt;u8&gt;&gt;,
+        prefix: option&lt;list&lt;u8&gt;&gt;,
+        reverse: bool,
+<span class="d">        /// The most items a chunk holds; 0 for as many as the area holds.</span>
+        limit: u32,
+    }
+
+<span id="protocol-path-query"></span>    <span class="k">record</span> path-query { range: range-query, path: string, mode: path-mode }
+<span id="protocol-path-mode"></span>    <span class="k">enum</span> path-mode { filter, select }
+
+<span id="protocol-response"></span>    <span class="k">variant</span> response {
+        value(option&lt;list&lt;u8&gt;&gt;),
+        chunk(value-chunk),
+        done,
+        entries(batch),
+        matches(match-batch),
+        tables(list&lt;string&gt;),
+        failed(failure),
+        stopped,
+<span class="d">        /// The chunk of a value being put, after the last one, is wanted.</span>
+        next(u64),
+    }
+
+<span class="d">    /// `offset` is where these bytes begin in the value, and `total` the</span>
+<span class="d">    /// value&#x27;s length.</span>
+<span id="protocol-value-chunk"></span>    <span class="k">record</span> value-chunk { offset: u64, total: u64, bytes: list&lt;u8&gt;, more: bool, %stream: u64 }
+<span id="protocol-batch"></span>    <span class="k">record</span> batch { items: list&lt;item&gt;, more: bool, %stream: u64 }
+<span id="protocol-item"></span>    <span class="k">record</span> item { key: list&lt;u8&gt;, value: list&lt;u8&gt; }
+<span id="protocol-match-batch"></span>    <span class="k">record</span> match-batch { items: list&lt;path-match&gt;, more: bool, %stream: u64 }
+<span id="protocol-path-match"></span>    <span class="k">record</span> path-match { key: list&lt;u8&gt;, selected: list&lt;list&lt;u8&gt;&gt; }
+
+<span id="protocol-failure"></span>    <span class="k">variant</span> failure {
+        no-such-table(string),
+        too-large(u64),
+        not-jsonb(list&lt;u8&gt;),
+        bad-path(string),
+        transaction-open,
+        no-transaction,
+<span class="d">        /// `next` of an id that names no stream of this conversation: it was</span>
+<span class="d">        /// read to its end, stopped, or never begun.</span>
+        no-stream(u64),
+<span class="d">        /// As many streams of this conversation are open as kv-storage</span>
+<span class="d">        /// holds: `stop` one, or read one to its end.</span>
+        too-many-streams(u32),
+<span class="d">        /// The value under this key was deleted, or put anew with another</span>
+<span class="d">        /// length, while it was being read in chunks outside a `begin`: what</span>
+<span class="d">        /// has been read of it is of no one value.</span>
+        changed(list&lt;u8&gt;),
+        storage(string),
+    }
+}</code></pre>
+<p><a href="/reference/protocols/">Every protocol</a></p>
+</article>
+<p class="steps"></p>
+<footer>This reference describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>
