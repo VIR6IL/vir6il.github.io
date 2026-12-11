@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arranging windows — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="An arrangement puts several windows side by side, each in a pane of its own, and keeps them together: one tile in the dock, brought to the front and minimised as one.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/" aria-current="page">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="arranging-windows">Arranging windows</h1>
+<p>An <strong>arrangement</strong> puts several windows side by side, each in a pane of its own, and keeps them together: one tile in
+the dock, brought to the front and minimised as one.</p>
+<h2 id="the-five-arrangements">The five arrangements</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Two columns</strong></td>
+<td>two windows side by side</td>
+</tr>
+<tr>
+<td><strong>Three columns</strong></td>
+<td>three side by side</td>
+</tr>
+<tr>
+<td><strong>Two by two</strong></td>
+<td>four, in two rows</td>
+</tr>
+<tr>
+<td><strong>Right split</strong></td>
+<td>one large on the left, two stacked on the right</td>
+</tr>
+<tr>
+<td><strong>Left split</strong></td>
+<td>two stacked on the left, one large on the right</td>
+</tr>
+</tbody>
+</table>
+<p>An arrangement the screen is too small for is greyed out.</p>
+<h2 id="making-one">Making one</h2>
+<ol>
+<li>Open the <a href="/manual/windows/#the-overview">overview</a>.</li>
+<li>Press <strong>New arrangement</strong>, the plus at its lower left, and choose one. It starts with its panes empty.</li>
+<li>Drag a window from the overview onto a pane. Escape during the drag puts it back.</li>
+</ol>
+<p>A window opened while one of the arrangement's windows has the keyboard goes into its first empty pane.</p>
+<h2 id="using-one">Using one</h2>
+<ul>
+<li><strong>The seams</strong> between panes can be dragged, to give one pane more room.</li>
+<li><strong>The titlebars</strong>: with the dock along the top or the bottom, each column's titlebar sits in the dock, over its
+  column.</li>
+<li><strong>Its tile</strong> in the dock shows the arrangement's shape, with its panes filled; pointing at it lists its windows. A
+  press brings the whole arrangement to the front.</li>
+<li><strong>Minimize</strong> on any of its windows minimises the arrangement.</li>
+</ul>
+<h2 id="taking-a-window-out">Taking a window out</h2>
+<ul>
+<li><strong>Maximize</strong> or <strong>Restore</strong> on a window, or dragging its titlebar away, takes it out of its pane: it floats again.</li>
+<li><strong>Close</strong> closes the window and leaves its pane empty. A press on an empty pane opens the overview, to fill it.</li>
+<li><strong>Release</strong>, in the menu of the arrangement's tile, lets every window go.</li>
+</ul>
+<p>An arrangement left empty is gone when you leave the overview.</p>
+<h2 id="apps-beside-chat">Apps beside Chat</h2>
+<p><strong>Chat</strong> can show the apps its agents work in beside its own window, as an arrangement of their own: its titlebar's
+<strong>Show Apps Beside</strong> turns it on and off. It asks for the permission <em>Split session</em> first.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/windows/"><span>Before</span>Windows</a><a class="next" href="/manual/glances/"><span>Next</span>Glances</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lines and answers — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The path comes first, unless you are already at it. The request is one of the things the path can be asked: help lists them. The arguments follow, as the request needs them.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/" aria-current="page">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="lines-and-answers">Lines and answers</h1>
+<h2 id="a-line">A line</h2>
+<pre><code>[name =] [path] request [arguments …] [| step …]
+</code></pre>
+<pre><code>calculator/tape evaluate &quot;2 * 21&quot;
+calculator/tape lines | where kind=value | pick value | first 2
+applications/apps available
+</code></pre>
+<ul>
+<li><strong>The path</strong> comes first, unless you are already at it.</li>
+<li><strong>The request</strong> is one of the things the path can be asked: <code>help</code> lists them.</li>
+<li><strong>The arguments</strong> follow, as the request needs them.</li>
+</ul>
+<h3 id="arguments">Arguments</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Written as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text</td>
+<td>a word, or in quotes: <code>"two words"</code>; inside quotes <code>\n</code>, <code>\t</code>, <code>\"</code> and <code>\\</code></td>
+</tr>
+<tr>
+<td>a number</td>
+<td><code>42</code>, <code>-3</code>, <code>2.5</code>, or <code>0x2a</code></td>
+</tr>
+<tr>
+<td>yes or no</td>
+<td><code>true</code>, <code>false</code></td>
+</tr>
+<tr>
+<td>a list</td>
+<td><code>[notes, "local models"]</code>; an empty one <code>[]</code></td>
+</tr>
+<tr>
+<td>several fields</td>
+<td><code>name="two words" weight=3</code>, in any order, or the values alone in their order, or <code>{ name: "two words", weight: 3 }</code>. A field left out is empty</td>
+</tr>
+<tr>
+<td>something or nothing</td>
+<td><code>none</code>, or the value itself</td>
+</tr>
+<tr>
+<td>one of a few</td>
+<td>its name: <code>right</code>, or with what it carries: <code>error(bad)</code></td>
+</tr>
+</tbody>
+</table>
+<p>A line that does not fit what the path takes is refused before anything is sent, with what did not fit.</p>
+<h3 id="names">Names</h3>
+<p><code>s = notes/documents list</code> keeps the answer under the name <code>s</code>. Later lines use it as <code>$s</code>, and parts of it as
+<code>$s[0].name</code>. <code>$_</code> is always the last answer. <code>names</code> lists what is kept.</p>
+<h3 id="steps">Steps</h3>
+<p>After <code>|</code>, the answer can be shaped before it is shown:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pick f g</code></td>
+<td>keeps the fields <code>f</code> and <code>g</code></td>
+</tr>
+<tr>
+<td><code>where f=v</code>, <code>where f!=v</code></td>
+<td>keeps the rows whose field <code>f</code> is, or is not, <code>v</code></td>
+</tr>
+<tr>
+<td><code>sort f</code>, <code>sort f desc</code></td>
+<td>orders the rows by <code>f</code></td>
+</tr>
+<tr>
+<td><code>first</code>, <code>first 5</code></td>
+<td>keeps the first row, or the first five</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>how many rows there are</td>
+</tr>
+<tr>
+<td><code>copy</code></td>
+<td>copies the answer, and ends the line</td>
+</tr>
+</tbody>
+</table>
+<p><code>copy</code> alone copies the last answer; <code>copy s</code>, what <code>s</code> holds.</p>
+<h2 id="an-answer">An answer</h2>
+<p>Each answer is a block under the line that asked it:</p>
+<ul>
+<li><strong>a table</strong>, with a heading row and numbers aligned to the right; an empty cell is <code>—</code>, a table with nothing in it
+  says <code>no rows</code>;</li>
+<li><strong>a record</strong>, one field to a line;</li>
+<li><strong>a refusal</strong>, its first line beginning with <code>!</code>, in a sentence that says why.</li>
+</ul>
+<p>An answer that takes longer than a second and a half says <code>running…</code>, and arrives when it comes.</p>
+<h3 id="long-answers">Long answers</h3>
+<p>A long answer comes in parts. The terminal asks for each part itself, and the block grows as they arrive: there is
+nothing to page through. <strong>Ctrl+C</strong> stops it, and what had come stays.</p>
+<p>Some requests keep running and say what happens as it happens, such as <code>vir6il/logs follow</code>. Ctrl+C ends them.</p>
+<h3 id="long-work">Long work</h3>
+<p>Installing, updating and other long work show a bar as they go: what it is, the step, and how far.</p>
+<pre><code>Installing notes — downloading
+████░░░░ 3.1 of 8.0 MiB
+</code></pre>
+<p>While work runs, a line under the top of the screen says <strong>Running</strong>, with its bar. <strong>F9</strong> shows every piece of work
+that runs, <strong>F8</strong> the next one.</p>
+<p>When it ends, the line above the prompt says so: <strong>Done</strong>, <strong>Failed</strong>, or <strong>Done while you were away</strong> if you had left
+the terminal meanwhile. Enter, Escape or Space puts the line away.</p>
+<p>Ctrl+C on running work stops following it, but the work goes on. Leaving the terminal leaves it going, too: its end is
+told the next time you come.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/the-terminal/"><span>Before</span>The terminal</a><a class="next" href="/manual/sessions-menus-and-keys/"><span>Next</span>Sessions, menus and keys</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

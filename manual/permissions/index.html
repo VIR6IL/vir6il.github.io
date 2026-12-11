@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permissions — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="An app reaches nothing of yours until it is allowed: not your location, not the camera, not another app&#x27;s things. It asks the first time it needs something, and you say for how long.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/" aria-current="page">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="permissions">Permissions</h1>
+<p>An app reaches nothing of yours until it is allowed: not your location, not the camera, not another app's things. It
+asks the first time it needs something, and you say for how long.</p>
+<h2 id="when-an-app-asks">When an app asks</h2>
+<p>The question comes over the app's window: <em>Allow Recorder to record audio?</em> When an app wants another app's things,
+the question names both apps. Under it stand what the permission is, in one sentence, and the app's own reason, in
+quotes: <em>Recorder says: “…”</em></p>
+<p>That window cannot be used until you answer; the rest of the desktop can. The question waits while you are elsewhere,
+and is not shown over the lock screen, the overview or the launcher.</p>
+<table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>How long it lasts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>While using the app</strong></td>
+<td>while the app has a window open. Open again later, it is not asked again.</td>
+</tr>
+<tr>
+<td><strong>Only this time</strong></td>
+<td>until the app's last window closes; then it is forgotten, and the app asks again next time.</td>
+</tr>
+<tr>
+<td><strong>Don’t allow</strong></td>
+<td>the app may ask once more, next time; it then says <em>You didn’t allow this before.</em> A second no is kept, and the app is no longer asked.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Escape</strong> puts the question away, and nothing is kept: the app is refused this once.</p>
+<p>An app is never allowed something <em>all the time</em> from the question. That is said only in <strong>Settings › Permissions</strong>,
+where you see what it means.</p>
+<h2 id="settings-permissions">Settings › Permissions</h2>
+<p>Everything you allowed and refused is in <strong>Settings › Permissions</strong>, in five tabs.</p>
+<h3 id="apps">Apps</h3>
+<p>Every app, with how much it is allowed: <em>2 allowed</em>, <em>Nothing allowed</em>. A press on one opens its page: each permission
+with its sentence and the app's reason, and a choice:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ask</strong></td>
+<td>the app asks the next time it needs it</td>
+</tr>
+<tr>
+<td><strong>Allowed while in use</strong></td>
+<td>as <em>While using the app</em></td>
+</tr>
+<tr>
+<td><strong>Allowed all the time</strong></td>
+<td>also when none of its windows is open: <em>Scripts can use this when you are not using it.</em></td>
+</tr>
+<tr>
+<td><strong>Not allowed</strong></td>
+<td>refused, and not asked</td>
+</tr>
+<tr>
+<td><strong>Allowed this time</strong></td>
+<td>shown only while such an answer stands</td>
+</tr>
+</tbody>
+</table>
+<p>Below them, <strong>Special access</strong> holds switches for what no app asks for at the screen: showing a glance, showing a
+website's glance, drawing over other apps. And <strong>Keep permissions when unused</strong> exempts the app from
+<a href="#unused-apps">the lapse</a>.</p>
+<h3 id="taking-a-permission-back">Taking a permission back</h3>
+<p>Choose <strong>Ask</strong> or <strong>Not allowed</strong>. For an app that is running, the change may wait for its restart: the row says
+<em>Applies when Notes restarts. Until then it keeps what it had.</em>, and a sheet asks once:</p>
+<blockquote>
+<p><strong>Restart Notes?</strong> Notes is running, and keeps what it was allowed until it restarts. Restarting closes its windows
+and opens them again. What is not saved in them is lost.</p>
+</blockquote>
+<p><strong>Restart</strong> does it now; <strong>Keep Running</strong> (or Escape) leaves it as it is until it next starts. The app's page
+then says it <em>is running with what it was allowed before</em>, with a <strong>Restart</strong> button.</p>
+<h3 id="permissions_1">Permissions</h3>
+<p>The same, by permission: Camera, Microphone, Screen capture and the rest, each with how many apps are allowed it. A press on
+one lists the apps by their answer. Permissions nothing on this machine uses yet are folded away under <em>Not on this
+device yet</em>.</p>
+<h3 id="between-apps">Between apps</h3>
+<p>What each app may open of another app's things: a box for each app whose things are opened, <em>Of Notes</em>, with a line
+for every app that may open them.</p>
+<h3 id="unused-apps">Unused apps</h3>
+<p>On a machine with the desktop installed, what you allowed an app at its question is taken back after <strong>90 days</strong>
+without using the app. The app asks again when it needs it. Refusals, special access and apps marked <em>Keep
+permissions when unused</em> are left alone. The tab lists what was taken back, and when, with <strong>Allow again</strong>; its switch
+<strong>Take back permissions of unused apps</strong> turns the lapse off.</p>
+<h3 id="recent-decisions">Recent decisions</h3>
+<p>The <a href="/manual/words/#trail">trail</a> of the last 30 days, and <strong>Earlier</strong> for the rest: <em>You allowed Recorder microphone while
+in use</em>, <em>Recorder’s camera for one time ended</em>, <em>Removed from Scripts because it wasn’t used: …</em>. Each line says who
+decided: you, an administrator, the operator, or the system.</p>
+<p>It ends with <em>The record of decisions is intact.</em> vir6il checks the record each time it is shown; a record changed
+behind its back is said, with the entry where it was changed. Decisions are kept for 400 days.</p>
+<h2 id="decided-for-everyone">Decided for everyone</h2>
+<p>A few permissions are not yours to give, such as what may run while nobody is signed in. Their row says <em>Allowed by
+the operator</em>, or <em>Not allowed; the operator decides</em>.</p>
+<h2 id="the-camera-the-microphone-and-the-screen">The camera, the microphone and the screen</h2>
+<p><strong>The camera and the microphone</strong> are asked for like any permission, but only by an app whose window is in front:
+<em>Allow Recorder to use your camera and microphone?</em> The answer is <strong>While using the app</strong> or <strong>Only this time</strong>. A
+website in the Browser is asked for by its own name, <em>Allow example.com to use your camera?</em>, with <em>In Browser.</em> under
+it.</p>
+<p><strong>The screen</strong> is never given for good. Each time an app records it, you show it there and then what to record: the
+whole screen, the window you click, or the area you drag over. <strong>Cancel</strong> or <strong>Escape</strong> records nothing. In Settings,
+the only choices for it are <em>Ask</em> and <em>Not allowed</em>.</p>
+<p>While something is recorded, the app's square in the dock has a red outline, and its menu stops it: <em>Stop sharing the
+screen</em>, <em>Stop the camera</em>, <em>Stop the microphone</em> and the like. Closing the window or the page stops it too.</p>
+<h2 id="scripts-that-run-on-their-own">Scripts that run on their own</h2>
+<p>A script with a trigger runs when no window of Scripts is open, so what it reaches must be allowed <em>all the time</em>.
+Scripts asks for exactly that, when you set the trigger or deploy the script:</p>
+<blockquote>
+<p><strong>Allow Scripts to open Notes’s Your notes all the time?</strong> Scripts asks this for what it does when none of its
+windows is open: at a time you set, or when you sign in. You can take it back in Settings › Permissions.</p>
+</blockquote>
+<p><strong>Allow All the Time</strong> or <strong>Don’t Allow</strong>. A yes is an ordinary <em>Allowed all the time</em> row in Settings.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/your-things/"><span>Before</span>Your things, without files</a><a class="next" href="/manual/keys-and-gestures/"><span>Next</span>Keys and gestures</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

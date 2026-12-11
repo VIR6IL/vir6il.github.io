@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Every window belongs to an app, and is a page drawn by vir6il&#x27;s own build of WebKit.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/" aria-current="page">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="windows">Windows</h1>
+<p>Every window belongs to an app, and is a page drawn by vir6il's own build of WebKit.</p>
+<h2 id="the-titlebar">The titlebar</h2>
+<p>From left to right: the <strong>window's menu</strong> (the circle), the app's mark and the window's title, then <strong>Minimize</strong>,
+<strong>Maximize</strong> and <strong>Close</strong>.</p>
+<ul>
+<li><strong>Moving</strong>: drag the titlebar.</li>
+<li><strong>Maximising</strong>: the Maximize button, or a double-click on the titlebar; the same again restores it. A maximised window
+  fills the screen beside the dock. Dragging its titlebar out of the dock restores it.</li>
+<li><strong>Resizing</strong>: drag just outside the window's edge or corner.</li>
+<li><strong>Closing</strong>: the Close button. If the page has changes it may lose, it asks first: <strong>Leave this page?</strong>, with
+  <strong>Stay</strong> and <strong>Leave</strong>. Enter and Escape both stay.</li>
+</ul>
+<p>There is no full screen in this release.</p>
+<h2 id="the-windows-menu">The window's menu</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>New window</strong></td>
+<td>another window of the app, for apps that have more than one</td>
+</tr>
+<tr>
+<td>the app's own</td>
+<td>what the app puts there</td>
+</tr>
+<tr>
+<td><strong>Zoom</strong></td>
+<td>smaller, actual size, larger</td>
+</tr>
+<tr>
+<td><strong>Tint</strong></td>
+<td>the window's colour: kept for the whole app or for this page, light or dark or as the system is, and the colours to choose from</td>
+</tr>
+<tr>
+<td><strong>Show Glance</strong></td>
+<td>the app's <a href="/manual/glances/">glance</a> in the dock, where the app has one</td>
+</tr>
+<tr>
+<td><strong>Show Inspector</strong>, <strong>Show Its Log</strong></td>
+<td>the app in Inspector, and what it wrote; where Inspector is installed</td>
+</tr>
+<tr>
+<td><strong>Minimize</strong>, <strong>Maximize</strong>, <strong>Close</strong></td>
+<td>as in the titlebar</td>
+</tr>
+</tbody>
+</table>
+<h2 id="which-window-is-in-front">Which window is in front</h2>
+<p>A press on a window behind another brings it to the front, and is a press on its page too. With a finger, on a touch
+screen, the first touch only brings the window to the front: touch it again to use it.</p>
+<p>A press on a window's tile in the dock brings it to the front as well.</p>
+<h2 id="sheets">Sheets</h2>
+<p>Some choices come as a <strong>sheet</strong> over the window they are for, below its titlebar: picking something from the
+Library, sharing into it, an agent's change waiting for your yes. The window's titlebar moves both; a press on the
+window brings the sheet forward; minimising the window minimises the sheet with it.</p>
+<p>A <a href="/manual/permissions/">permission</a> an app asks for comes over its window, too, and the window cannot be used until it is
+answered.</p>
+<h2 id="the-overview">The overview</h2>
+<p>The overview shows all your windows at once, the minimised ones too, each with its title. It opens with:</p>
+<ul>
+<li>the overview's square, at the end of the dock;</li>
+<li>on a touch screen, three fingers swiped up;</li>
+<li>the hot corner at the dock's end, if you switched hot corners on.</li>
+</ul>
+<p>A press on a window brings it to the front and leaves the overview. A press on the background, the <strong>Overview</strong> button
+or <strong>Escape</strong> leaves it as it was.</p>
+<p>The overview is also where windows are <a href="/manual/arranging-windows/">arranged</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/launcher-and-dock/"><span>Before</span>The launcher and the dock</a><a class="next" href="/manual/arranging-windows/"><span>Next</span>Arranging windows</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your things, without files — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="vir6il&#x27;s desktop has no files and no folders. What you make stays in the app you made it in, its room: a note in Notes, a picture in Pixels, a recording in Recorder. You find it there, or in the Libra">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/" aria-current="page">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/updates/">Updates</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="your-things-without-files">Your things, without files</h1>
+<p>vir6il's desktop has no files and no folders. What you make stays in the app you made it in, its
+<a href="/manual/words/#room">room</a>: a note in Notes, a picture in Pixels, a recording in Recorder. You find it there, or in the
+<strong>Library</strong>, which shows every room's things together.</p>
+<h2 id="categories">Categories</h2>
+<p>An item has one room, and any number of <a href="/manual/words/#category">categories</a>: labels you give it. Nothing is put <em>into</em>
+a category. Opening one shows the items that have it, and deleting one leaves its items where they are.</p>
+<p>There are two kinds:</p>
+<ul>
+<li><strong>An app's own categories</strong>, in its side panel. There you make them, and with <strong>Edit…</strong>, <strong>Move…</strong> and <strong>Delete…</strong>
+  rename, move under another, or delete them; drag them to change their order. Deleting one says first how many items
+  will have no category left.</li>
+<li><strong>Shared categories</strong>, one tree for every app. They are made and changed in the Library. In an app's side panel a
+  shared one says <em>Managed in the Library</em>, and an app lists only the shared categories its own items have. A shared
+  category carries a mark that says so.</li>
+</ul>
+<h3 id="giving-an-item-a-category">Giving an item a category</h3>
+<p>Select the item, and press <strong>Assign</strong> in the footer. <strong>Add to a category</strong> lists the room's own categories under
+<strong>Categories</strong> and the shared ones under <strong>Shared</strong>. Each tick is kept at once.</p>
+<p>At its foot, a new category is made there and then: a name, a colour if you like, and <strong>Shared</strong> for a shared one.
+Under a shared category, a new one is always shared.</p>
+<h2 id="the-library">The Library</h2>
+<p>The Library opens with <strong>Rooms</strong>, your apps and websites that keep things, and then the shared <strong>Categories</strong>. It lists
+no items until you choose:</p>
+<ul>
+<li><strong>A press on a room or a category</strong> narrows the list to it. A press on another narrows further; the heading says
+  what you chose, <em>Notes + Taxes</em>. <strong>Back</strong> steps back.</li>
+<li><strong>Search</strong>: <em>Search everywhere</em> at the top, <em>Search in …</em> once you narrowed. Each room decides what of its
+  things a search finds.</li>
+<li><strong>Each room answers for itself.</strong> Its part of the list says <em>Still answering…</em> until it does, and <em>This room did
+  not answer</em> if it does not; a slow app holds up no other.</li>
+</ul>
+<p>An item shows its name, when it changed, and its categories. An archive (a zip) opens like a folder; what is in it
+can be read, not changed.</p>
+<h3 id="an-item">An item</h3>
+<p>Select it to see it, and the footer offers:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Open in Notes</strong>, <strong>Open in Pixels</strong>, …</td>
+<td>opens it in the app that keeps it, where that app can open it</td>
+</tr>
+<tr>
+<td><strong>Rename</strong></td>
+<td>a new name; Enter keeps it, Escape leaves the name</td>
+</tr>
+<tr>
+<td><strong>Assign</strong></td>
+<td>its categories</td>
+</tr>
+<tr>
+<td><strong>Delete</strong></td>
+<td>asks first: <em>Press again to delete it.</em> It is deleted in its room.</td>
+</tr>
+<tr>
+<td><strong>Take back from the website</strong></td>
+<td>for an item a website was given to write: it can no longer write it without asking</td>
+</tr>
+</tbody>
+</table>
+<h3 id="shared-categories">Shared categories</h3>
+<ul>
+<li><strong>New Category…</strong>, in the Library's window menu, makes a shared category, at the top or under the one you are in.</li>
+<li>A shared category has <strong>Edit…</strong>, <strong>Move…</strong> and <strong>Delete…</strong>. Moving it moves everything under it.</li>
+<li><strong>Deleting a shared category</strong> takes it from no item. Each app that used it keeps it as its own category, and the
+  question says which apps, and for how many items.</li>
+<li><strong>Make shared…</strong>, on an app's own category, puts it in the shared tree, with everything under it, for every app that
+  uses it.</li>
+</ul>
+<h2 id="pick-bringing-something-in">Pick: bringing something in</h2>
+<p>Where an app takes something from another, it opens <strong>Pick for</strong> <em>the app</em>: the Library, showing only what that app can
+take. A press ticks an item, or several where the app takes several; a double-click picks at once. <strong>Pick</strong> or
+<strong>Cancel</strong>.</p>
+<p>You meet it in, for example:</p>
+<ul>
+<li>Notes: <strong>Insert Image</strong>, <em>Pick a File…</em>;</li>
+<li>Pixels: <em>New from Image…</em>, a new <em>Image…</em> layer, <em>Import Fonts…</em>;</li>
+<li>Vectors: <em>Place Picture…</em>, <em>Import Fonts…</em>;</li>
+<li>Scripts: a picture field's <em>Choose…</em>;</li>
+<li>the Browser: a website's file field.</li>
+</ul>
+<p><strong>A picture or a drawing</strong> picked for an app that takes another kind is made into one: <strong>Format</strong> (SVG, PNG, JPEG or
+PDF), <strong>Width</strong>, <strong>Height</strong>, <strong>Resolution</strong>, <strong>Quality</strong>. The choice is remembered for each app. While it is made, a
+bar shows how far it is, and <strong>Cancel</strong> stops it.</p>
+<p><strong>A note with a table</strong> can be given as it is, or as <strong>CSV</strong>: under <em>Table</em>, choose which of its tables. It arrives as
+<em>name</em>.csv.</p>
+<h2 id="share-sending-something-out">Share: sending something out</h2>
+<p>There are two kinds of Share.</p>
+<h3 id="into-a-room">Into a room</h3>
+<p><strong>Share…</strong> in Pixels and Vectors, <strong>Share</strong> in Recorder, and <strong>every download</strong> in the Browser open <strong>Share from</strong> <em>the
+app</em>: the rooms that take this kind of thing. Choose one, give it a <strong>Name</strong>, add categories with <strong>Add to a
+category</strong>, and press <strong>Share here</strong>. A copy is kept there.</p>
+<p>In a website's room, a name already there turns the button into <strong>Replace…</strong>: press it again to replace.</p>
+<p><strong>Cancel</strong>, on a download, drops the download.</p>
+<h3 id="to-an-app">To an app</h3>
+<p><strong>Share Page…</strong> in the Browser, <strong>Share Link…</strong> and <strong>Share Page…</strong> in a website's right-click menu, <strong>Share…</strong> under
+a picture in the terminal, and Scripts' sharing of a script open a menu: <strong>Copy</strong> first, then each app that takes this
+kind of thing, then your scripts that take it.</p>
+<p>The app you choose opens a window with it:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notes</td>
+<td>a new note</td>
+</tr>
+<tr>
+<td>Pixels</td>
+<td>a new layer in the picture shown, or a new picture</td>
+</tr>
+<tr>
+<td>Vectors</td>
+<td>a new layer in the drawing shown, or a new drawing</td>
+</tr>
+<tr>
+<td>Recorder</td>
+<td>as if pasted</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>a new script, <em>Not deployed</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="copy-and-paste">Copy and paste</h2>
+<p>A right-click on text or a picture offers <strong>Cut</strong>, <strong>Copy</strong>, <strong>Paste</strong>, <strong>Paste as Plain Text</strong> and <strong>Select All</strong>;
+the usual keys work as well. Text, pictures, tables and links are carried.</p>
+<p>A copy lasts while the window it came from is open. Close that window, and there is nothing to paste.</p>
+<p>Dragging something from one app's window into another's is not possible in this release.</p>
+<h2 id="websites">Websites</h2>
+<p>A website's file field opens <strong>Pick</strong>: what you pick is made into a file for the website, a drawing as PDF unless you
+choose otherwise. A download comes the other way, through <strong>Share</strong>: you choose the room to keep it in.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/glances/"><span>Before</span>Glances</a><a class="next" href="/manual/permissions/"><span>Next</span>Permissions</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</footer>
+</main>
+</div>
+</body>
+</html>
