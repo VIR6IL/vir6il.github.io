@@ -191,6 +191,27 @@
   }
   .actions a:hover { text-decoration: underline; }
   a { color: var(--accent); }
+  /* The desktop itself (scripts/site-shots.py), wider than the text where the screen allows,
+     in the reader's own appearance. */
+  .hero {
+    width: min(68rem, calc(100vw - 2rem));
+    margin: 0 0 3rem 50%;
+    transform: translateX(-50%);
+  }
+  .hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.28);
+  }
+  .hero figcaption {
+    margin: 0.75rem 0 0;
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.9rem;
+  }
   .foot {
     margin: 2.5rem 0 0;
     padding: 1.25rem 0 0;
@@ -241,6 +262,15 @@
       <li><a href="/reference/">The Reference</a></li>
     </ul>
   </section>
+
+  <figure class="hero">
+    <picture>
+      <source srcset="shots/home-light.webp" media="(prefers-color-scheme: light)">
+      <img src="shots/home-dark.webp" width="1440" height="900"
+        alt="vir6il's desktop: the dock along the top, and three windows side by side, the Browser showing the Manual on the left, and Notes and Calculator stacked on the right.">
+    </picture>
+    <figcaption>The Browser with the Manual, Notes and Calculator, in one arrangement.</figcaption>
+  </figure>
 
   <ul class="features">
     <li>

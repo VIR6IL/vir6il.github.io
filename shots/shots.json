@@ -1,0 +1,34 @@
+{
+  "arrangements": {
+    "height": 68,
+    "width": 390
+  },
+  "calculator": {
+    "height": 688,
+    "width": 960
+  },
+  "home": {
+    "height": 900,
+    "width": 1440
+  },
+  "launcher": {
+    "height": 380,
+    "width": 480
+  },
+  "launcher-foot": {
+    "height": 48,
+    "width": 480
+  },
+  "notes": {
+    "height": 688,
+    "width": 960
+  },
+  "overview": {
+    "height": 900,
+    "width": 1440
+  },
+  "terminal-asks": {
+    "height": 153,
+    "width": 616
+  }
+}

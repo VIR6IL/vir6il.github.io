@@ -166,6 +166,21 @@ blockquote {
   border-radius: 0 10px 10px 0;
 }
 blockquote p { margin: 0.3rem 0; }
+/* A screenshot (scripts/site-shots.py): a window keeps its own rounded
+   corners, a whole screen gets them here. */
+figure.shot { margin: 1.6rem 0; }
+figure.shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+figure.shot figcaption {
+  margin-top: 0.5rem;
+  color: var(--dim);
+  font-size: 0.9rem;
+  max-width: 42rem;
+}
 kbd {
   font: 0.82em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   padding: 0.15em 0.4em;
