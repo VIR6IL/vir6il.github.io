@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licences — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="vir6il is not open source yet. We plan to open its source under a licence that lets anyone read it from the start, and that becomes an open-source licence after a set time.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+<h2>About vir6il</h2><ul>
+<li><a href="/manual/release-notes/">Release notes</a></li>
+<li><a href="/manual/privacy/">Privacy</a></li>
+<li><a href="/manual/licences/" aria-current="page">Licences</a></li>
+<li><a href="/manual/third-party/">Third-party notices</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="licences">Licences</h1>
+<h2 id="vir6ils-own">vir6il's own</h2>
+<p>vir6il is not open source yet. We plan to open its source under a licence that lets anyone read it from
+the start, and that becomes an open-source licence after a set time.</p>
+<p>The terms vir6il itself is offered under will be published here with the first release.</p>
+<p>The apps' pages, and the apps written in TypeScript and in Python, are in the catalog as they were
+written, so their source can be read there. They are vir6il's own, under the same terms.</p>
+<h2 id="others-work">Others' work</h2>
+<p>vir6il is built on open-source software, and each piece keeps its own licence.
+<a href="/manual/third-party/">Third-party notices</a> names every piece that ships with vir6il and gives the text of its
+licence.</p>
+<p>What Fedora installs for vir6il, such as GStreamer, PipeWire and Mesa, comes from Fedora's own
+repositories, under its own licences, as Fedora ships it.</p>
+<p>No AI model ships with vir6il. <a href="/manual/agents/">Agents</a> offers to download two: Qwen3 4B Instruct and
+Qwen3-VL 4B Instruct, both under the Apache License 2.0. A model downloaded from somewhere else comes with
+its own licence.</p>
+<h2 id="webkit">WebKit</h2>
+<p><code>webkit.app</code> carries WPE WebKit 2.54.3, which we build with our changes. WebKit is under
+the GNU Lesser General Public License: version 2.1, and version 2 for some of its parts. That licence lets
+anyone change WebKit and use their own build in its place. Its source, as we build it, is made of four
+parts:</p>
+<ul>
+<li>WPE WebKit's release, as wpewebkit.org publishes it;</li>
+<li>libwebrtc and dav1d, from WebKit's own repository at the release's tag;</li>
+<li>our changes, one patch each;</li>
+<li>the script that builds them together.</li>
+</ul>
+<p>Where it can be downloaded will be published here with the first release.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/privacy/"><span>Before</span>Privacy</a><a class="next" href="/manual/third-party/"><span>Next</span>Third-party notices</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.<br><a href="/manual/release-notes/">Release notes</a> · <a href="/manual/privacy/">Privacy</a> · <a href="/manual/licences/">Licences</a> · <a href="/manual/third-party/">Third-party notices</a></footer>
+</main>
+</div>
+</body>
+</html>

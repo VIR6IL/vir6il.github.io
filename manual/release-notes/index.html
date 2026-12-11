@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release notes — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="The first release of vir6il: a beta, for Fedora 45 on x8664. What it is, where it runs, and what it does not do yet: This release.">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+<h2>About vir6il</h2><ul>
+<li><a href="/manual/release-notes/" aria-current="page">Release notes</a></li>
+<li><a href="/manual/privacy/">Privacy</a></li>
+<li><a href="/manual/licences/">Licences</a></li>
+<li><a href="/manual/third-party/">Third-party notices</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="release-notes">Release notes</h1>
+<h2 id="vir6il-0219">vir6il 0.2.19</h2>
+<p>The first release of vir6il: a beta, for <strong>Fedora 45</strong> on <strong>x86_64</strong>. What it is, where it runs, and what it does not do
+yet: <a href="/manual/this-release/">This release</a>.</p>
+<h3 id="what-is-in-it">What is in it</h3>
+<ul>
+<li><strong>The <code>vir6il</code> command</strong>, which enters vir6il's terminal and its desktop, and seals a server or a desktop so that
+  whoever logs in reaches vir6il and nothing else (<a href="/manual/install/">Install vir6il</a>, <a href="/manual/sealing/">Sealing</a>).</li>
+<li><strong>The desktop</strong>: its windows and arrangements, the launcher and the dock, glances, the Library, Pick and Share,
+  permissions (<a href="/manual/signing-in-and-out/">The desktop</a>).</li>
+<li><strong>The terminal</strong>, at the machine, over ssh and as an app, speaking to every app's paths
+  (<a href="/manual/the-terminal/">The terminal</a>).</li>
+<li><strong>The apps</strong> below, from vir6il's catalog: those a desktop comes with, and the rest from Applications
+  (<a href="/manual/the-apps/">The apps</a>).</li>
+<li><strong>Scripts and agents</strong>, which speak to apps as the terminal does (<a href="/manual/scripts/">Scripts</a>, <a href="/manual/agents/">Agents</a>).</li>
+<li><strong>Administering from inside vir6il</strong>: people, the machine, updates, and what happened
+  (<a href="/manual/people/">People</a>).</li>
+</ul>
+<h3 id="versions">Versions</h3>
+<p>vir6il 0.2.19, built for Fedora 45, x86_64. Each app's build, as this release publishes it:</p>
+<h4 id="apps">Apps</h4>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Id</th>
+<th>Build</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Launcher</td>
+<td><code>launcher</code></td>
+<td>2.4.7</td>
+<td>Shows every installed app and launches the one you pick</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td><code>browser</code></td>
+<td>2.13.2</td>
+<td>Web browser</td>
+</tr>
+<tr>
+<td>Terminal</td>
+<td><code>terminal</code></td>
+<td>2.4.26</td>
+<td>Where a person types to the system: requests of the protocols apps speak, and text apps</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td><code>settings</code></td>
+<td>1.8.32</td>
+<td>The system's settings: display, keyboard, appearance, network and more</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td><code>applications</code></td>
+<td>1.9.7</td>
+<td>Find, install, update and remove apps</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td><code>activity</code></td>
+<td>1.2.3</td>
+<td>What runs, what it holds and what it costs</td>
+</tr>
+<tr>
+<td>Library</td>
+<td><code>library</code></td>
+<td>1.10.2</td>
+<td>Every room's items, and the categories shared between them</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td><code>notes</code></td>
+<td>2.15.3</td>
+<td>Markdown notes, in categories, with the images they use</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td><code>clock</code></td>
+<td>1.1.8</td>
+<td>World time, timers and stopwatches</td>
+</tr>
+<tr>
+<td>Calculator</td>
+<td><code>calculator</code></td>
+<td>2.0.0</td>
+<td>A printing calculator: a tape, and a register of variables and functions</td>
+</tr>
+<tr>
+<td>Pixels</td>
+<td><code>pixels</code></td>
+<td>1.10.8</td>
+<td>Pictures in layers, painted by a person and by an agent working with them</td>
+</tr>
+<tr>
+<td>Vectors</td>
+<td><code>vectors</code></td>
+<td>0.9.3</td>
+<td>Drawings in SVG, in layers, that an agent can work in with you</td>
+</tr>
+<tr>
+<td>Machine</td>
+<td><code>machine</code></td>
+<td>1.10.7</td>
+<td>This machine as vir6il sees it: its system, its devices, and what is installed on it</td>
+</tr>
+<tr>
+<td>Login</td>
+<td><code>login</code></td>
+<td>1.5.2</td>
+<td>Signs people in to this device, and locks its screen</td>
+</tr>
+<tr>
+<td>Agents</td>
+<td><code>agents</code></td>
+<td>3.2.14</td>
+<td>Runs models, here and elsewhere, and lets them act through what apps speak, asking first</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td><code>chat</code></td>
+<td>1.2.5</td>
+<td>Threads with agents: what you write, what they answer, and what they ran</td>
+</tr>
+<tr>
+<td>Recorder</td>
+<td><code>recorder</code></td>
+<td>1.15.1</td>
+<td>Screenshots and recordings of the screen, a window, an area, the camera and the microphone</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td><code>scripts</code></td>
+<td>0.19.19</td>
+<td>Scripts in TypeScript, written, kept, approved and run, each a path that answers in a protocol of its own</td>
+</tr>
+<tr>
+<td>Inspector</td>
+<td><code>inspect</code></td>
+<td>1.0.36</td>
+<td>What every app logs, serves, fetches and runs, in WebKit's Web Inspector</td>
+</tr>
+</tbody>
+</table>
+<h4 id="vir6ils-own-parts">vir6il's own parts</h4>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Id</th>
+<th>Build</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App Storage</td>
+<td><code>app-storage</code></td>
+<td>2.1.1</td>
+<td>The content store: every installed package, and each app's own package, read-only</td>
+</tr>
+<tr>
+<td>Blob Storage</td>
+<td><code>blob-storage</code></td>
+<td>3.0.1</td>
+<td>Every app's deduplicated bulk data — images first — by content hash, each app with indexes of its own</td>
+</tr>
+<tr>
+<td>Key-Value Storage</td>
+<td><code>kv-storage</code></td>
+<td>3.0.1</td>
+<td>Per-app key-value files, backed by redb</td>
+</tr>
+<tr>
+<td>SQLite Storage</td>
+<td><code>sqlite-storage</code></td>
+<td>2.0.1</td>
+<td>Per-app SQLite databases</td>
+</tr>
+<tr>
+<td>Net Service</td>
+<td><code>net-service</code></td>
+<td>2.2.1</td>
+<td>HTTP fetch and route registration for apps</td>
+</tr>
+<tr>
+<td>WebKit</td>
+<td><code>webkit</code></td>
+<td>2.5.4</td>
+<td>Hosts JavaScript and TypeScript apps as pages in headless WPE WebKit web processes</td>
+</tr>
+<tr>
+<td>Python 3</td>
+<td><code>python3</code></td>
+<td>1.0.2</td>
+<td>Hosts Python guest apps in CPython, each in a confined process</td>
+</tr>
+<tr>
+<td>Patina</td>
+<td><code>patina</code></td>
+<td>1.0.1</td>
+<td>Procedural surfaces — wood, stone, weathered metal, terrain, fabric and labyrinths — generated from a seed</td>
+</tr>
+<tr>
+<td>Derive</td>
+<td><code>derive</code></td>
+<td>1.6.1</td>
+<td>The exchange's derivations: Markdown and typed tables made from the HTML a page wrote, in a sandbox</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td><code>layout</code></td>
+<td>1.1.0</td>
+<td>Reads a protocol written in WIT and answers how its types lie in a message: what a script's protocol becomes, as a bundle's does when it is packaged</td>
+</tr>
+<tr>
+<td>Script Runner</td>
+<td><code>runner</code></td>
+<td>2.0.1</td>
+<td>Runs a script for Scripts, one run an instance, and asks nothing but through Scripts</td>
+</tr>
+<tr>
+<td>Script Runs</td>
+<td><code>runs</code></td>
+<td>1.0.2</td>
+<td>What your scripts wrote while they ran, followed as they go and kept for a week</td>
+</tr>
+<tr>
+<td>Desktop</td>
+<td><code>desktop</code></td>
+<td>2.45.11</td>
+<td>Wayland compositor, window frames, dock and overview</td>
+</tr>
+<tr>
+<td>Local Models</td>
+<td><code>llama</code></td>
+<td>2.0.0</td>
+<td>Runs language models on this machine, for Agents, and reaches nothing else</td>
+</tr>
+</tbody>
+</table>
+<h3 id="known-limits">Known limits</h3>
+<p>What this beta does not do yet is in <a href="/manual/this-release/#known-limits">This release</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/reporting-a-problem/"><span>Before</span>Reporting a problem</a><a class="next" href="/manual/privacy/"><span>Next</span>Privacy</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.<br><a href="/manual/release-notes/">Release notes</a> · <a href="/manual/privacy/">Privacy</a> · <a href="/manual/licences/">Licences</a> · <a href="/manual/third-party/">Third-party notices</a></footer>
+</main>
+</div>
+</body>
+</html>

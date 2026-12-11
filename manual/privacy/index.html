@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — vir6il's Manual</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="vir6il has no account with us, sends us nothing and counts nothing. What leaves the machine leaves because someone did something: you, another person on the machine, or an administrator. This page say">
+<link rel="icon" type="image/svg+xml" href="/vir6il.svg">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/vir6il.svg" alt="" width="32" height="32"><span>vir6il</span></a>
+  <span class="tabs"><a href="/manual/" aria-current="true">Manual</a><a href="/reference/">Reference</a></span>
+  <a class="to-contents" href="#contents">Contents</a>
+</header>
+<div class="frame">
+<nav class="contents" id="contents" aria-label="Contents">
+<h2>Start here</h2><ul>
+<li><a href="/manual/">Welcome to vir6il</a></li>
+<li><a href="/manual/this-release/">This release</a></li>
+<li><a href="/manual/words/">Words</a></li>
+</ul>
+<h2>Installing</h2><ul>
+<li><a href="/manual/before-you-install/">Before you install</a></li>
+<li><a href="/manual/install/">Installing</a></li>
+<li><a href="/manual/entering/">Entering vir6il</a></li>
+<li><a href="/manual/sealing/">Sealing</a></li>
+<li><a href="/manual/removing/">Removing vir6il</a></li>
+</ul>
+<h2>The desktop</h2><ul>
+<li><a href="/manual/signing-in-and-out/">Signing in and out</a></li>
+<li><a href="/manual/launcher-and-dock/">The launcher and the dock</a></li>
+<li><a href="/manual/windows/">Windows</a></li>
+<li><a href="/manual/arranging-windows/">Arranging windows</a></li>
+<li><a href="/manual/glances/">Glances</a></li>
+<li><a href="/manual/your-things/">Your things, without files</a></li>
+<li><a href="/manual/permissions/">Permissions</a></li>
+<li><a href="/manual/keys-and-gestures/">Keys and gestures</a></li>
+</ul>
+<h2>The terminal</h2><ul>
+<li><a href="/manual/the-terminal/">The terminal</a></li>
+<li><a href="/manual/lines-and-answers/">Lines and answers</a></li>
+<li><a href="/manual/sessions-menus-and-keys/">Sessions, menus and keys</a></li>
+<li><a href="/manual/keep-as-script/">Keep as Script</a></li>
+<li><a href="/manual/terminal-over-ssh/">Over ssh and at a console</a></li>
+</ul>
+<h2>The apps</h2><ul>
+<li><a href="/manual/the-apps/">The apps</a></li>
+<li><a href="/manual/browser/">Browser</a></li>
+<li><a href="/manual/notes/">Notes</a></li>
+<li><a href="/manual/calculator/">Calculator</a></li>
+<li><a href="/manual/clock/">Clock</a></li>
+<li><a href="/manual/recorder/">Recorder</a></li>
+<li><a href="/manual/library/">Library</a></li>
+<li><a href="/manual/terminal-app/">Terminal</a></li>
+<li><a href="/manual/settings/">Settings</a></li>
+<li><a href="/manual/applications/">Applications</a></li>
+<li><a href="/manual/activity/">Activity</a></li>
+<li><a href="/manual/inspector/">Inspector</a></li>
+<li><a href="/manual/pixels/">Pixels</a></li>
+<li><a href="/manual/vectors/">Vectors</a></li>
+<li><a href="/manual/scripts/">Scripts</a></li>
+<li><a href="/manual/agents/">Agents</a></li>
+<li><a href="/manual/chat/">Chat</a></li>
+</ul>
+<h2>Administering</h2><ul>
+<li><a href="/manual/people/">People</a></li>
+<li><a href="/manual/the-machine/">The machine</a></li>
+<li><a href="/manual/updates/">Updates</a></li>
+<li><a href="/manual/what-happened/">What happened</a></li>
+<li><a href="/manual/running-with-nobody-there/">Running with nobody there</a></li>
+</ul>
+<h2>Help</h2><ul>
+<li><a href="/manual/when-something-goes-wrong/">When something goes wrong</a></li>
+<li><a href="/manual/when-nobody-can-get-in/">When nobody can get in</a></li>
+<li><a href="/manual/reporting-a-problem/">Reporting a problem</a></li>
+</ul>
+<h2>About vir6il</h2><ul>
+<li><a href="/manual/release-notes/">Release notes</a></li>
+<li><a href="/manual/privacy/" aria-current="page">Privacy</a></li>
+<li><a href="/manual/licences/">Licences</a></li>
+<li><a href="/manual/third-party/">Third-party notices</a></li>
+</ul>
+</nav>
+<main>
+<article>
+<h1 id="privacy">Privacy</h1>
+<p>vir6il has no account with us, sends us nothing and counts nothing. What leaves the machine leaves
+because someone did something: you, another person on the machine, or an administrator. This page says
+where it goes, and what goes with it. It describes vir6il 0.2.19.</p>
+<h2 id="what-vir6il-does-by-itself">What vir6il does by itself</h2>
+<ul>
+<li><strong>This manual, once for each person.</strong> The first time a person comes to the desktop, vir6il opens
+  <code>vir6il.org/manual/</code> in a Browser window. It does this once and never again. The site is served by GitHub
+  Pages and loads nothing from anyone else.</li>
+<li><strong>Apps after an update of vir6il.</strong> If an update leaves an installed app that the new version cannot run
+  and does not bring with it, vir6il fetches the app again from the catalog at the next start, without
+  asking.</li>
+<li><strong>Nothing on a timer.</strong> vir6il does not check for updates by itself, and sends no ping, telemetry,
+  crash report or usage count.</li>
+</ul>
+<h2 id="when-someone-does-something">When someone does something</h2>
+<table>
+<thead>
+<tr>
+<th>What is done</th>
+<th>Where it goes</th>
+<th>What goes with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/manual/applications/">Applications</a> opened for the first time, refreshed, an app installed or updated</td>
+<td>GitHub: the catalog, <code>VIR6IL/catalog</code>, and its downloads</td>
+<td>a request that names vir6il and its version. A token goes too only if an administrator set one for a source</td>
+</tr>
+<tr>
+<td><a href="/manual/updates/">Updates</a> looked at, vir6il or Fedora updated</td>
+<td>GitHub for vir6il's releases; Fedora's mirrors</td>
+<td>the same, and Fedora's own requests</td>
+</tr>
+<tr>
+<td>vir6il <a href="/manual/install/">installed</a></td>
+<td>GitHub and Fedora's mirrors; RPM Fusion only if it was asked for</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>A website visited in the <a href="/manual/browser/">Browser</a></td>
+<td>that website</td>
+<td>what any browser sends. It goes through vir6il's network service, so Settings' network choices and the content filter apply</td>
+</tr>
+<tr>
+<td>Words typed in the address bar that are no address</td>
+<td>the search engine chosen, DuckDuckGo at first</td>
+<td>the words, when Return is pressed. Suggestions while typing come only from your own history</td>
+</tr>
+<tr>
+<td>A website's icon or app manifest</td>
+<td>that website</td>
+<td>the Browser's own request, with no cookies</td>
+</tr>
+<tr>
+<td>The content filter turned on</td>
+<td>where each chosen list is published: GitHub, AdGuard, oisd.nl, EasyList and others</td>
+<td>a request for the list, when the network service starts and once a day</td>
+</tr>
+<tr>
+<td>A call in a website</td>
+<td>the site's own servers, and the others in the call directly</td>
+<td>sound and video. WebKit uses no server of its own, and your local addresses stay hidden until you allow the site the camera or the microphone</td>
+</tr>
+<tr>
+<td><strong>Test</strong> in the network settings</td>
+<td>the address shown, <code>github.com</code> at first</td>
+<td>one request</td>
+</tr>
+<tr>
+<td>An agent's turn, with a provider set up in <a href="/manual/agents/">Agents</a></td>
+<td>that provider</td>
+<td>your instructions, the whole thread, the tools it may use and what they answered, and pictures in the thread. Anthropic keeps a picture for up to 30 days, or until no thread holds it. OpenAI keeps each thread for 30 days</td>
+</tr>
+<tr>
+<td>A model downloaded in Local Models</td>
+<td>the address given, or Hugging Face for the suggested ones</td>
+<td>a plain request. The model then runs on the machine, and has no network</td>
+</tr>
+<tr>
+<td>Signing in with an outside account</td>
+<td>the provider an administrator added</td>
+<td>the sign-in's own exchange. No provider is set at first</td>
+</tr>
+</tbody>
+</table>
+<p>An app reaches the network only through vir6il's network service, and only if its manifest says it uses
+that service: no app page and no backend has another way out. Two things go around the service: the
+checks and downloads for <a href="/manual/updates/">Updates</a>, which curl and Fedora's dnf make, and the sound and video
+of calls, which WebKit sends directly.</p>
+<h2 id="what-never-leaves">What never leaves</h2>
+<ul>
+<li>No machine name, account name or person's name is in any request vir6il makes.</li>
+<li>Logs, the journal and the <a href="/manual/what-happened/">permission trail</a> stay on the machine. A problem is
+  reported by hand, as <a href="/manual/reporting-a-problem/">Reporting a problem</a> says.</li>
+<li>What people keep (notes, pictures, settings, scripts, permissions) stays on the machine. vir6il has no
+  cloud, and does not copy anything elsewhere.</li>
+</ul>
+<p>What people keep is not yet encrypted by vir6il. Encrypting each person's data is planned: see
+<a href="/reference/how-vir6il-is-built/#where-data-lives">Where data lives</a>. Until then, encrypt the disk
+when you install Fedora.</p>
+<h2 id="fedoras-own">Fedora's own</h2>
+<p>vir6il leaves Fedora's own behaviour as Fedora sets it:</p>
+<ul>
+<li><strong>dnf</strong> adds an anonymous count to a request for the mirror list, at most once a week. This is how
+  Fedora counts its systems.</li>
+<li><strong>Fedora's security updates</strong>, if they were chosen when <a href="/manual/sealing/">sealing</a> (they are recommended),
+  are fetched from Fedora's mirrors every morning.</li>
+<li><strong>The clock</strong> is set from Fedora's time servers.</li>
+<li><strong>The network</strong>: on Fedora Workstation, NetworkManager checks now and then whether it can reach the
+  internet. The machine's name goes to your network's router when the machine asks it for an address.</li>
+<li><strong>Fedora Workstation</strong> runs other services of its own, such as firmware updates. They are as Fedora
+  documents them.</li>
+</ul>
+<h2 id="the-services-named-here">The services named here</h2>
+<p>GitHub serves the catalog, vir6il's releases and this site, so it sees the requests made to it. Its
+privacy statement covers them:
+<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</a>. The same is
+true of Fedora's mirrors, of the providers set up in Agents, and of the websites people visit.</p>
+<p>Something here wrong, or missing? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.</p>
+</article>
+<p class="steps"><a class="prev" href="/manual/release-notes/"><span>Before</span>Release notes</a><a class="next" href="/manual/licences/"><span>Next</span>Licences</a></p>
+<footer>This manual describes vir6il 0.2.19, a beta.
+Something wrong? <a href="https://github.com/VIR6IL/vir6il/issues">Tell us in an issue</a>.<br><a href="/manual/release-notes/">Release notes</a> · <a href="/manual/privacy/">Privacy</a> · <a href="/manual/licences/">Licences</a> · <a href="/manual/third-party/">Third-party notices</a></footer>
+</main>
+</div>
+</body>
+</html>

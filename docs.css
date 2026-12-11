@@ -210,3 +210,9 @@ footer {
   .brand span { display: none; }
   .top { gap: 0.75rem; }
 }
+/* Third-party notices: each licence text folded, numbered as the tables link it. */
+details.notice { border-bottom: 1px solid var(--line); padding: 0.4rem 0; }
+details.notice summary { cursor: pointer; }
+details.notice .n { display: inline-block; min-width: 2.6rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+details.notice .who { color: var(--dim); }
+details.notice pre { white-space: pre-wrap; font-size: 0.8rem; max-height: 36rem; overflow-y: auto; }
