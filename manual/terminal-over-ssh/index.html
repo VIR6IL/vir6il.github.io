@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Over ssh and at a console — vir6il's Manual</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="-t gives vir6il a terminal to draw on. Without it, vir6il takes lines one at a time, and Ctrl+C leaves.">
+<meta name="description" content="-t gives vir6il a terminal to draw on. Without it, vir6il only says that you are in, and takes no lines.">
 <link rel="icon" type="image/svg+xml" href="/vir6il.svg">
 <link rel="stylesheet" href="/docs.css">
 </head>
@@ -90,7 +90,7 @@
 <h2 id="over-ssh">Over ssh</h2>
 <pre><code>ssh -t you@machine vir6il terminal
 </code></pre>
-<p><code>-t</code> gives vir6il a terminal to draw on. Without it, vir6il takes lines one at a time, and Ctrl+C leaves.</p>
+<p><code>-t</code> gives vir6il a terminal to draw on. Without it, vir6il only says that you are in, and takes no lines.</p>
 <p>On a <a href="/manual/sealing/">sealed</a> machine, every ssh login enters vir6il's terminal: <code>ssh -t you@machine</code> is enough.</p>
 <p><code>vir6il terminal</code> has to start from a login, at the machine or over ssh. From a terminal window inside a desktop
 session (GNOME's Terminal, for example), it says that there is no login session for it.</p>
